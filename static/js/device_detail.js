@@ -200,58 +200,9 @@ function loadDeviceMetricsFromStorage(devId, range) {
 function applyDeviceDataToUI(data) {
     if (!data) return;
 
-    if (data.current_cpu !== undefined) {
-        const cpuEl = document.getElementById('currCpuVal');
-        if (cpuEl) cpuEl.textContent = `${data.current_cpu}%`;
-        const valCpu = document.getElementById('valCpu');
-        if (valCpu) valCpu.textContent = `${data.current_cpu}%`;
-    }
-    if (data.current_memory !== undefined) {
-        const memEl = document.getElementById('currMemVal');
-        if (memEl) memEl.textContent = `${data.current_memory}%`;
-        const valMemory = document.getElementById('valMemory');
-        if (valMemory) valMemory.textContent = `${data.current_memory}%`;
-    }
-    if (data.current_traffic !== undefined) {
-        const trfEl = document.getElementById('currTrafficVal');
-        if (trfEl) trfEl.textContent = `${data.current_traffic} Mbps`;
-        const valTrf = document.getElementById('valThroughput');
-        if (valTrf) valTrf.textContent = `${data.current_traffic}`;
-    }
-    if (data.current_packet_buffers !== undefined) {
-        const pbEl = document.getElementById('valPacketBuffers');
-        if (pbEl) {
-            const isHw = (data.name && data.name.toLowerCase().includes('s5735')) || (data.specs && data.specs.model && data.specs.model.toLowerCase().includes('huawei'));
-            pbEl.textContent = isHw ? `${data.current_packet_buffers} pkts` : `${data.current_packet_buffers}%`;
-        }
-    }
-    if (data.current_message_buffers !== undefined) {
-        const mbEl = document.getElementById('valMessageBuffers');
-        if (mbEl) {
-            const isHw = (data.name && data.name.toLowerCase().includes('s5735')) || (data.specs && data.specs.model && data.specs.model.toLowerCase().includes('huawei'));
-            const isPa = (data.name && data.name.toLowerCase().includes('pa220')) || (data.specs && data.specs.model && data.specs.model.toLowerCase().includes('palo'));
-            mbEl.textContent = isHw ? `${data.current_message_buffers} pkts` : (isPa ? `${data.current_message_buffers} sesi` : `${data.current_message_buffers}%`);
-        }
-    }
-    if (data.current_rx_errors !== undefined) {
-        const reEl = document.getElementById('valRxErrors');
-        if (reEl) reEl.textContent = `${data.current_rx_errors}`;
-    }
-    if (data.current_tx_errors !== undefined) {
-        const teEl = document.getElementById('valTxErrors');
-        if (teEl) teEl.textContent = `${data.current_tx_errors}`;
-    }
-    if (data.current_tx_drops !== undefined) {
-        const tdEl = document.getElementById('valTxDrops');
-        if (tdEl) tdEl.textContent = `${data.current_tx_drops}`;
-    }
     if (data.uptime) {
         const uptimeEl = document.getElementById('currUptimeVal');
         if (uptimeEl) uptimeEl.textContent = data.uptime;
-    }
-    if (data.summary && data.summary.up_ports !== undefined) {
-        const portUpEl = document.getElementById('currPortUpVal');
-        if (portUpEl) portUpEl.textContent = `${data.summary.up_ports} / ${data.summary.total_ports}`;
     }
     if (data.specs) {
         const modelEl = document.getElementById('specModel');
@@ -262,7 +213,7 @@ function applyDeviceDataToUI(data) {
         if (fwEl && data.specs.firmware) fwEl.textContent = data.specs.firmware;
         const hwRevEl = document.getElementById('specHwRev');
         if (hwRevEl && data.specs.hardware_rev) hwRevEl.textContent = data.specs.hardware_rev;
-        const poeEl = document.getElementById('specPoe') || document.getElementById('currPoeVal');
+        const poeEl = document.getElementById('specPoe');
         if (poeEl && data.specs.poe_consumption) poeEl.textContent = data.specs.poe_consumption;
         const fanEl = document.getElementById('specFan');
         if (fanEl && data.specs.fan_status) {

@@ -19,6 +19,7 @@ from collector import (
     snmp_walk,
     get_device_community,
     format_timeticks,
+    resolve_vendor_type,
     OID_SYS_DESCR,
     OID_SYS_UPTIME,
     OID_SYS_NAME,
@@ -1053,24 +1054,27 @@ def get_device_full_telemetry(device) -> Dict[str, Any]:
         if (now - cached_time) < _CACHE_TTL:
             return cached_data
 
-    vendor = (device.vendor or "").lower()
     ip = device.ip_address
     community = get_device_community(device)
+    vendor_type = resolve_vendor_type(device.vendor, ip)
 
-    if "palo" in vendor or "pan" in vendor or "11" in ip:
+    if vendor_type == "paloalto":
         data = get_paloalto_telemetry(ip, community=community)
-    elif "aruba" in vendor or "10" in ip:
-        data = get_aruba_telemetry(ip, community=community)
-    elif "huawei" in vendor or "155" in ip:
+    elif vendor_type == "huawei":
         data = get_huawei_telemetry(ip, community=community)
     else:
         data = get_aruba_telemetry(ip, community=community)
 
     if device:
-        if getattr(device, 'cpu_usage', None) is not None and device.cpu_usage >= 0:
-            data["resources"]["cpu_pct"] = round(float(device.cpu_usage), 1)
-        if getattr(device, 'mem_usage', None) is not None and device.mem_usage >= 0:
-            data["resources"]["memory_pct"] = round(float(device.mem_usage), 1)
+        live_snmp_ok = (
+            data.get("hardware", {}).get("firmware", "Unknown") != "Unknown"
+            or float(data.get("resources", {}).get("memory_pct", 0) or 0) > 0
+        )
+        if not live_snmp_ok:
+            if getattr(device, 'cpu_usage', None) is not None and device.cpu_usage >= 0:
+                data["resources"]["cpu_pct"] = round(float(device.cpu_usage), 1)
+            if getattr(device, 'mem_usage', None) is not None and device.mem_usage >= 0:
+                data["resources"]["memory_pct"] = round(float(device.mem_usage), 1)
 
     _CACHE[cache_key] = (now, data)
     return data
@@ -1241,13 +1245,13 @@ def poll_wireless_clients_snmp(ip: str, community: str, vendor: str) -> List[Dic
 
     try:
         if "aruba" in vendor_lower:
-            ai_client_macs = snmp_walk(ip, OID_AI_CLIENT_MAC, community=community, timeout=0.4, max_repetitions=25)
+            ai_client_macs = snmp_walk(ip, OID_AI_CLIENT_MAC, community=community, timeout=0.4, max_repetitions=120)
             if ai_client_macs:
-                ai_client_ips = snmp_walk(ip, OID_AI_CLIENT_IP, community=community, timeout=0.4, max_repetitions=25)
-                ai_names = snmp_walk(ip, OID_AI_CLIENT_NAME, community=community, timeout=0.4, max_repetitions=25)
-                ai_os = snmp_walk(ip, OID_AI_CLIENT_OS, community=community, timeout=0.4, max_repetitions=25)
-                ai_rx_bytes = snmp_walk(ip, OID_AI_CLIENT_RX_BYTES, community=community, timeout=0.4, max_repetitions=25)
-                ai_tx_bytes = snmp_walk(ip, OID_AI_CLIENT_TX_BYTES, community=community, timeout=0.4, max_repetitions=25)
+                ai_client_ips = snmp_walk(ip, OID_AI_CLIENT_IP, community=community, timeout=0.4, max_repetitions=120)
+                ai_names = snmp_walk(ip, OID_AI_CLIENT_NAME, community=community, timeout=0.4, max_repetitions=120)
+                ai_os = snmp_walk(ip, OID_AI_CLIENT_OS, community=community, timeout=0.4, max_repetitions=120)
+                ai_rx_bytes = snmp_walk(ip, OID_AI_CLIENT_RX_BYTES, community=community, timeout=0.4, max_repetitions=120)
+                ai_tx_bytes = snmp_walk(ip, OID_AI_CLIENT_TX_BYTES, community=community, timeout=0.4, max_repetitions=120)
 
                 ref_dict = ai_client_macs
                 base_oid = OID_AI_CLIENT_MAC
@@ -1307,10 +1311,10 @@ def poll_wireless_clients_snmp(ip: str, community: str, vendor: str) -> List[Dic
                     })
 
         elif "huawei" in vendor_lower:
-            sta_ips = snmp_walk(ip, OID_HUAWEI_STA_IP, community=community, timeout=0.4, max_repetitions=25)
+            sta_ips = snmp_walk(ip, OID_HUAWEI_STA_IP, community=community, timeout=0.4, max_repetitions=120)
             if sta_ips:
-                sta_tx_bytes = snmp_walk(ip, OID_HUAWEI_STA_TX_BYTES, community=community, timeout=0.4, max_repetitions=25)
-                sta_rx_bytes = snmp_walk(ip, OID_HUAWEI_STA_RX_BYTES, community=community, timeout=0.4, max_repetitions=25)
+                sta_tx_bytes = snmp_walk(ip, OID_HUAWEI_STA_TX_BYTES, community=community, timeout=0.4, max_repetitions=120)
+                sta_rx_bytes = snmp_walk(ip, OID_HUAWEI_STA_RX_BYTES, community=community, timeout=0.4, max_repetitions=120)
                 for full_oid, client_ip in sta_ips.items():
                     idx = full_oid.split('.')[-1]
                     mac_parts = full_oid.replace(OID_HUAWEI_STA_IP, '').strip('.').split('.')
@@ -1577,7 +1581,9 @@ def fetch_palo_alto_client_telemetry(pa_ip: str = "192.168.1.11") -> Tuple[Dict[
 
             for e in root_sess.findall('.//entry'):
                 src_el = e.find('source')
-                dst_el = e.find('dst') or e.find('destination')
+                dst_el = e.find('dst')
+                if dst_el is None:
+                    dst_el = e.find('destination')
                 src = src_el.text.strip() if (src_el is not None and src_el.text) else ''
                 dst = dst_el.text.strip() if (dst_el is not None and dst_el.text) else ''
 

@@ -506,8 +506,6 @@ def device_detail(device_id=1):
     telemetry = get_device_full_telemetry(device)
     ports = telemetry.get("ports", [])
     res = telemetry.get("resources", {})
-    if res.get("memory_pct") is not None and "aruba" in device.vendor.lower():
-        device.mem_usage = round(float(res.get("memory_pct")), 1)
 
     latest_log = session.query(DeviceStatusLog).filter(
         DeviceStatusLog.device_id == device.device_id
@@ -1595,9 +1593,6 @@ def api_device_metrics(device_id):
     telemetry = get_device_full_telemetry(device)
     ports = telemetry.get("ports", [])
     res = telemetry.get("resources", {})
-    if res.get("memory_pct") is not None and "aruba" in device.vendor.lower():
-        device.mem_usage = round(float(res.get("memory_pct")), 1)
-    res = telemetry.get("resources", {})
     pb_raw = res.get("packet_buffers_pct")
     mb_raw = res.get("message_buffers_pct")
     pb_base = float(pb_raw) if pb_raw is not None else 0.0
@@ -1665,10 +1660,6 @@ def api_device_metrics(device_id):
             cur_td = int(b.tx_drops or 0)
             cur_re = int(b.rx_errors or 0)
             cur_te = int(b.tx_errors or 0)
-            if cur_td == 0 and cur_re == 0 and cur_te == 0 and (td_val > 0 or re_val > 0 or te_val > 0):
-                cur_td = td_val
-                cur_re = re_val
-                cur_te = te_val
             td_vals.append(cur_td)
             re_vals.append(cur_re)
             te_vals.append(cur_te)

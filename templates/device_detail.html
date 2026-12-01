@@ -699,21 +699,28 @@
                         </div>
                     </div>
 
+                    {% set poe_count = ports | rejectattr('is_sfp') | list | length %}
+                    {% set logical_ns = namespace(count=0) %}
+                    {% for p in ports %}
+                        {% if 'vlanif' in p.port_id.lower() or 'stack' in p.port_id.lower() %}
+                            {% set logical_ns.count = logical_ns.count + 1 %}
+                        {% endif %}
+                    {% endfor %}
                     <div class="table-controls-row" style="width: 100%;">
                         <div class="port-filter-tabs" id="portFilterTabs">
                             <button class="port-filter-btn active" data-filter="all">All Ports ({{ summary.total_ports
-                                or 28 }})</button>
-                            <button class="port-filter-btn" data-filter="UP">Ports Up ({{ summary.up_ports or 22
+                                or ports|length }})</button>
+                            <button class="port-filter-btn" data-filter="UP">Ports Up ({{ summary.up_ports or 0
                                 }})</button>
-                            <button class="port-filter-btn" data-filter="DOWN">Ports Down ({{ summary.down_ports or 6
+                            <button class="port-filter-btn" data-filter="DOWN">Ports Down ({{ summary.down_ports or 0
                                 }})</button>
                             {% if 'palo' not in device.vendor.lower() %}
                             <button class="port-filter-btn" data-filter="sfp">Fiber 10G SFP+ ({{ summary.sfp_ports or 4
                                 }})</button>
-                            <button class="port-filter-btn" data-filter="poe">10/100/1000T PoE+ (24)</button>
+                            <button class="port-filter-btn" data-filter="poe">10/100/1000T PoE+ ({{ poe_count }})</button>
                             {% endif %}
-                            {% if "huawei" in device.vendor.lower() %}
-                            <button class="port-filter-btn" data-filter="logical">Logical & Stacking (7)</button>
+                            {% if logical_ns.count > 0 %}
+                            <button class="port-filter-btn" data-filter="logical">Logical &amp; Stacking ({{ logical_ns.count }})</button>
                             {% endif %}
                         </div>
                     </div>

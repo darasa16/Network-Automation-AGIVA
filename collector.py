@@ -401,25 +401,30 @@ def snmp_get(host: str, oids: List[str], community: str = "public", port: int = 
         sock.close()
     return None
 
-def snmp_getnext(host: str, oid: str, community: str = "public", port: int = 161, timeout: float = 2.5) -> Optional[Tuple[str, Any]]:
+def snmp_getnext(host: str, oid: str, community: str = "public", port: int = 161, timeout: float = 2.5, retries: int = 1) -> Optional[Tuple[str, Any]]:
     """Mengirimkan request SNMP v2c GETNEXT untuk satu OID dan mengembalikan pasangan OID-nilai berikutnya."""
     pkt, _ = build_pdu([oid], community=community, pdu_type=PDU_GETNEXT)
     sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
     sock.settimeout(timeout)
     try:
-        sock.sendto(pkt, (host, port))
-        resp, _ = sock.recvfrom(65535)
-        parsed = parse_snmp_response(resp)
-        if parsed:
-            for k, v in parsed.items():
-                return k, v
+        for _ in range(retries + 1):
+            try:
+                sock.sendto(pkt, (host, port))
+                resp, _ = sock.recvfrom(65535)
+                parsed = parse_snmp_response(resp)
+                if parsed:
+                    for k, v in parsed.items():
+                        return k, v
+                return None
+            except socket.timeout:
+                continue
     except Exception:
         return None
     finally:
         sock.close()
     return None
 
-def snmp_walk(host: str, root_oid: str, community: str = "public", port: int = 161, timeout: float = 2.5, max_repetitions: int = 120) -> Dict[str, Any]:
+def snmp_walk(host: str, root_oid: str, community: str = "public", port: int = 161, timeout: float = 2.5, max_repetitions: int = 120, retries: int = 1) -> Dict[str, Any]:
     """
     Eksekusi SNMP v2c Walk mulai dari root_oid.
     """
@@ -428,7 +433,7 @@ def snmp_walk(host: str, root_oid: str, community: str = "public", port: int = 1
     results = {}
     
     for _ in range(max_repetitions):
-        res = snmp_getnext(host, curr_oid, community=community, port=port, timeout=timeout)
+        res = snmp_getnext(host, curr_oid, community=community, port=port, timeout=timeout, retries=retries)
         if not res:
             break
         next_oid, val = res
@@ -477,6 +482,65 @@ def get_device_community(device) -> str:
         return os.getenv("ARUBA_SNMP_COMMUNITY", "public")
     return os.getenv("SNMP_COMMUNITY_DEFAULT", "public")
 
+def resolve_vendor_type(vendor: Optional[str], ip_address: str = "") -> str:
+    """Menentukan jenis vendor perangkat ('huawei', 'aruba', atau 'paloalto') secara aman dari nama vendor sebelum fallback oktet IP."""
+    v_clean = (vendor or "").strip().lower()
+    if "huawei" in v_clean:
+        return "huawei"
+    if "aruba" in v_clean:
+        return "aruba"
+    if "palo" in v_clean or "pan" in v_clean:
+        return "paloalto"
+
+    ip_clean = (ip_address or "").strip()
+    if ip_clean.endswith(".155"):
+        return "huawei"
+    if ip_clean.endswith(".10"):
+        return "aruba"
+    return "paloalto"
+
+
+def _sum_physical_port_counters(
+    ip: str,
+    community: str,
+    port_indices: List[int],
+    uplink_idx: str,
+    initial_res: Dict[str, Any],
+    include_in_discards: bool = False,
+) -> Dict[str, int]:
+    """
+    Mengakumulasi counter error dan drop (rx_errors, tx_errors, tx_drops, opsional rx_drops)
+    di seluruh port fisik perangkat menggunakan batch SNMP GET agar konsisten dengan telemetry_helper.
+    """
+    counters = dict(initial_res or {})
+    oid_prefixes = [OID_IF_IN_ERRORS, OID_IF_OUT_ERRORS, OID_IF_OUT_DISCARDS]
+    if include_in_discards:
+        oid_prefixes.append(OID_IF_IN_DISCARDS)
+
+    extra_oids = [
+        f"{oid_prefix}.{idx}"
+        for idx in port_indices
+        if str(idx) != str(uplink_idx)
+        for oid_prefix in oid_prefixes
+    ]
+
+    chunk_size = 24
+    for i in range(0, len(extra_oids), chunk_size):
+        chunk = extra_oids[i:i + chunk_size]
+        chunk_res = snmp_get(ip, chunk, community=community, timeout=2.0, retries=1)
+        if chunk_res:
+            counters.update(chunk_res)
+
+    return {
+        "rx_errors": sum(int(counters.get(f"{OID_IF_IN_ERRORS}.{idx}") or 0) for idx in port_indices),
+        "tx_errors": sum(int(counters.get(f"{OID_IF_OUT_ERRORS}.{idx}") or 0) for idx in port_indices),
+        "tx_drops": sum(int(counters.get(f"{OID_IF_OUT_DISCARDS}.{idx}") or 0) for idx in port_indices),
+        "rx_drops": sum(int(counters.get(f"{OID_IF_IN_DISCARDS}.{idx}") or 0) for idx in port_indices)
+        if include_in_discards
+        else 0,
+    }
+
+
 def poll_device_telemetry_snmp(device) -> Dict[str, Any]:
     """
     Ekstraksi telemetri komprehensif seragam via SNMP v2c untuk:
@@ -522,11 +586,12 @@ def poll_device_telemetry_snmp(device) -> Dict[str, Any]:
     }
     
     query_oids = [OID_SYS_UPTIME, OID_SYS_DESCR]
-    
-    if "huawei" in vendor or "155" in ip:
+    vendor_type = resolve_vendor_type(device.vendor, ip)
+
+    if vendor_type == "huawei":
         query_oids.extend([OID_HUAWEI_CPU_UTIL, OID_HUAWEI_MEM_UTIL])
         uplink_idx = "25"
-    elif "aruba" in vendor or "10" in ip:
+    elif vendor_type == "aruba":
         query_oids.extend([
             OID_ARUBA_CPU_UTIL, 
             OID_ARUBA_MEM_TOTAL, 
@@ -571,19 +636,16 @@ def poll_device_telemetry_snmp(device) -> Dict[str, Any]:
     if ticks is not None and isinstance(ticks, int):
         metrics["uptime"] = format_timeticks(ticks)
         
-    if "huawei" in vendor or "155" in ip:
+    if vendor_type == "huawei":
         hw_cpu = res.get(OID_HUAWEI_CPU_UTIL)
         metrics["cpu"] = float(hw_cpu) if hw_cpu is not None else 0.0
             
         hw_mem = res.get(OID_HUAWEI_MEM_UTIL)
         metrics["mem"] = float(hw_mem) if hw_mem is not None else 0.0
-
-        hw_tx_drop = int(res.get(f"{OID_IF_OUT_DISCARDS}.{uplink_idx}") or 0)
-        hw_rx_drop = int(res.get(f"{OID_IF_IN_DISCARDS}.{uplink_idx}") or 0)
-        metrics["packet_buffers"] = float(hw_tx_drop)
-        metrics["message_buffers"] = float(hw_rx_drop)
+        port_indices = list(range(1, 29))
+        include_rx_drops = True
             
-    elif "aruba" in vendor or "10" in ip:
+    elif vendor_type == "aruba":
         ar_cpu = res.get(OID_ARUBA_CPU_UTIL)
         metrics["cpu"] = float(ar_cpu) if ar_cpu is not None else 0.0
             
@@ -614,6 +676,8 @@ def poll_device_telemetry_snmp(device) -> Dict[str, Any]:
             metrics["message_buffers"] = round(((msg_tot - msg_free) / msg_tot) * 100.0, 1)
         else:
             metrics["message_buffers"] = 0.0
+        port_indices = list(range(1, 29))
+        include_rx_drops = False
             
     else:
         pa_dp_cpu = res.get(OID_PA_CPU_DP0)
@@ -647,10 +711,23 @@ def poll_device_telemetry_snmp(device) -> Dict[str, Any]:
             metrics["message_buffers"] = float(pa_dp_cpu)
         else:
             metrics["message_buffers"] = 0.0
+        port_indices = list(range(6, 14))
+        include_rx_drops = False
 
-    metrics["rx_errors"] = int(res.get(f"{OID_IF_IN_ERRORS}.{uplink_idx}") or 0)
-    metrics["tx_errors"] = int(res.get(f"{OID_IF_OUT_ERRORS}.{uplink_idx}") or 0)
-    metrics["tx_drops"] = int(res.get(f"{OID_IF_OUT_DISCARDS}.{uplink_idx}") or 0)
+    port_totals = _sum_physical_port_counters(
+        ip=ip,
+        community=community,
+        port_indices=port_indices,
+        uplink_idx=uplink_idx,
+        initial_res=res,
+        include_in_discards=include_rx_drops,
+    )
+    metrics["rx_errors"] = port_totals["rx_errors"]
+    metrics["tx_errors"] = port_totals["tx_errors"]
+    metrics["tx_drops"] = port_totals["tx_drops"]
+    if include_rx_drops:
+        metrics["packet_buffers"] = float(port_totals["tx_drops"])
+        metrics["message_buffers"] = float(port_totals["rx_drops"])
     
     rx_bytes = res.get(f"{OID_IF_HC_IN_OCTETS}.{uplink_idx}")
     tx_bytes = res.get(f"{OID_IF_HC_OUT_OCTETS}.{uplink_idx}")
@@ -799,8 +876,7 @@ def _execute_device_poll(device):
             metrics.update(snmp_res)
             snmp_success = True
 
-            vendor_clean = (device.vendor or "").lower()
-            if any(k in vendor_clean for k in ['palo', 'pan']) or '11' in device.ip_address:
+            if resolve_vendor_type(device.vendor, device.ip_address) == "paloalto":
                 try:
                     wan_metrics = poll_wan_status_snmp(device.ip_address, community=get_device_community(device))
                     _, inet_lat, inet_loss = measure_ping_metrics("1.1.1.1", count=2, timeout_sec=1)

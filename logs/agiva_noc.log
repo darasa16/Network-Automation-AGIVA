@@ -32194,3 +32194,470 @@ You can also look at the Netmiko session_log or debug log for more information.
 2026-11-24 17:53:05 [INFO] [DataCollector]: [*] Awal Polling : 2026-11-24 17:51:45
 2026-11-24 17:53:05 [INFO] [DataCollector]: [*] Next Polling : 2026-11-24 17:53:45
 2026-11-24 17:54:58 [INFO] [DataCollector]: Data Collector dihentikan.
+2026-11-27 15:56:53 [INFO] [FlaskApp]: Super Admin login successful: Agiva
+2026-11-27 15:56:53 [INFO] [FlaskApp]: Super Admin login successful: Agiva
+2026-11-27 15:56:53 [INFO] [FlaskApp]: Super Admin login successful: Agiva
+2026-11-27 15:56:53 [ERROR] [FlaskApp]: [api_search] Error processing search query 'alert': (psycopg2.OperationalError) connection to server at "127.0.0.1", port 5432 failed: Permission denied (0x0000271D/10013)
+	Is the server running on that host and accepting TCP/IP connections?
+
+(Background on this error at: https://sqlalche.me/e/21/e3q8)
+Traceback (most recent call last):
+  File "C:\Users\LENOVO FLEX 7\Documents\AGIVA\venv\Lib\site-packages\sqlalchemy\engine\base.py", line 149, in __init__
+    self._dbapi_connection = engine.raw_connection()
+                             ^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\LENOVO FLEX 7\Documents\AGIVA\venv\Lib\site-packages\sqlalchemy\engine\base.py", line 3284, in raw_connection
+    return self.pool.connect()
+           ^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\LENOVO FLEX 7\Documents\AGIVA\venv\Lib\site-packages\sqlalchemy\pool\base.py", line 445, in connect
+    return _ConnectionFairy._checkout(self)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\LENOVO FLEX 7\Documents\AGIVA\venv\Lib\site-packages\sqlalchemy\pool\base.py", line 1287, in _checkout
+    fairy = _ConnectionRecord.checkout(pool)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\LENOVO FLEX 7\Documents\AGIVA\venv\Lib\site-packages\sqlalchemy\pool\base.py", line 709, in checkout
+    rec = pool._do_get()
+          ^^^^^^^^^^^^^^
+  File "C:\Users\LENOVO FLEX 7\Documents\AGIVA\venv\Lib\site-packages\sqlalchemy\pool\impl.py", line 176, in _do_get
+    with util.safe_reraise():
+  File "C:\Users\LENOVO FLEX 7\Documents\AGIVA\venv\Lib\site-packages\sqlalchemy\util\langhelpers.py", line 166, in __exit__
+    raise exc_value.with_traceback(exc_tb)
+  File "C:\Users\LENOVO FLEX 7\Documents\AGIVA\venv\Lib\site-packages\sqlalchemy\pool\impl.py", line 174, in _do_get
+    return self._create_connection()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\LENOVO FLEX 7\Documents\AGIVA\venv\Lib\site-packages\sqlalchemy\pool\base.py", line 386, in _create_connection
+    return _ConnectionRecord(self)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\LENOVO FLEX 7\Documents\AGIVA\venv\Lib\site-packages\sqlalchemy\pool\base.py", line 671, in __init__
+    self.__connect()
+  File "C:\Users\LENOVO FLEX 7\Documents\AGIVA\venv\Lib\site-packages\sqlalchemy\pool\base.py", line 895, in __connect
+    with util.safe_reraise():
+  File "C:\Users\LENOVO FLEX 7\Documents\AGIVA\venv\Lib\site-packages\sqlalchemy\util\langhelpers.py", line 166, in __exit__
+    raise exc_value.with_traceback(exc_tb)
+  File "C:\Users\LENOVO FLEX 7\Documents\AGIVA\venv\Lib\site-packages\sqlalchemy\pool\base.py", line 891, in __connect
+    self.dbapi_connection = connection = pool._invoke_creator(self)
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\LENOVO FLEX 7\Documents\AGIVA\venv\Lib\site-packages\sqlalchemy\engine\create.py", line 645, in connect
+    return dialect.connect(*cargs_tup, **cparams)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\LENOVO FLEX 7\Documents\AGIVA\venv\Lib\site-packages\sqlalchemy\engine\default.py", line 857, in connect
+    return self.loaded_dbapi.connect(*cargs, **cparams)  # type: ignore[no-any-return]  # NOQA: E501
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\LENOVO FLEX 7\Documents\AGIVA\venv\Lib\site-packages\psycopg2\__init__.py", line 135, in connect
+    conn = _connect(dsn, connection_factory=connection_factory, **kwasync)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+psycopg2.OperationalError: connection to server at "127.0.0.1", port 5432 failed: Permission denied (0x0000271D/10013)
+	Is the server running on that host and accepting TCP/IP connections?
+
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "C:\Users\LENOVO FLEX 7\Documents\AGIVA\app.py", line 953, in api_search
+    all_devs = session.query(Device).order_by(Device.device_id.asc()).all()
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\LENOVO FLEX 7\Documents\AGIVA\venv\Lib\site-packages\sqlalchemy\orm\query.py", line 2768, in all
+    return self._iter().all()  # type: ignore[return-value]
+           ^^^^^^^^^^^^
+  File "C:\Users\LENOVO FLEX 7\Documents\AGIVA\venv\Lib\site-packages\sqlalchemy\orm\query.py", line 2921, in _iter
+    result: Union[ScalarResult[_T], Result[_T]] = self.session.execute(
+                                                  ^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\LENOVO FLEX 7\Documents\AGIVA\venv\Lib\site-packages\sqlalchemy\orm\session.py", line 2473, in execute
+    return self._execute_internal(
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\LENOVO FLEX 7\Documents\AGIVA\venv\Lib\site-packages\sqlalchemy\orm\session.py", line 2350, in _execute_internal
+    conn = self._connection_for_bind(bind)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\LENOVO FLEX 7\Documents\AGIVA\venv\Lib\site-packages\sqlalchemy\orm\session.py", line 2173, in _connection_for_bind
+    return trans._connection_for_bind(engine, execution_options)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<sqlalchemy generated _go() wrapper for sqlalchemy.orm.session.SessionTransaction._connection_for_bind>", line 2, in _connection_for_bind
+    return target(fn, self, bind, execution_options)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\LENOVO FLEX 7\Documents\AGIVA\venv\Lib\site-packages\sqlalchemy\orm\state_changes.py", line 137, in _go
+    ret_value = fn(self, *arg, **kw)
+                ^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\LENOVO FLEX 7\Documents\AGIVA\venv\Lib\site-packages\sqlalchemy\orm\session.py", line 1203, in _connection_for_bind
+    conn = bind.connect()
+           ^^^^^^^^^^^^^^
+  File "C:\Users\LENOVO FLEX 7\Documents\AGIVA\venv\Lib\site-packages\sqlalchemy\engine\base.py", line 3260, in connect
+    return self._connection_cls(self)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\LENOVO FLEX 7\Documents\AGIVA\venv\Lib\site-packages\sqlalchemy\engine\base.py", line 151, in __init__
+    Connection._handle_dbapi_exception_noconnection(
+  File "C:\Users\LENOVO FLEX 7\Documents\AGIVA\venv\Lib\site-packages\sqlalchemy\engine\base.py", line 2417, in _handle_dbapi_exception_noconnection
+    raise sqlalchemy_exception.with_traceback(exc_info[2]) from e
+  File "C:\Users\LENOVO FLEX 7\Documents\AGIVA\venv\Lib\site-packages\sqlalchemy\engine\base.py", line 149, in __init__
+    self._dbapi_connection = engine.raw_connection()
+                             ^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\LENOVO FLEX 7\Documents\AGIVA\venv\Lib\site-packages\sqlalchemy\engine\base.py", line 3284, in raw_connection
+    return self.pool.connect()
+           ^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\LENOVO FLEX 7\Documents\AGIVA\venv\Lib\site-packages\sqlalchemy\pool\base.py", line 445, in connect
+    return _ConnectionFairy._checkout(self)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\LENOVO FLEX 7\Documents\AGIVA\venv\Lib\site-packages\sqlalchemy\pool\base.py", line 1287, in _checkout
+    fairy = _ConnectionRecord.checkout(pool)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\LENOVO FLEX 7\Documents\AGIVA\venv\Lib\site-packages\sqlalchemy\pool\base.py", line 709, in checkout
+    rec = pool._do_get()
+          ^^^^^^^^^^^^^^
+  File "C:\Users\LENOVO FLEX 7\Documents\AGIVA\venv\Lib\site-packages\sqlalchemy\pool\impl.py", line 176, in _do_get
+    with util.safe_reraise():
+  File "C:\Users\LENOVO FLEX 7\Documents\AGIVA\venv\Lib\site-packages\sqlalchemy\util\langhelpers.py", line 166, in __exit__
+    raise exc_value.with_traceback(exc_tb)
+  File "C:\Users\LENOVO FLEX 7\Documents\AGIVA\venv\Lib\site-packages\sqlalchemy\pool\impl.py", line 174, in _do_get
+    return self._create_connection()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\LENOVO FLEX 7\Documents\AGIVA\venv\Lib\site-packages\sqlalchemy\pool\base.py", line 386, in _create_connection
+    return _ConnectionRecord(self)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\LENOVO FLEX 7\Documents\AGIVA\venv\Lib\site-packages\sqlalchemy\pool\base.py", line 671, in __init__
+    self.__connect()
+  File "C:\Users\LENOVO FLEX 7\Documents\AGIVA\venv\Lib\site-packages\sqlalchemy\pool\base.py", line 895, in __connect
+    with util.safe_reraise():
+  File "C:\Users\LENOVO FLEX 7\Documents\AGIVA\venv\Lib\site-packages\sqlalchemy\util\langhelpers.py", line 166, in __exit__
+    raise exc_value.with_traceback(exc_tb)
+  File "C:\Users\LENOVO FLEX 7\Documents\AGIVA\venv\Lib\site-packages\sqlalchemy\pool\base.py", line 891, in __connect
+    self.dbapi_connection = connection = pool._invoke_creator(self)
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\LENOVO FLEX 7\Documents\AGIVA\venv\Lib\site-packages\sqlalchemy\engine\create.py", line 645, in connect
+    return dialect.connect(*cargs_tup, **cparams)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\LENOVO FLEX 7\Documents\AGIVA\venv\Lib\site-packages\sqlalchemy\engine\default.py", line 857, in connect
+    return self.loaded_dbapi.connect(*cargs, **cparams)  # type: ignore[no-any-return]  # NOQA: E501
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\LENOVO FLEX 7\Documents\AGIVA\venv\Lib\site-packages\psycopg2\__init__.py", line 135, in connect
+    conn = _connect(dsn, connection_factory=connection_factory, **kwasync)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlalchemy.exc.OperationalError: (psycopg2.OperationalError) connection to server at "127.0.0.1", port 5432 failed: Permission denied (0x0000271D/10013)
+	Is the server running on that host and accepting TCP/IP connections?
+
+(Background on this error at: https://sqlalche.me/e/21/e3q8)
+2026-11-27 15:56:53 [INFO] [FlaskApp]: Super Admin login successful: Agiva
+2026-11-27 15:56:53 [INFO] [FlaskApp]: Super Admin login successful: Agiva
+2026-11-27 15:56:53 [INFO] [FlaskApp]: Super Admin login successful: Agiva
+2026-11-27 15:57:14 [WARNING] [FlaskApp]: Failed login attempt for username 'Agiva'.
+2026-11-27 15:57:14 [INFO] [FlaskApp]: Super Admin login successful: Agiva
+2026-11-27 15:57:14 [INFO] [FlaskApp]: Super Admin login successful: Agiva
+2026-11-27 15:57:14 [INFO] [FlaskApp]: Super Admin login successful: Agiva
+2026-11-27 15:57:16 [INFO] [FlaskApp]: Super Admin login successful: Agiva
+2026-11-27 15:57:17 [INFO] [FlaskApp]: Super Admin login successful: Agiva
+2026-11-27 15:57:17 [INFO] [FlaskApp]: Super Admin login successful: Agiva
+2026-11-27 15:57:19 [INFO] [FlaskApp]: Super Admin login successful: Agiva
+2026-11-27 15:57:41 [WARNING] [FlaskApp]: Failed login attempt for username 'Agiva'.
+2026-11-27 15:57:41 [INFO] [FlaskApp]: Super Admin login successful: Agiva
+2026-11-27 15:57:41 [INFO] [FlaskApp]: Super Admin login successful: Agiva
+2026-11-27 15:57:42 [INFO] [FlaskApp]: Super Admin login successful: Agiva
+2026-11-27 15:57:46 [INFO] [FlaskApp]: Super Admin login successful: Agiva
+2026-11-27 15:57:46 [INFO] [FlaskApp]: Super Admin login successful: Agiva
+2026-11-27 15:57:46 [INFO] [FlaskApp]: Super Admin login successful: Agiva
+2026-11-27 15:57:48 [INFO] [FlaskApp]: Super Admin login successful: Agiva
+2026-11-27 16:08:32 [WARNING] [FlaskApp]: Failed login attempt for username 'Agiva'.
+2026-11-27 16:08:32 [INFO] [FlaskApp]: Super Admin login successful: Agiva
+2026-11-27 16:08:32 [INFO] [FlaskApp]: Super Admin login successful: Agiva
+2026-11-27 16:08:32 [INFO] [FlaskApp]: Super Admin login successful: Agiva
+2026-11-27 16:08:35 [INFO] [FlaskApp]: Super Admin login successful: Agiva
+2026-11-27 16:08:35 [INFO] [FlaskApp]: Super Admin login successful: Agiva
+2026-11-27 16:08:35 [INFO] [FlaskApp]: Super Admin login successful: Agiva
+2026-11-27 16:08:36 [INFO] [FlaskApp]: Super Admin login successful: Agiva
+2026-11-27 16:08:40 [INFO] [FlaskApp]: Super Admin login successful: Agiva
+2026-11-27 16:08:46 [INFO] [RuleEngine]: [RuleEngine] Anomali terdeteksi: SW-TEST-UNIT - CPU_OVERLOAD (93.0%). Evaluasi senyap 10 menit dimulai (Telegram silent).
+2026-11-27 16:08:46 [INFO] [RuleEngine]: [RuleEngine] Insiden #1 (SW-TEST-UNIT - CPU_OVERLOAD) pulih dalam 1s -> AUTO_COOLDOWN dicatat senyap (Telegram silent).
+2026-11-27 16:08:46 [INFO] [RuleEngine]: [RuleEngine] Anomali terdeteksi: SW-TEST-UNIT - HIGH_LATENCY (65.0 ms). Evaluasi senyap 10 menit dimulai (Telegram silent).
+2026-11-27 16:08:47 [WARNING] [RuleEngine]: [RuleEngine] ALERT ESCALATION #1: SW-TEST-UNIT - HIGH_LATENCY active for 11 mins.
+2026-11-27 16:09:20 [WARNING] [FlaskApp]: Failed login attempt for username 'Agiva'.
+2026-11-27 16:09:20 [INFO] [FlaskApp]: Super Admin login successful: Agiva
+2026-11-27 16:09:20 [INFO] [FlaskApp]: Super Admin login successful: Agiva
+2026-11-27 16:09:20 [INFO] [FlaskApp]: Super Admin login successful: Agiva
+2026-11-27 16:09:23 [INFO] [FlaskApp]: Super Admin login successful: Agiva
+2026-11-27 16:09:23 [INFO] [FlaskApp]: Super Admin login successful: Agiva
+2026-11-27 16:09:23 [INFO] [FlaskApp]: Super Admin login successful: Agiva
+2026-11-27 16:09:24 [INFO] [FlaskApp]: Super Admin login successful: Agiva
+2026-11-27 16:09:28 [INFO] [FlaskApp]: Super Admin login successful: Agiva
+2026-11-27 16:09:35 [INFO] [RuleEngine]: [RuleEngine] Anomali terdeteksi: SW-TEST-UNIT - CPU_OVERLOAD (93.0%). Evaluasi senyap 10 menit dimulai (Telegram silent).
+2026-11-27 16:09:35 [INFO] [RuleEngine]: [RuleEngine] Insiden #1 (SW-TEST-UNIT - CPU_OVERLOAD) pulih dalam 1s -> AUTO_COOLDOWN dicatat senyap (Telegram silent).
+2026-11-27 16:09:35 [INFO] [RuleEngine]: [RuleEngine] Anomali terdeteksi: SW-TEST-UNIT - HIGH_LATENCY (65.0 ms). Evaluasi senyap 10 menit dimulai (Telegram silent).
+2026-11-27 16:09:35 [WARNING] [RuleEngine]: [RuleEngine] ALERT ESCALATION #1: SW-TEST-UNIT - HIGH_LATENCY active for 11 mins.
+2026-11-27 16:17:03 [INFO] [FlaskApp]: Super Admin login successful: Agiva
+2026-11-27 17:02:23 [WARNING] [FlaskApp]: Failed login attempt for username 'Agiva'.
+2026-11-27 17:02:23 [INFO] [FlaskApp]: Super Admin login successful: Agiva
+2026-11-27 17:02:23 [INFO] [FlaskApp]: Super Admin login successful: Agiva
+2026-11-27 17:02:24 [INFO] [FlaskApp]: Super Admin login successful: Agiva
+2026-11-27 17:02:26 [INFO] [FlaskApp]: Super Admin login successful: Agiva
+2026-11-27 17:02:26 [INFO] [FlaskApp]: Super Admin login successful: Agiva
+2026-11-27 17:02:26 [INFO] [FlaskApp]: Super Admin login successful: Agiva
+2026-11-27 17:02:27 [INFO] [FlaskApp]: Super Admin login successful: Agiva
+2026-11-27 17:02:40 [INFO] [FlaskApp]: Super Admin login successful: Agiva
+2026-11-27 17:02:47 [INFO] [RuleEngine]: [RuleEngine] Anomali terdeteksi: SW-TEST-UNIT - CPU_OVERLOAD (93.0%). Evaluasi senyap 10 menit dimulai (Telegram silent).
+2026-11-27 17:02:47 [INFO] [RuleEngine]: [RuleEngine] Insiden #1 (SW-TEST-UNIT - CPU_OVERLOAD) pulih dalam 1s -> AUTO_COOLDOWN dicatat senyap (Telegram silent).
+2026-11-27 17:02:47 [INFO] [RuleEngine]: [RuleEngine] Anomali terdeteksi: SW-TEST-UNIT - HIGH_LATENCY (65.0 ms). Evaluasi senyap 10 menit dimulai (Telegram silent).
+2026-11-27 17:02:47 [WARNING] [RuleEngine]: [RuleEngine] ALERT ESCALATION #1: SW-TEST-UNIT - HIGH_LATENCY active for 11 mins.
+2026-11-27 17:05:25 [INFO] [DataCollector]: Job pencadangan harian terdaftar: setiap pukul 02:00 WIB.
+2026-11-27 17:05:25 [INFO] [DataCollector]: [Housekeeping] Berhasil menghapus 1665 baris log device dan 0 baris log WAN lama (> 30 hari).
+2026-11-27 17:05:25 [INFO] [DataCollector]: [Housekeeping] Berhasil menghapus 123 baris insiden lama (> 30 hari) dari incident_logs.
+2026-11-27 17:05:25 [INFO] [BackupService]: [Housekeeping] Retensi data backup bersih. Tidak ada data backup/log audit yang berumur > 30 hari.
+2026-11-27 17:05:25 [INFO] [DataCollector]: === START POLLING CYCLE ===
+2026-11-27 17:05:25 [INFO] [DataCollector]: [*] Awal Polling : 2026-11-27 17:05:25
+2026-11-27 17:05:25 [INFO] [DataCollector]: [*] Next Polling : 2026-11-27 17:07:24 (Interval: 2 menit)
+2026-11-27 17:05:25 [INFO] [DataCollector]: Polling SW-2930F-HO (Aruba)...
+2026-11-27 17:05:25 [INFO] [DataCollector]: [SW-2930F-HO] Berhasil polling telemetri via SNMP v2c (192.168.1.10)
+2026-11-27 17:05:26 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-2930F-HO - HOST_DOWN returned to normal, but Alert #23 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-11-27 17:05:26 [INFO] [DataCollector]: Polling SW-S5735-CORNER (Huawei)...
+2026-11-27 17:05:27 [INFO] [DataCollector]: [SW-S5735-CORNER] Berhasil polling telemetri via SNMP v2c (192.168.1.155)
+2026-11-27 17:05:28 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-S5735-CORNER - HOST_DOWN returned to normal, but Alert #25 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-11-27 17:05:28 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-S5735-CORNER - PACKET_LOSS returned to normal, but Alert #26 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-11-27 17:05:28 [INFO] [DataCollector]: Polling FW-PA220-1 (Palo Alto)...
+2026-11-27 17:05:28 [INFO] [DataCollector]: [FW-PA220-1] Berhasil polling telemetri via SNMP v2c (192.168.1.11)
+2026-11-27 17:05:47 [INFO] [RuleEngine]: [RuleEngine] Metrics for FW-PA220-1 - HOST_DOWN returned to normal, but Alert #24 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-11-27 17:05:47 [INFO] [RuleEngine]: [RuleEngine] Metrics for FW-PA220-1 - HIGH_LATENCY returned to normal, but Alert #28 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-11-27 17:05:47 [INFO] [RuleEngine]: [RuleEngine] Metrics for FW-PA220-1 - PACKET_LOSS returned to normal, but Alert #27 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-11-27 17:05:51 [INFO] [DataCollector]: === END POLLING CYCLE (Durasi: 26.51s) ===
+2026-11-27 17:05:51 [INFO] [DataCollector]: [*] Awal Polling : 2026-11-27 17:05:25
+2026-11-27 17:05:51 [INFO] [DataCollector]: [*] Next Polling : 2026-11-27 17:07:24
+2026-11-27 17:05:51 [INFO] [DataCollector]: Scheduler berjalan. Menunggu jadwal polling (tiap 2 mnt, Next Polling: 2026-11-27 17:07:24) & housekeeping (tiap 00:00)...
+2026-11-27 17:07:24 [INFO] [DataCollector]: === START POLLING CYCLE ===
+2026-11-27 17:07:24 [INFO] [DataCollector]: [*] Awal Polling : 2026-11-27 17:07:24
+2026-11-27 17:07:24 [INFO] [DataCollector]: [*] Next Polling : 2026-11-27 17:09:24 (Interval: 2 menit)
+2026-11-27 17:07:24 [INFO] [DataCollector]: Polling SW-2930F-HO (Aruba)...
+2026-11-27 17:07:24 [INFO] [DataCollector]: [SW-2930F-HO] Berhasil polling telemetri via SNMP v2c (192.168.1.10)
+2026-11-27 17:07:25 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-2930F-HO - HOST_DOWN returned to normal, but Alert #23 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-11-27 17:07:25 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-2930F-HO - HIGH_LATENCY returned to normal, but Alert #22 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-11-27 17:07:25 [INFO] [DataCollector]: Polling SW-S5735-CORNER (Huawei)...
+2026-11-27 17:07:25 [INFO] [DataCollector]: [SW-S5735-CORNER] Berhasil polling telemetri via SNMP v2c (192.168.1.155)
+2026-11-27 17:07:26 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-S5735-CORNER - HOST_DOWN returned to normal, but Alert #25 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-11-27 17:07:27 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-S5735-CORNER - HIGH_LATENCY returned to normal, but Alert #21 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-11-27 17:07:27 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-S5735-CORNER - PACKET_LOSS returned to normal, but Alert #26 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-11-27 17:07:27 [INFO] [DataCollector]: Polling FW-PA220-1 (Palo Alto)...
+2026-11-27 17:07:27 [INFO] [DataCollector]: [FW-PA220-1] Berhasil polling telemetri via SNMP v2c (192.168.1.11)
+2026-11-27 17:07:36 [INFO] [RuleEngine]: [RuleEngine] Metrics for FW-PA220-1 - HOST_DOWN returned to normal, but Alert #24 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-11-27 17:07:36 [INFO] [RuleEngine]: [RuleEngine] Metrics for FW-PA220-1 - HIGH_LATENCY returned to normal, but Alert #28 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-11-27 17:07:36 [INFO] [RuleEngine]: [RuleEngine] Metrics for FW-PA220-1 - PACKET_LOSS returned to normal, but Alert #27 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-11-27 17:07:40 [INFO] [DataCollector]: === END POLLING CYCLE (Durasi: 16.04s) ===
+2026-11-27 17:07:40 [INFO] [DataCollector]: [*] Awal Polling : 2026-11-27 17:07:24
+2026-11-27 17:07:40 [INFO] [DataCollector]: [*] Next Polling : 2026-11-27 17:09:24
+2026-11-27 17:09:24 [INFO] [DataCollector]: === START POLLING CYCLE ===
+2026-11-27 17:09:24 [INFO] [DataCollector]: [*] Awal Polling : 2026-11-27 17:09:24
+2026-11-27 17:09:24 [INFO] [DataCollector]: [*] Next Polling : 2026-11-27 17:11:24 (Interval: 2 menit)
+2026-11-27 17:09:24 [INFO] [DataCollector]: Polling SW-2930F-HO (Aruba)...
+2026-11-27 17:09:24 [INFO] [DataCollector]: [SW-2930F-HO] Berhasil polling telemetri via SNMP v2c (192.168.1.10)
+2026-11-27 17:09:25 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-2930F-HO - HOST_DOWN returned to normal, but Alert #23 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-11-27 17:09:25 [INFO] [DataCollector]: Polling SW-S5735-CORNER (Huawei)...
+2026-11-27 17:09:26 [INFO] [DataCollector]: [SW-S5735-CORNER] Berhasil polling telemetri via SNMP v2c (192.168.1.155)
+2026-11-27 17:09:27 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-S5735-CORNER - HOST_DOWN returned to normal, but Alert #25 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-11-27 17:09:27 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-S5735-CORNER - HIGH_LATENCY returned to normal, but Alert #21 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-11-27 17:09:27 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-S5735-CORNER - PACKET_LOSS returned to normal, but Alert #26 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-11-27 17:09:27 [INFO] [DataCollector]: Polling FW-PA220-1 (Palo Alto)...
+2026-11-27 17:09:27 [INFO] [DataCollector]: [FW-PA220-1] Berhasil polling telemetri via SNMP v2c (192.168.1.11)
+2026-11-27 17:09:40 [INFO] [RuleEngine]: [RuleEngine] Metrics for FW-PA220-1 - HOST_DOWN returned to normal, but Alert #24 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-11-27 17:09:40 [INFO] [RuleEngine]: [RuleEngine] Metrics for FW-PA220-1 - HIGH_LATENCY returned to normal, but Alert #28 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-11-27 17:09:40 [INFO] [RuleEngine]: [RuleEngine] Metrics for FW-PA220-1 - PACKET_LOSS returned to normal, but Alert #27 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-11-27 17:09:44 [INFO] [DataCollector]: === END POLLING CYCLE (Durasi: 20.06s) ===
+2026-11-27 17:09:44 [INFO] [DataCollector]: [*] Awal Polling : 2026-11-27 17:09:24
+2026-11-27 17:09:44 [INFO] [DataCollector]: [*] Next Polling : 2026-11-27 17:11:24
+2026-11-27 17:11:24 [INFO] [DataCollector]: === START POLLING CYCLE ===
+2026-11-27 17:11:24 [INFO] [DataCollector]: [*] Awal Polling : 2026-11-27 17:11:24
+2026-11-27 17:11:24 [INFO] [DataCollector]: [*] Next Polling : 2026-11-27 17:13:24 (Interval: 2 menit)
+2026-11-27 17:11:24 [INFO] [DataCollector]: Polling SW-2930F-HO (Aruba)...
+2026-11-27 17:11:24 [INFO] [DataCollector]: [SW-2930F-HO] Berhasil polling telemetri via SNMP v2c (192.168.1.10)
+2026-11-27 17:11:25 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-2930F-HO - HOST_DOWN returned to normal, but Alert #23 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-11-27 17:11:25 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-2930F-HO - HIGH_LATENCY returned to normal, but Alert #22 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-11-27 17:11:25 [INFO] [DataCollector]: Polling SW-S5735-CORNER (Huawei)...
+2026-11-27 17:11:25 [INFO] [DataCollector]: [SW-S5735-CORNER] Berhasil polling telemetri via SNMP v2c (192.168.1.155)
+2026-11-27 17:11:26 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-S5735-CORNER - HOST_DOWN returned to normal, but Alert #25 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-11-27 17:11:26 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-S5735-CORNER - HIGH_LATENCY returned to normal, but Alert #21 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-11-27 17:11:26 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-S5735-CORNER - PACKET_LOSS returned to normal, but Alert #26 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-11-27 17:11:26 [INFO] [DataCollector]: Polling FW-PA220-1 (Palo Alto)...
+2026-11-27 17:11:27 [INFO] [DataCollector]: [FW-PA220-1] Berhasil polling telemetri via SNMP v2c (192.168.1.11)
+2026-11-27 17:11:37 [INFO] [RuleEngine]: [RuleEngine] Metrics for FW-PA220-1 - HOST_DOWN returned to normal, but Alert #24 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-11-27 17:11:37 [INFO] [RuleEngine]: [RuleEngine] Metrics for FW-PA220-1 - HIGH_LATENCY returned to normal, but Alert #28 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-11-27 17:11:37 [INFO] [RuleEngine]: [RuleEngine] Metrics for FW-PA220-1 - PACKET_LOSS returned to normal, but Alert #27 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-11-27 17:11:41 [INFO] [DataCollector]: === END POLLING CYCLE (Durasi: 16.83s) ===
+2026-11-27 17:11:41 [INFO] [DataCollector]: [*] Awal Polling : 2026-11-27 17:11:24
+2026-11-27 17:11:41 [INFO] [DataCollector]: [*] Next Polling : 2026-11-27 17:13:24
+2026-11-27 17:13:24 [INFO] [DataCollector]: === START POLLING CYCLE ===
+2026-11-27 17:13:24 [INFO] [DataCollector]: [*] Awal Polling : 2026-11-27 17:13:24
+2026-11-27 17:13:24 [INFO] [DataCollector]: [*] Next Polling : 2026-11-27 17:15:24 (Interval: 2 menit)
+2026-11-27 17:13:24 [INFO] [DataCollector]: Polling SW-2930F-HO (Aruba)...
+2026-11-27 17:13:24 [INFO] [DataCollector]: [SW-2930F-HO] Berhasil polling telemetri via SNMP v2c (192.168.1.10)
+2026-11-27 17:13:25 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-2930F-HO - HOST_DOWN returned to normal, but Alert #23 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-11-27 17:13:25 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-2930F-HO - HIGH_LATENCY returned to normal, but Alert #22 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-11-27 17:13:25 [INFO] [DataCollector]: Polling SW-S5735-CORNER (Huawei)...
+2026-11-27 17:13:26 [INFO] [DataCollector]: [SW-S5735-CORNER] Berhasil polling telemetri via SNMP v2c (192.168.1.155)
+2026-11-27 17:13:27 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-S5735-CORNER - HOST_DOWN returned to normal, but Alert #25 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-11-27 17:13:27 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-S5735-CORNER - HIGH_LATENCY returned to normal, but Alert #21 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-11-27 17:13:27 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-S5735-CORNER - PACKET_LOSS returned to normal, but Alert #26 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-11-27 17:13:27 [INFO] [DataCollector]: Polling FW-PA220-1 (Palo Alto)...
+2026-11-27 17:13:27 [INFO] [DataCollector]: [FW-PA220-1] Berhasil polling telemetri via SNMP v2c (192.168.1.11)
+2026-11-27 17:13:37 [INFO] [RuleEngine]: [RuleEngine] Metrics for FW-PA220-1 - HOST_DOWN returned to normal, but Alert #24 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-11-27 17:13:37 [INFO] [RuleEngine]: [RuleEngine] Metrics for FW-PA220-1 - PACKET_LOSS returned to normal, but Alert #27 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-11-27 17:13:41 [INFO] [DataCollector]: === END POLLING CYCLE (Durasi: 17.13s) ===
+2026-11-27 17:13:41 [INFO] [DataCollector]: [*] Awal Polling : 2026-11-27 17:13:24
+2026-11-27 17:13:41 [INFO] [DataCollector]: [*] Next Polling : 2026-11-27 17:15:24
+2026-11-27 17:15:24 [INFO] [DataCollector]: === START POLLING CYCLE ===
+2026-11-27 17:15:24 [INFO] [DataCollector]: [*] Awal Polling : 2026-11-27 17:15:24
+2026-11-27 17:15:24 [INFO] [DataCollector]: [*] Next Polling : 2026-11-27 17:17:24 (Interval: 2 menit)
+2026-11-27 17:15:24 [INFO] [DataCollector]: Polling SW-2930F-HO (Aruba)...
+2026-11-27 17:15:24 [INFO] [DataCollector]: [SW-2930F-HO] Berhasil polling telemetri via SNMP v2c (192.168.1.10)
+2026-11-27 17:15:25 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-2930F-HO - HOST_DOWN returned to normal, but Alert #23 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-11-27 17:15:25 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-2930F-HO - HIGH_LATENCY returned to normal, but Alert #22 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-11-27 17:15:25 [INFO] [DataCollector]: Polling SW-S5735-CORNER (Huawei)...
+2026-11-27 17:15:25 [INFO] [DataCollector]: [SW-S5735-CORNER] Berhasil polling telemetri via SNMP v2c (192.168.1.155)
+2026-11-27 17:15:26 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-S5735-CORNER - HOST_DOWN returned to normal, but Alert #25 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-11-27 17:15:26 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-S5735-CORNER - HIGH_LATENCY returned to normal, but Alert #21 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-11-27 17:15:26 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-S5735-CORNER - PACKET_LOSS returned to normal, but Alert #26 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-11-27 17:15:26 [INFO] [DataCollector]: Polling FW-PA220-1 (Palo Alto)...
+2026-11-27 17:15:27 [INFO] [DataCollector]: [FW-PA220-1] Berhasil polling telemetri via SNMP v2c (192.168.1.11)
+2026-11-27 17:15:40 [INFO] [RuleEngine]: [RuleEngine] Metrics for FW-PA220-1 - HOST_DOWN returned to normal, but Alert #24 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-11-27 17:15:40 [INFO] [RuleEngine]: [RuleEngine] Metrics for FW-PA220-1 - HIGH_LATENCY returned to normal, but Alert #28 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-11-27 17:15:40 [INFO] [RuleEngine]: [RuleEngine] Metrics for FW-PA220-1 - PACKET_LOSS returned to normal, but Alert #27 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-11-27 17:15:44 [INFO] [DataCollector]: === END POLLING CYCLE (Durasi: 20.14s) ===
+2026-11-27 17:15:44 [INFO] [DataCollector]: [*] Awal Polling : 2026-11-27 17:15:24
+2026-11-27 17:15:44 [INFO] [DataCollector]: [*] Next Polling : 2026-11-27 17:17:24
+2026-11-27 17:15:52 [WARNING] [FlaskApp]: Failed login attempt for username 'Agiva'.
+2026-11-27 17:15:52 [INFO] [FlaskApp]: Super Admin login successful: Agiva
+2026-11-27 17:15:52 [INFO] [FlaskApp]: Super Admin login successful: Agiva
+2026-11-27 17:15:53 [INFO] [FlaskApp]: Super Admin login successful: Agiva
+2026-11-27 17:15:56 [INFO] [FlaskApp]: Super Admin login successful: Agiva
+2026-11-27 17:15:56 [INFO] [FlaskApp]: Super Admin login successful: Agiva
+2026-11-27 17:15:56 [INFO] [FlaskApp]: Super Admin login successful: Agiva
+2026-11-27 17:15:58 [INFO] [FlaskApp]: Super Admin login successful: Agiva
+2026-11-27 17:16:12 [INFO] [FlaskApp]: Super Admin login successful: Agiva
+2026-11-27 17:16:18 [INFO] [RuleEngine]: [RuleEngine] Anomali terdeteksi: SW-TEST-UNIT - CPU_OVERLOAD (93.0%). Evaluasi senyap 10 menit dimulai (Telegram silent).
+2026-11-27 17:16:18 [INFO] [RuleEngine]: [RuleEngine] Insiden #1 (SW-TEST-UNIT - CPU_OVERLOAD) pulih dalam 1s -> AUTO_COOLDOWN dicatat senyap (Telegram silent).
+2026-11-27 17:16:18 [INFO] [RuleEngine]: [RuleEngine] Anomali terdeteksi: SW-TEST-UNIT - HIGH_LATENCY (65.0 ms). Evaluasi senyap 10 menit dimulai (Telegram silent).
+2026-11-27 17:16:18 [WARNING] [RuleEngine]: [RuleEngine] ALERT ESCALATION #1: SW-TEST-UNIT - HIGH_LATENCY active for 11 mins.
+2026-11-27 17:16:57 [WARNING] [FlaskApp]: Failed login attempt for username 'Agiva'.
+2026-11-27 17:16:57 [INFO] [FlaskApp]: Super Admin login successful: Agiva
+2026-11-27 17:16:57 [INFO] [FlaskApp]: Super Admin login successful: Agiva
+2026-11-27 17:16:57 [INFO] [FlaskApp]: Super Admin login successful: Agiva
+2026-11-27 17:16:59 [INFO] [FlaskApp]: Super Admin login successful: Agiva
+2026-11-27 17:16:59 [INFO] [FlaskApp]: Super Admin login successful: Agiva
+2026-11-27 17:16:59 [INFO] [FlaskApp]: Super Admin login successful: Agiva
+2026-11-27 17:17:00 [INFO] [FlaskApp]: Super Admin login successful: Agiva
+2026-11-27 17:17:13 [INFO] [FlaskApp]: Super Admin login successful: Agiva
+2026-11-27 17:17:19 [INFO] [RuleEngine]: [RuleEngine] Anomali terdeteksi: SW-TEST-UNIT - CPU_OVERLOAD (93.0%). Evaluasi senyap 10 menit dimulai (Telegram silent).
+2026-11-27 17:17:19 [INFO] [RuleEngine]: [RuleEngine] Insiden #1 (SW-TEST-UNIT - CPU_OVERLOAD) pulih dalam 1s -> AUTO_COOLDOWN dicatat senyap (Telegram silent).
+2026-11-27 17:17:19 [INFO] [RuleEngine]: [RuleEngine] Anomali terdeteksi: SW-TEST-UNIT - HIGH_LATENCY (65.0 ms). Evaluasi senyap 10 menit dimulai (Telegram silent).
+2026-11-27 17:17:19 [WARNING] [RuleEngine]: [RuleEngine] ALERT ESCALATION #1: SW-TEST-UNIT - HIGH_LATENCY active for 11 mins.
+2026-11-27 17:17:24 [INFO] [DataCollector]: === START POLLING CYCLE ===
+2026-11-27 17:17:24 [INFO] [DataCollector]: [*] Awal Polling : 2026-11-27 17:17:24
+2026-11-27 17:17:24 [INFO] [DataCollector]: [*] Next Polling : 2026-11-27 17:19:24 (Interval: 2 menit)
+2026-11-27 17:17:24 [INFO] [DataCollector]: Polling SW-2930F-HO (Aruba)...
+2026-11-27 17:17:24 [INFO] [DataCollector]: [SW-2930F-HO] Berhasil polling telemetri via SNMP v2c (192.168.1.10)
+2026-11-27 17:17:25 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-2930F-HO - HOST_DOWN returned to normal, but Alert #23 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-11-27 17:17:25 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-2930F-HO - HIGH_LATENCY returned to normal, but Alert #22 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-11-27 17:17:25 [INFO] [DataCollector]: Polling SW-S5735-CORNER (Huawei)...
+2026-11-27 17:17:25 [INFO] [DataCollector]: [SW-S5735-CORNER] Berhasil polling telemetri via SNMP v2c (192.168.1.155)
+2026-11-27 17:17:26 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-S5735-CORNER - HOST_DOWN returned to normal, but Alert #25 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-11-27 17:17:26 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-S5735-CORNER - HIGH_LATENCY returned to normal, but Alert #21 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-11-27 17:17:26 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-S5735-CORNER - PACKET_LOSS returned to normal, but Alert #26 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-11-27 17:17:27 [INFO] [DataCollector]: Polling FW-PA220-1 (Palo Alto)...
+2026-11-27 17:17:27 [INFO] [DataCollector]: [FW-PA220-1] Berhasil polling telemetri via SNMP v2c (192.168.1.11)
+2026-11-27 17:17:40 [INFO] [RuleEngine]: [RuleEngine] Metrics for FW-PA220-1 - HOST_DOWN returned to normal, but Alert #24 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-11-27 17:17:40 [INFO] [RuleEngine]: [RuleEngine] Metrics for FW-PA220-1 - HIGH_LATENCY returned to normal, but Alert #28 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-11-27 17:17:40 [INFO] [RuleEngine]: [RuleEngine] Metrics for FW-PA220-1 - PACKET_LOSS returned to normal, but Alert #27 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-11-27 17:17:43 [INFO] [DataCollector]: === END POLLING CYCLE (Durasi: 19.48s) ===
+2026-11-27 17:17:43 [INFO] [DataCollector]: [*] Awal Polling : 2026-11-27 17:17:24
+2026-11-27 17:17:43 [INFO] [DataCollector]: [*] Next Polling : 2026-11-27 17:19:24
+2026-11-27 17:17:48 [INFO] [DataCollector]: Data Collector dihentikan.
+2026-11-27 17:20:32 [INFO] [DataCollector]: Job pencadangan harian terdaftar: setiap pukul 02:00 WIB.
+2026-11-27 17:20:32 [INFO] [DataCollector]: [Housekeeping] Berhasil menghapus 21 baris log device dan 0 baris log WAN lama (> 30 hari).
+2026-11-27 17:20:32 [INFO] [DataCollector]: [Housekeeping] Berhasil menghapus 2 baris insiden lama (> 30 hari) dari incident_logs.
+2026-11-27 17:20:32 [INFO] [BackupService]: [Housekeeping] Retensi data backup bersih. Tidak ada data backup/log audit yang berumur > 30 hari.
+2026-11-27 17:20:32 [INFO] [DataCollector]: === START POLLING CYCLE ===
+2026-11-27 17:20:32 [INFO] [DataCollector]: [*] Awal Polling : 2026-11-27 17:20:32
+2026-11-27 17:20:32 [INFO] [DataCollector]: [*] Next Polling : 2026-11-27 17:22:31 (Interval: 2 menit)
+2026-11-27 17:20:32 [INFO] [DataCollector]: Polling SW-2930F-HO (Aruba)...
+2026-11-27 17:20:32 [INFO] [DataCollector]: [SW-2930F-HO] Berhasil polling telemetri via SNMP v2c (192.168.1.10)
+2026-11-27 17:20:33 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-2930F-HO - HOST_DOWN returned to normal, but Alert #23 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-11-27 17:20:33 [INFO] [DataCollector]: Polling SW-S5735-CORNER (Huawei)...
+2026-11-27 17:20:34 [INFO] [DataCollector]: [SW-S5735-CORNER] Berhasil polling telemetri via SNMP v2c (192.168.1.155)
+2026-11-27 17:20:35 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-S5735-CORNER - HOST_DOWN returned to normal, but Alert #25 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-11-27 17:20:35 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-S5735-CORNER - PACKET_LOSS returned to normal, but Alert #26 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-11-27 17:20:35 [INFO] [DataCollector]: Polling FW-PA220-1 (Palo Alto)...
+2026-11-27 17:20:36 [INFO] [DataCollector]: [FW-PA220-1] Berhasil polling telemetri via SNMP v2c (192.168.1.11)
+2026-11-27 17:20:54 [INFO] [RuleEngine]: [RuleEngine] Metrics for FW-PA220-1 - HOST_DOWN returned to normal, but Alert #24 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-11-27 17:20:54 [INFO] [RuleEngine]: [RuleEngine] Metrics for FW-PA220-1 - HIGH_LATENCY returned to normal, but Alert #28 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-11-27 17:20:54 [INFO] [RuleEngine]: [RuleEngine] Metrics for FW-PA220-1 - PACKET_LOSS returned to normal, but Alert #27 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-11-27 17:20:58 [INFO] [DataCollector]: === END POLLING CYCLE (Durasi: 26.12s) ===
+2026-11-27 17:20:58 [INFO] [DataCollector]: [*] Awal Polling : 2026-11-27 17:20:32
+2026-11-27 17:20:58 [INFO] [DataCollector]: [*] Next Polling : 2026-11-27 17:22:31
+2026-11-27 17:20:58 [INFO] [DataCollector]: Scheduler berjalan. Menunggu jadwal polling (tiap 2 mnt, Next Polling: 2026-11-27 17:22:31) & housekeeping (tiap 00:00)...
+2026-11-27 17:22:31 [INFO] [DataCollector]: === START POLLING CYCLE ===
+2026-11-27 17:22:31 [INFO] [DataCollector]: [*] Awal Polling : 2026-11-27 17:22:31
+2026-11-27 17:22:31 [INFO] [DataCollector]: [*] Next Polling : 2026-11-27 17:24:31 (Interval: 2 menit)
+2026-11-27 17:22:31 [INFO] [DataCollector]: Polling SW-2930F-HO (Aruba)...
+2026-11-27 17:22:31 [INFO] [DataCollector]: [SW-2930F-HO] Berhasil polling telemetri via SNMP v2c (192.168.1.10)
+2026-11-27 17:22:33 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-2930F-HO - HOST_DOWN returned to normal, but Alert #23 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-11-27 17:22:33 [INFO] [DataCollector]: Polling SW-S5735-CORNER (Huawei)...
+2026-11-27 17:22:33 [INFO] [DataCollector]: [SW-S5735-CORNER] Berhasil polling telemetri via SNMP v2c (192.168.1.155)
+2026-11-27 17:22:34 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-S5735-CORNER - HOST_DOWN returned to normal, but Alert #25 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-11-27 17:22:34 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-S5735-CORNER - HIGH_LATENCY returned to normal, but Alert #21 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-11-27 17:22:34 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-S5735-CORNER - PACKET_LOSS returned to normal, but Alert #26 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-11-27 17:22:34 [INFO] [DataCollector]: Polling FW-PA220-1 (Palo Alto)...
+2026-11-27 17:22:34 [INFO] [DataCollector]: [FW-PA220-1] Berhasil polling telemetri via SNMP v2c (192.168.1.11)
+2026-11-27 17:22:46 [INFO] [RuleEngine]: [RuleEngine] Metrics for FW-PA220-1 - HOST_DOWN returned to normal, but Alert #24 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-11-27 17:22:46 [INFO] [RuleEngine]: [RuleEngine] Metrics for FW-PA220-1 - HIGH_LATENCY returned to normal, but Alert #28 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-11-27 17:22:46 [INFO] [RuleEngine]: [RuleEngine] Metrics for FW-PA220-1 - PACKET_LOSS returned to normal, but Alert #27 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-11-27 17:22:51 [INFO] [DataCollector]: === END POLLING CYCLE (Durasi: 20.24s) ===
+2026-11-27 17:22:51 [INFO] [DataCollector]: [*] Awal Polling : 2026-11-27 17:22:31
+2026-11-27 17:22:51 [INFO] [DataCollector]: [*] Next Polling : 2026-11-27 17:24:31
+2026-11-27 17:23:51 [WARNING] [FlaskApp]: Failed login attempt for username 'Agiva'.
+2026-11-27 17:23:51 [INFO] [FlaskApp]: Super Admin login successful: Agiva
+2026-11-27 17:23:51 [INFO] [FlaskApp]: Super Admin login successful: Agiva
+2026-11-27 17:23:51 [INFO] [FlaskApp]: Super Admin login successful: Agiva
+2026-11-27 17:23:53 [INFO] [FlaskApp]: Super Admin login successful: Agiva
+2026-11-27 17:23:53 [INFO] [FlaskApp]: Super Admin login successful: Agiva
+2026-11-27 17:23:53 [INFO] [FlaskApp]: Super Admin login successful: Agiva
+2026-11-27 17:23:54 [INFO] [FlaskApp]: Super Admin login successful: Agiva
+2026-11-27 17:24:07 [INFO] [FlaskApp]: Super Admin login successful: Agiva
+2026-11-27 17:24:14 [INFO] [RuleEngine]: [RuleEngine] Anomali terdeteksi: SW-TEST-UNIT - CPU_OVERLOAD (93.0%). Evaluasi senyap 10 menit dimulai (Telegram silent).
+2026-11-27 17:24:14 [INFO] [RuleEngine]: [RuleEngine] Insiden #1 (SW-TEST-UNIT - CPU_OVERLOAD) pulih dalam 1s -> AUTO_COOLDOWN dicatat senyap (Telegram silent).
+2026-11-27 17:24:14 [INFO] [RuleEngine]: [RuleEngine] Anomali terdeteksi: SW-TEST-UNIT - HIGH_LATENCY (65.0 ms). Evaluasi senyap 10 menit dimulai (Telegram silent).
+2026-11-27 17:24:14 [WARNING] [RuleEngine]: [RuleEngine] ALERT ESCALATION #1: SW-TEST-UNIT - HIGH_LATENCY active for 11 mins.
+2026-11-27 17:24:31 [INFO] [DataCollector]: === START POLLING CYCLE ===
+2026-11-27 17:24:31 [INFO] [DataCollector]: [*] Awal Polling : 2026-11-27 17:24:31
+2026-11-27 17:24:31 [INFO] [DataCollector]: [*] Next Polling : 2026-11-27 17:26:31 (Interval: 2 menit)
+2026-11-27 17:24:31 [INFO] [DataCollector]: Polling SW-2930F-HO (Aruba)...
+2026-11-27 17:24:31 [INFO] [DataCollector]: [SW-2930F-HO] Berhasil polling telemetri via SNMP v2c (192.168.1.10)
+2026-11-27 17:24:32 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-2930F-HO - HOST_DOWN returned to normal, but Alert #23 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-11-27 17:24:32 [INFO] [DataCollector]: Polling SW-S5735-CORNER (Huawei)...
+2026-11-27 17:24:33 [INFO] [DataCollector]: [SW-S5735-CORNER] Berhasil polling telemetri via SNMP v2c (192.168.1.155)
+2026-11-27 17:24:34 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-S5735-CORNER - HOST_DOWN returned to normal, but Alert #25 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-11-27 17:24:34 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-S5735-CORNER - HIGH_LATENCY returned to normal, but Alert #21 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-11-27 17:24:34 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-S5735-CORNER - PACKET_LOSS returned to normal, but Alert #26 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-11-27 17:24:34 [INFO] [DataCollector]: Polling FW-PA220-1 (Palo Alto)...
+2026-11-27 17:24:34 [INFO] [DataCollector]: [FW-PA220-1] Berhasil polling telemetri via SNMP v2c (192.168.1.11)
+2026-11-27 17:24:45 [INFO] [RuleEngine]: [RuleEngine] Metrics for FW-PA220-1 - HOST_DOWN returned to normal, but Alert #24 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-11-27 17:24:45 [INFO] [RuleEngine]: [RuleEngine] Metrics for FW-PA220-1 - HIGH_LATENCY returned to normal, but Alert #28 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-11-27 17:24:45 [INFO] [RuleEngine]: [RuleEngine] Metrics for FW-PA220-1 - PACKET_LOSS returned to normal, but Alert #27 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-11-27 17:24:49 [INFO] [DataCollector]: === END POLLING CYCLE (Durasi: 17.87s) ===
+2026-11-27 17:24:49 [INFO] [DataCollector]: [*] Awal Polling : 2026-11-27 17:24:31
+2026-11-27 17:24:49 [INFO] [DataCollector]: [*] Next Polling : 2026-11-27 17:26:31
+2026-11-27 17:24:49 [INFO] [DataCollector]: Data Collector dihentikan.
+2026-11-30 17:10:52 [WARNING] [FlaskApp]: Failed login attempt for username 'Agiva'.
+2026-11-30 17:10:52 [INFO] [FlaskApp]: Super Admin login successful: Agiva
+2026-11-30 17:10:52 [INFO] [FlaskApp]: Super Admin login successful: Agiva
+2026-11-30 17:10:52 [INFO] [FlaskApp]: Super Admin login successful: Agiva
+2026-11-30 17:10:57 [INFO] [FlaskApp]: Super Admin login successful: Agiva
+2026-11-30 17:10:57 [INFO] [FlaskApp]: Super Admin login successful: Agiva
+2026-11-30 17:10:57 [INFO] [FlaskApp]: Super Admin login successful: Agiva
+2026-11-30 17:10:59 [INFO] [FlaskApp]: Super Admin login successful: Agiva
+2026-11-30 17:11:12 [INFO] [FlaskApp]: Super Admin login successful: Agiva
+2026-11-30 17:11:19 [INFO] [RuleEngine]: [RuleEngine] Anomali terdeteksi: SW-TEST-UNIT - CPU_OVERLOAD (93.0%). Evaluasi senyap 10 menit dimulai (Telegram silent).
+2026-11-30 17:11:19 [INFO] [RuleEngine]: [RuleEngine] Insiden #1 (SW-TEST-UNIT - CPU_OVERLOAD) pulih dalam 1s -> AUTO_COOLDOWN dicatat senyap (Telegram silent).
+2026-11-30 17:11:19 [INFO] [RuleEngine]: [RuleEngine] Anomali terdeteksi: SW-TEST-UNIT - HIGH_LATENCY (65.0 ms). Evaluasi senyap 10 menit dimulai (Telegram silent).
+2026-11-30 17:11:19 [WARNING] [RuleEngine]: [RuleEngine] ALERT ESCALATION #1: SW-TEST-UNIT - HIGH_LATENCY active for 11 mins.
+2026-11-30 17:36:51 [WARNING] [FlaskApp]: Failed login attempt for username 'Agiva'.
+2026-11-30 17:36:51 [INFO] [FlaskApp]: Super Admin login successful: Agiva
+2026-11-30 17:36:51 [INFO] [FlaskApp]: Super Admin login successful: Agiva
+2026-11-30 17:36:52 [INFO] [FlaskApp]: Super Admin login successful: Agiva
+2026-11-30 17:36:55 [INFO] [FlaskApp]: Super Admin login successful: Agiva
+2026-11-30 17:36:55 [INFO] [FlaskApp]: Super Admin login successful: Agiva
+2026-11-30 17:36:56 [INFO] [FlaskApp]: Super Admin login successful: Agiva
+2026-11-30 17:36:58 [INFO] [FlaskApp]: Super Admin login successful: Agiva
+2026-11-30 17:37:14 [INFO] [FlaskApp]: Super Admin login successful: Agiva
+2026-11-30 17:37:22 [INFO] [RuleEngine]: [RuleEngine] Anomali terdeteksi: SW-TEST-UNIT - CPU_OVERLOAD (93.0%). Evaluasi senyap 10 menit dimulai (Telegram silent).
+2026-11-30 17:37:22 [INFO] [RuleEngine]: [RuleEngine] Insiden #1 (SW-TEST-UNIT - CPU_OVERLOAD) pulih dalam 1s -> AUTO_COOLDOWN dicatat senyap (Telegram silent).
+2026-11-30 17:37:22 [INFO] [RuleEngine]: [RuleEngine] Anomali terdeteksi: SW-TEST-UNIT - HIGH_LATENCY (65.0 ms). Evaluasi senyap 10 menit dimulai (Telegram silent).
+2026-11-30 17:37:22 [WARNING] [RuleEngine]: [RuleEngine] ALERT ESCALATION #1: SW-TEST-UNIT - HIGH_LATENCY active for 11 mins.
