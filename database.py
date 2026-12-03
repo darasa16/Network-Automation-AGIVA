@@ -132,6 +132,18 @@ def init_db():
             conn.execute(text("ALTER TABLE backup_history ADD COLUMN IF NOT EXISTS category VARCHAR(50) DEFAULT 'System';"))
             conn.execute(text("ALTER TABLE backup_history ADD COLUMN IF NOT EXISTS trigger_by VARCHAR(100) DEFAULT 'Scheduler (02:00 WIB)';"))
             conn.execute(text("ALTER TABLE backup_history ADD COLUMN IF NOT EXISTS data_range VARCHAR(100) DEFAULT 'Snapshot';"))
+            if engine.dialect.name == 'postgresql':
+                conn.execute(text("""
+                    ALTER TABLE device_status_logs
+                    ALTER COLUMN tx_errors TYPE BIGINT,
+                    ALTER COLUMN rx_errors TYPE BIGINT,
+                    ALTER COLUMN tx_drops TYPE BIGINT;
+                """))
+                conn.execute(text("""
+                    ALTER TABLE wan_status_logs
+                    ALTER COLUMN rx_errors TYPE BIGINT,
+                    ALTER COLUMN tx_errors TYPE BIGINT;
+                """))
             conn.execute(text("UPDATE backup_history SET data_range = TO_CHAR(COALESCE(timestamp, NOW()) - INTERVAL '1 day', 'DD/MM HH24:MI:SS') || ' — ' || TO_CHAR(COALESCE(timestamp, NOW()), 'DD/MM HH24:MI:SS') || ' WIB' WHERE data_range IS NULL OR data_range = '24 Jam Terakhir' OR data_range LIKE 'Snapshot%' OR data_range NOT LIKE '%:%';"))
             conn.commit()
     except Exception as e:

@@ -61,9 +61,9 @@ class DeviceStatusLog(Base):
     egress_mbps = Column(Float, default=0.0)
     packet_buffers = Column(Float, default=0.0)
     message_buffers = Column(Float, default=0.0)
-    tx_errors = Column(Integer, default=0)
-    rx_errors = Column(Integer, default=0)
-    tx_drops = Column(Integer, default=0)
+    tx_errors = Column(BigInteger().with_variant(Integer, "sqlite"), default=0)
+    rx_errors = Column(BigInteger().with_variant(Integer, "sqlite"), default=0)
+    tx_drops = Column(BigInteger().with_variant(Integer, "sqlite"), default=0)
 
     device = relationship("Device", back_populates="logs")
 
@@ -82,8 +82,8 @@ class WanStatusLog(Base):
     latency_ms = Column(Float, default=0.0)
     gateway_latency_ms = Column(Float, default=0.0)
     packet_loss = Column(Float, default=0.0)
-    rx_errors = Column(Integer, default=0)
-    tx_errors = Column(Integer, default=0)
+    rx_errors = Column(BigInteger().with_variant(Integer, "sqlite"), default=0)
+    tx_errors = Column(BigInteger().with_variant(Integer, "sqlite"), default=0)
 
     def to_dict(self):
         """Mengonversi objek WanStatusLog menjadi dictionary JSON-serializable."""

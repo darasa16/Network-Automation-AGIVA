@@ -992,6 +992,7 @@ def save_metrics(device_id, metrics):
         session.close()
         return
 
+    device_name = device.name
     device.status = metrics["status"]
     device.cpu_usage = metrics["cpu"]
     device.mem_usage = metrics["mem"]
@@ -1044,8 +1045,8 @@ def save_metrics(device_id, metrics):
         rule_engine.evaluate_device_rules(session, device, metrics)
         session.commit()
     except Exception as e:
-        logger.error(f"Gagal commit metrik/alert untuk {device.name}: {e}")
         session.rollback()
+        logger.error(f"Gagal commit metrik/alert untuk {device_name}: {e}")
     finally:
         session.close()
 

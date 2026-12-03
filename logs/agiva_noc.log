@@ -32661,3 +32661,111 @@ sqlalchemy.exc.OperationalError: (psycopg2.OperationalError) connection to serve
 2026-11-30 17:37:22 [INFO] [RuleEngine]: [RuleEngine] Insiden #1 (SW-TEST-UNIT - CPU_OVERLOAD) pulih dalam 1s -> AUTO_COOLDOWN dicatat senyap (Telegram silent).
 2026-11-30 17:37:22 [INFO] [RuleEngine]: [RuleEngine] Anomali terdeteksi: SW-TEST-UNIT - HIGH_LATENCY (65.0 ms). Evaluasi senyap 10 menit dimulai (Telegram silent).
 2026-11-30 17:37:22 [WARNING] [RuleEngine]: [RuleEngine] ALERT ESCALATION #1: SW-TEST-UNIT - HIGH_LATENCY active for 11 mins.
+2026-12-03 11:49:17 [INFO] [DataCollector]: Job pencadangan harian terdaftar: setiap pukul 02:00 WIB.
+2026-12-03 11:49:17 [INFO] [DataCollector]: [Housekeeping] Berhasil menghapus 1539 baris log device dan 0 baris log WAN lama (> 30 hari).
+2026-12-03 11:49:17 [INFO] [DataCollector]: [Housekeeping] Berhasil menghapus 164 baris insiden lama (> 30 hari) dari incident_logs.
+2026-12-03 11:49:17 [INFO] [BackupService]: [Housekeeping] Retensi data backup bersih. Tidak ada data backup/log audit yang berumur > 30 hari.
+2026-12-03 11:49:17 [INFO] [DataCollector]: === START POLLING CYCLE ===
+2026-12-03 11:49:17 [INFO] [DataCollector]: [*] Awal Polling : 2026-12-03 11:49:17
+2026-12-03 11:49:17 [INFO] [DataCollector]: [*] Next Polling : 2026-12-03 11:51:16 (Interval: 2 menit)
+2026-12-03 11:49:17 [INFO] [DataCollector]: Polling SW-2930F-HO (Aruba)...
+2026-12-03 11:49:17 [INFO] [DataCollector]: [SW-2930F-HO] Berhasil polling telemetri via SNMP v2c (192.168.1.10)
+2026-12-03 11:49:19 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-2930F-HO - HOST_DOWN returned to normal, but Alert #23 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-03 11:49:19 [ERROR] [DataCollector]: Siklus polling gagal pada perangkat SW-2930F-HO: This Session's transaction has been rolled back due to a previous exception during flush. To begin a new transaction with this Session, first issue Session.rollback(). Original exception was: (psycopg2.errors.NumericValueOutOfRange) integer out of range
+
+[SQL: INSERT INTO device_status_logs (device_id, timestamp, status, cpu_usage, mem_usage, latency_ms, packet_loss, traffic_mbps, ingress_mbps, egress_mbps, packet_buffers, message_buffers, tx_errors, rx_errors, tx_drops) VALUES (%(device_id)s, %(timestamp)s, %(status)s, %(cpu_usage)s, %(mem_usage)s, %(latency_ms)s, %(packet_loss)s, %(traffic_mbps)s, %(ingress_mbps)s, %(egress_mbps)s, %(packet_buffers)s, %(message_buffers)s, %(tx_errors)s, %(rx_errors)s, %(tx_drops)s) RETURNING device_status_logs.log_id]
+[parameters: {'device_id': 1, 'timestamp': datetime.datetime(2026, 12, 3, 11, 49, 19, 42274), 'status': 'UP', 'cpu_usage': 0.0, 'mem_usage': 37.5, 'latency_ms': 11.0, 'packet_loss': 0.0, 'traffic_mbps': 0.0, 'ingress_mbps': 0.0, 'egress_mbps': 0.0, 'packet_buffers': 5.3, 'message_buffers': 35.2, 'tx_errors': 14824, 'rx_errors': 15, 'tx_drops': 5160801019}]
+(Background on this error at: https://sqlalche.me/e/21/9h9h) (Background on this error at: https://sqlalche.me/e/21/7s2a)
+2026-12-03 11:49:19 [INFO] [DataCollector]: Polling SW-S5735-CORNER (Huawei)...
+2026-12-03 11:49:19 [INFO] [DataCollector]: [SW-S5735-CORNER] Berhasil polling telemetri via SNMP v2c (192.168.1.155)
+2026-12-03 11:49:20 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-S5735-CORNER - HOST_DOWN returned to normal, but Alert #25 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-03 11:49:20 [ERROR] [DataCollector]: Siklus polling gagal pada perangkat SW-S5735-CORNER: This Session's transaction has been rolled back due to a previous exception during flush. To begin a new transaction with this Session, first issue Session.rollback(). Original exception was: (psycopg2.errors.NumericValueOutOfRange) integer out of range
+
+[SQL: INSERT INTO device_status_logs (device_id, timestamp, status, cpu_usage, mem_usage, latency_ms, packet_loss, traffic_mbps, ingress_mbps, egress_mbps, packet_buffers, message_buffers, tx_errors, rx_errors, tx_drops) VALUES (%(device_id)s, %(timestamp)s, %(status)s, %(cpu_usage)s, %(mem_usage)s, %(latency_ms)s, %(packet_loss)s, %(traffic_mbps)s, %(ingress_mbps)s, %(egress_mbps)s, %(packet_buffers)s, %(message_buffers)s, %(tx_errors)s, %(rx_errors)s, %(tx_drops)s) RETURNING device_status_logs.log_id]
+[parameters: {'device_id': 2, 'timestamp': datetime.datetime(2026, 12, 3, 11, 49, 20, 668125), 'status': 'UP', 'cpu_usage': 1.0, 'mem_usage': 53.0, 'latency_ms': 12.0, 'packet_loss': 0.0, 'traffic_mbps': 0.0, 'ingress_mbps': 0.0, 'egress_mbps': 0.0, 'packet_buffers': 9149768010.0, 'message_buffers': 0.0, 'tx_errors': 24655, 'rx_errors': 1, 'tx_drops': 9149768010}]
+(Background on this error at: https://sqlalche.me/e/21/9h9h) (Background on this error at: https://sqlalche.me/e/21/7s2a)
+2026-12-03 11:49:20 [INFO] [DataCollector]: Polling FW-PA220-1 (Palo Alto)...
+2026-12-03 11:49:21 [INFO] [DataCollector]: [FW-PA220-1] Berhasil polling telemetri via SNMP v2c (192.168.1.11)
+2026-12-03 11:49:30 [INFO] [RuleEngine]: [RuleEngine] Metrics for FW-PA220-1 - HOST_DOWN returned to normal, but Alert #24 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-03 11:49:30 [INFO] [RuleEngine]: [RuleEngine] Metrics for FW-PA220-1 - PACKET_LOSS returned to normal, but Alert #27 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-03 11:49:34 [INFO] [DataCollector]: === END POLLING CYCLE (Durasi: 17.02s) ===
+2026-12-03 11:49:34 [INFO] [DataCollector]: [*] Awal Polling : 2026-12-03 11:49:17
+2026-12-03 11:49:34 [INFO] [DataCollector]: [*] Next Polling : 2026-12-03 11:51:16
+2026-12-03 11:49:34 [INFO] [DataCollector]: Scheduler berjalan. Menunggu jadwal polling (tiap 2 mnt, Next Polling: 2026-12-03 11:51:16) & housekeeping (tiap 00:00)...
+2026-12-03 11:51:16 [INFO] [DataCollector]: === START POLLING CYCLE ===
+2026-12-03 11:51:16 [INFO] [DataCollector]: [*] Awal Polling : 2026-12-03 11:51:16
+2026-12-03 11:51:16 [INFO] [DataCollector]: [*] Next Polling : 2026-12-03 11:53:16 (Interval: 2 menit)
+2026-12-03 11:51:16 [INFO] [DataCollector]: Polling SW-2930F-HO (Aruba)...
+2026-12-03 11:51:16 [INFO] [DataCollector]: [SW-2930F-HO] Berhasil polling telemetri via SNMP v2c (192.168.1.10)
+2026-12-03 11:51:17 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-2930F-HO - HOST_DOWN returned to normal, but Alert #23 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-03 11:51:17 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-2930F-HO - HIGH_LATENCY returned to normal, but Alert #22 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-03 11:51:17 [ERROR] [DataCollector]: Siklus polling gagal pada perangkat SW-2930F-HO: This Session's transaction has been rolled back due to a previous exception during flush. To begin a new transaction with this Session, first issue Session.rollback(). Original exception was: (psycopg2.errors.NumericValueOutOfRange) integer out of range
+
+[SQL: INSERT INTO device_status_logs (device_id, timestamp, status, cpu_usage, mem_usage, latency_ms, packet_loss, traffic_mbps, ingress_mbps, egress_mbps, packet_buffers, message_buffers, tx_errors, rx_errors, tx_drops) VALUES (%(device_id)s, %(timestamp)s, %(status)s, %(cpu_usage)s, %(mem_usage)s, %(latency_ms)s, %(packet_loss)s, %(traffic_mbps)s, %(ingress_mbps)s, %(egress_mbps)s, %(packet_buffers)s, %(message_buffers)s, %(tx_errors)s, %(rx_errors)s, %(tx_drops)s) RETURNING device_status_logs.log_id]
+[parameters: {'device_id': 1, 'timestamp': datetime.datetime(2026, 12, 3, 11, 51, 17, 891700), 'status': 'UP', 'cpu_usage': 0.0, 'mem_usage': 37.5, 'latency_ms': 4.0, 'packet_loss': 0.0, 'traffic_mbps': 40.17, 'ingress_mbps': 24.25, 'egress_mbps': 15.92, 'packet_buffers': 5.3, 'message_buffers': 35.2, 'tx_errors': 14824, 'rx_errors': 15, 'tx_drops': 5160801019}]
+(Background on this error at: https://sqlalche.me/e/21/9h9h) (Background on this error at: https://sqlalche.me/e/21/7s2a)
+2026-12-03 11:51:17 [INFO] [DataCollector]: Polling SW-S5735-CORNER (Huawei)...
+2026-12-03 11:51:18 [INFO] [DataCollector]: [SW-S5735-CORNER] Berhasil polling telemetri via SNMP v2c (192.168.1.155)
+2026-12-03 11:51:19 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-S5735-CORNER - HOST_DOWN returned to normal, but Alert #25 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-03 11:51:19 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-S5735-CORNER - HIGH_LATENCY returned to normal, but Alert #21 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-03 11:51:19 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-S5735-CORNER - PACKET_LOSS returned to normal, but Alert #26 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-03 11:51:19 [ERROR] [DataCollector]: Siklus polling gagal pada perangkat SW-S5735-CORNER: This Session's transaction has been rolled back due to a previous exception during flush. To begin a new transaction with this Session, first issue Session.rollback(). Original exception was: (psycopg2.errors.NumericValueOutOfRange) integer out of range
+
+[SQL: INSERT INTO device_status_logs (device_id, timestamp, status, cpu_usage, mem_usage, latency_ms, packet_loss, traffic_mbps, ingress_mbps, egress_mbps, packet_buffers, message_buffers, tx_errors, rx_errors, tx_drops) VALUES (%(device_id)s, %(timestamp)s, %(status)s, %(cpu_usage)s, %(mem_usage)s, %(latency_ms)s, %(packet_loss)s, %(traffic_mbps)s, %(ingress_mbps)s, %(egress_mbps)s, %(packet_buffers)s, %(message_buffers)s, %(tx_errors)s, %(rx_errors)s, %(tx_drops)s) RETURNING device_status_logs.log_id]
+[parameters: {'device_id': 2, 'timestamp': datetime.datetime(2026, 12, 3, 11, 51, 19, 291662), 'status': 'UP', 'cpu_usage': 2.0, 'mem_usage': 53.0, 'latency_ms': 2.0, 'packet_loss': 0.0, 'traffic_mbps': 9.14, 'ingress_mbps': 8.32, 'egress_mbps': 0.82, 'packet_buffers': 9149768010.0, 'message_buffers': 0.0, 'tx_errors': 24655, 'rx_errors': 1, 'tx_drops': 9149768010}]
+(Background on this error at: https://sqlalche.me/e/21/9h9h) (Background on this error at: https://sqlalche.me/e/21/7s2a)
+2026-12-03 11:51:19 [INFO] [DataCollector]: Polling FW-PA220-1 (Palo Alto)...
+2026-12-03 11:51:19 [INFO] [DataCollector]: [FW-PA220-1] Berhasil polling telemetri via SNMP v2c (192.168.1.11)
+2026-12-03 11:51:30 [INFO] [RuleEngine]: [RuleEngine] Metrics for FW-PA220-1 - HOST_DOWN returned to normal, but Alert #24 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-03 11:51:30 [INFO] [RuleEngine]: [RuleEngine] Metrics for FW-PA220-1 - HIGH_LATENCY returned to normal, but Alert #28 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-03 11:51:30 [INFO] [RuleEngine]: [RuleEngine] Metrics for FW-PA220-1 - PACKET_LOSS returned to normal, but Alert #27 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-03 11:51:33 [INFO] [DataCollector]: === END POLLING CYCLE (Durasi: 17.01s) ===
+2026-12-03 11:51:33 [INFO] [DataCollector]: [*] Awal Polling : 2026-12-03 11:51:16
+2026-12-03 11:51:33 [INFO] [DataCollector]: [*] Next Polling : 2026-12-03 11:53:16
+2026-12-03 11:53:16 [INFO] [DataCollector]: === START POLLING CYCLE ===
+2026-12-03 11:53:16 [INFO] [DataCollector]: [*] Awal Polling : 2026-12-03 11:53:16
+2026-12-03 11:53:16 [INFO] [DataCollector]: [*] Next Polling : 2026-12-03 11:55:16 (Interval: 2 menit)
+2026-12-03 11:53:16 [INFO] [DataCollector]: Polling SW-2930F-HO (Aruba)...
+2026-12-03 11:53:16 [INFO] [DataCollector]: [SW-2930F-HO] Berhasil polling telemetri via SNMP v2c (192.168.1.10)
+2026-12-03 11:53:17 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-2930F-HO - HOST_DOWN returned to normal, but Alert #23 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-03 11:53:17 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-2930F-HO - HIGH_LATENCY returned to normal, but Alert #22 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-03 11:53:17 [INFO] [DataCollector]: Polling SW-S5735-CORNER (Huawei)...
+2026-12-03 11:53:18 [INFO] [DataCollector]: [SW-S5735-CORNER] Berhasil polling telemetri via SNMP v2c (192.168.1.155)
+2026-12-03 11:53:19 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-S5735-CORNER - HOST_DOWN returned to normal, but Alert #25 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-03 11:53:19 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-S5735-CORNER - PACKET_LOSS returned to normal, but Alert #26 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-03 11:53:19 [INFO] [DataCollector]: Polling FW-PA220-1 (Palo Alto)...
+2026-12-03 11:53:19 [INFO] [DataCollector]: [FW-PA220-1] Berhasil polling telemetri via SNMP v2c (192.168.1.11)
+2026-12-03 11:53:29 [INFO] [RuleEngine]: [RuleEngine] Metrics for FW-PA220-1 - HOST_DOWN returned to normal, but Alert #24 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-03 11:53:29 [INFO] [RuleEngine]: [RuleEngine] Metrics for FW-PA220-1 - HIGH_LATENCY returned to normal, but Alert #28 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-03 11:53:29 [INFO] [RuleEngine]: [RuleEngine] Metrics for FW-PA220-1 - PACKET_LOSS returned to normal, but Alert #27 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-03 11:53:32 [INFO] [DataCollector]: === END POLLING CYCLE (Durasi: 16.15s) ===
+2026-12-03 11:53:32 [INFO] [DataCollector]: [*] Awal Polling : 2026-12-03 11:53:16
+2026-12-03 11:53:32 [INFO] [DataCollector]: [*] Next Polling : 2026-12-03 11:55:16
+2026-12-03 11:54:07 [INFO] [DataCollector]: === MODE MANUAL: Menjalankan 1 siklus polling & metrik ===
+2026-12-03 11:54:07 [INFO] [DataCollector]: === START POLLING CYCLE ===
+2026-12-03 11:54:07 [INFO] [DataCollector]: [*] Awal Polling : 2026-12-03 11:54:07
+2026-12-03 11:54:07 [INFO] [DataCollector]: [*] Next Polling : 2026-12-03 11:56:07 (Interval: 2 menit)
+2026-12-03 11:54:07 [ERROR] [DataCollector]: Gagal memproses devices.yaml: (psycopg2.OperationalError) connection to server at "127.0.0.1", port 5432 failed: Permission denied (0x0000271D/10013)
+	Is the server running on that host and accepting TCP/IP connections?
+
+(Background on this error at: https://sqlalche.me/e/21/e3q8)
+2026-12-03 11:54:16 [INFO] [DataCollector]: === MODE MANUAL: Menjalankan 1 siklus polling & metrik ===
+2026-12-03 11:54:16 [INFO] [DataCollector]: === START POLLING CYCLE ===
+2026-12-03 11:54:16 [INFO] [DataCollector]: [*] Awal Polling : 2026-12-03 11:54:16
+2026-12-03 11:54:16 [INFO] [DataCollector]: [*] Next Polling : 2026-12-03 11:56:16 (Interval: 2 menit)
+2026-12-03 11:54:16 [INFO] [DataCollector]: Polling SW-2930F-HO (Aruba)...
+2026-12-03 11:54:16 [INFO] [DataCollector]: [SW-2930F-HO] Berhasil polling telemetri via SNMP v2c (192.168.1.10)
+2026-12-03 11:54:17 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-2930F-HO - HOST_DOWN returned to normal, but Alert #23 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-03 11:54:17 [INFO] [DataCollector]: Polling SW-S5735-CORNER (Huawei)...
+2026-12-03 11:54:17 [INFO] [DataCollector]: [SW-S5735-CORNER] Berhasil polling telemetri via SNMP v2c (192.168.1.155)
+2026-12-03 11:54:18 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-S5735-CORNER - HOST_DOWN returned to normal, but Alert #25 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-03 11:54:18 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-S5735-CORNER - PACKET_LOSS returned to normal, but Alert #26 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-03 11:54:18 [INFO] [DataCollector]: Polling FW-PA220-1 (Palo Alto)...
+2026-12-03 11:54:19 [INFO] [DataCollector]: [FW-PA220-1] Berhasil polling telemetri via SNMP v2c (192.168.1.11)
+2026-12-03 11:54:29 [INFO] [RuleEngine]: [RuleEngine] Metrics for FW-PA220-1 - HOST_DOWN returned to normal, but Alert #24 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-03 11:54:29 [INFO] [RuleEngine]: [RuleEngine] Metrics for FW-PA220-1 - HIGH_LATENCY returned to normal, but Alert #28 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-03 11:54:29 [INFO] [RuleEngine]: [RuleEngine] Metrics for FW-PA220-1 - PACKET_LOSS returned to normal, but Alert #27 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-03 11:54:33 [INFO] [DataCollector]: === END POLLING CYCLE (Durasi: 17.80s) ===
+2026-12-03 11:54:33 [INFO] [DataCollector]: [*] Awal Polling : 2026-12-03 11:54:16
+2026-12-03 11:54:33 [INFO] [DataCollector]: [*] Next Polling : 2026-12-03 11:56:16
+2026-12-03 11:54:33 [INFO] [DataCollector]: === Selesai 1 siklus manual. Keluar (tidak berjalan di latar belakang). ===
