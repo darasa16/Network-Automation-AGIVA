@@ -632,14 +632,26 @@
 
     window.addEventListener('hashchange', handleTargetHashHighlight);
 
+    function loadFloatingAiChat() {
+        if (document.getElementById('aiFloatingBtn') || document.querySelector('script[src*="ai_assistant.js"]')) {
+            return;
+        }
+        const script = document.createElement('script');
+        script.src = '/static/js/ai_assistant.js?v=3.1';
+        script.defer = true;
+        document.body.appendChild(script);
+    }
+
     if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', () => {
             setupOmniSearch();
             handleTargetHashHighlight();
+            loadFloatingAiChat();
         });
     } else {
         setupOmniSearch();
         handleTargetHashHighlight();
+        loadFloatingAiChat();
     }
 
     window.addEventListener('load', () => {

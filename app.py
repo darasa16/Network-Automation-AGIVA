@@ -1754,6 +1754,62 @@ def api_top_clients():
         logger.error(f"Error fetching top clients API: {e}")
         return jsonify({"success": False, "error": str(e)}), 500
 
+
+@app.route('/api/ai/status', methods=['GET'])
+def api_ai_status():
+    """Mengembalikan status konfigurasi DeepSeek AI Assistant dan ringkasan telemetri terkini."""
+    try:
+        from ai_assistant import get_ai_config, build_telemetry_context
+        cfg = get_ai_config()
+        telemetry = build_telemetry_context()
+        return jsonify({
+            "success": True,
+            "configured": cfg["configured"],
+            "model": cfg["model"],
+            "stats": telemetry["stats"],
+            "predictive_analysis": telemetry.get("predictive_analysis", {
+                "sample_devices_ready": 0,
+                "cyclic_baseline_ready": False,
+                "cyclic_devices_ready": 0,
+                "cyclic_lookback_days": 30,
+                "high_risk_count": 0,
+                "medium_risk_count": 0,
+                "signals": [],
+            }),
+            "issue_analysis": telemetry.get("issue_analysis", {"issue_count": 0, "issues": []}),
+        })
+    except Exception as e:
+        logger.error(f"Error checking AI status: {e}")
+        return jsonify({"success": False, "error": str(e)}), 500
+
+
+@app.route('/api/ai/prompt', methods=['POST'])
+def api_ai_prompt():
+    """Memproses prompt bebas operator NOC ke DeepSeek AI dengan konteks telemetri nyata."""
+    try:
+        from ai_assistant import ask_deepseek_noc
+        payload = request.get_json(silent=True) or {}
+        prompt_text = (payload.get("prompt") or "").strip()
+        history = payload.get("history")
+        raw_issue_ctx = payload.get("issue_context")
+        issue_context = raw_issue_ctx if isinstance(raw_issue_ctx, dict) else None
+
+        if not prompt_text:
+            return jsonify({"success": False, "error": "Prompt tidak boleh kosong."}), 400
+
+        result = ask_deepseek_noc(
+            prompt_text,
+            history=history,
+            source="web",
+            issue_context=issue_context,
+        )
+        if result.get("success"):
+            return jsonify(result), 200
+        return jsonify(result), 503 if "belum diisi" in (result.get("error") or "") else 502
+    except Exception as e:
+        logger.error(f"Error processing AI prompt: {e}")
+        return jsonify({"success": False, "error": str(e)}), 500
+
 if __name__ == '__main__':
     port = int(os.getenv('PORT', 5000))
     print(f"[*] Starting PT Agiva Network Operations Dashboard on http://127.0.0.1:{port}")

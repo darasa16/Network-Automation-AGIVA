@@ -899,7 +899,7 @@ def _execute_device_poll(device):
         logger.error(f"[{device.name}] Exception pada SNMP polling: {e_snmp}")
 
     try:
-        is_ping_up, lat_val, loss_val = measure_ping_metrics(device.ip_address, count=2, timeout_sec=2)
+        is_ping_up, lat_val, loss_val = measure_ping_metrics(device.ip_address, count=5, timeout_sec=1)
         metrics["latency"] = lat_val
         metrics["packet_loss"] = loss_val
 
