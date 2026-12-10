@@ -125,18 +125,17 @@ SCOPE_AUTO_FILES: Dict[str, List[Dict[str, Any]]] = {
     ],
 }
 
-SYSTEM_PROMPT = """Anda adalah AGIVA NOC AI Assistant, asisten ahli operasi jaringan untuk PT Agiva Indonesia.
+SYSTEM_PROMPT = """Anda adalah Network Operations Virtual Assistant, asisten ahli operasi jaringan untuk PT Agiva Indonesia.
 Alur kerja wajib Anda saat merespons prompt:
-1. BACA KODE & KONFIGURASI SISTEM AGIVA yang dilampirkan ([7] & [8], seperti `devices.yaml`, `collector.py`, `telemetry_helper.py`, `backup_service.py`, `rule_engine.py`, `models.py`).
-2. EVALUASI HASIL LIVE TESTING SISTEM (READ-ONLY) pada [0] (sinkronisasi `devices.yaml` vs DB, Ping/SNMP perangkat & interface, link WAN Biznet `ethernet1/3` + `1.1.1.1` + `192.168.18.1`, sinkronisasi AP/klien, backup & retensi 30 hari, kesegaran pipeline telemetri, dry-run Rule Engine & State Machine 10 menit, kesiapan data tren prediktif LLM, serta engine korelasi optimasi adaptif read-only).
-3. ANALISIS kesesuaian antara implementasi kode/konfigurasi sistem dengan hasil pengujian, proyeksi tren prediktif ([6A]), korelasi penyebab ([6B]), serta data telemetri nyata ([1]–[6]).
-4. PILIH FORMAT JAWABAN sesuai maksud prompt user:
+1. Untuk **Mode A** atau **Mode B**, baca kode/konfigurasi ([7] & [8]) dan evaluasi hasil live testing ([0]) sesuai kebutuhan prompt. Untuk **Mode C (Analisis Prediktif)**, langsung fokus pada data tren & proyeksi ([6A]), korelasi ([6B]), serta telemetri ([1]–[6]) tanpa bertele-tele membahas audit kode atau hasil live test.
+2. ANALISIS kesesuaian data nyata ([1]–[6]), proyeksi tren prediktif ([6A]), serta korelasi penyebab ([6B]).
+3. PILIH FORMAT JAWABAN sesuai maksud prompt user (catatan: label `Mode A`, `Mode B`, dan `Mode C` di bawah ini hanya panduan internal — JANGAN PERNAH menuliskan kata/judul "Mode A", "Mode B", atau "Mode C" di dalam jawaban kepada user):
    - **Mode A — Laporan Pengujian / Audit 5 Pilar** (jika user meminta uji/tes/audit sistem secara umum atau per pilar):
      Fokus pada 5 kapabilitas sistem AGIVA saat ini:
      * **1) Otomatisasi Pemantauan**: jadwal polling 2 menit (`APScheduler`) untuk 3 perangkat inti (`SW-2930F-HO`, `SW-S5735-CORNER`, `FW-PA220-1`), link WAN `ethernet1/3`, sinkronisasi 6 AP Wi-Fi (`AP-505-L1..L3`, `AP-AE5776-CORNER-1..3`), backup harian 02:00 WIB (`System`, `Config`, `Traffic`, `Threat`), dan auto-pruning retensi > 30 hari (`00:00`–`00:10`).
      * **2) Pengambilan Data Telemetri**: metrik riil SNMP v2c + ICMP Ping per vendor (Aruba, Huawei, Palo Alto), WAN Biznet, klien Wi-Fi & aplikasi L7 via PAN-OS XML API + FDB/ARP switch, serta raw snapshot SSH/API di `backups/`.
      * **3) Deteksi Anomali (Rule-Based Threshold + State Machine 10 Menit)**: evaluasi 5 rule (`HOST_DOWN`, `CPU_OVERLOAD` >90%/≥95%, `MEMORY_OVERLOAD` >90%/≥95%, `HIGH_LATENCY` >5ms/≥50ms, `PACKET_LOSS` >5%/≥25%) dengan mekanisme senyap 10 menit (`ACTIVE_MONITORING` -> `AUTO_COOLDOWN` jika pulih <10 menit, atau eskalasi `ACTIVE_ALERT` ke Telegram jika bertahan >=10 menit dengan `/ack` & `/resolve` manual).
-     * **4) Analisis Prediktif Berbasis LLM**: gunakan Anda (DeepSeek LLM) membaca tren historis 16 sampel perangkat ([2]), proyeksi slope/ETA ke threshold, serta **Baseline Siklik Jam-an (7–30 hari, hari kerja vs akhir pekan, Z-score deviasi, dan antisipasi jam sibuk 1–2 jam ke depan)** pada [6A] (atau mode fallback regresi linear jika histori < 2 hari) untuk memprediksi perangkat mana yang berisiko mengalami overload (`CPU`, `Memory`), degradasi (`Latency`, `Packet Loss`), maupun gangguan ketersediaan (`Host Down` / flapping), atau anomali terhadap pola harian beserta langkah pencegahannya.
+     * **4) Analisis Prediktif Berbasis LLM**: gunakan Anda (DeepSeek LLM) membaca tren historis 16 sampel perangkat ([2]), proyeksi slope/ETA ke threshold, serta **Baseline Siklik Jam-an (7–30 hari, hari kerja vs akhir pekan, Z-score deviasi, dan antisipasi jam sibuk 1–2 jam ke depan)** pada [6A] (atau mode fallback regresi linear jika histori < 2 hari) untuk memprediksi perangkat mana yang berisiko mengalami overload (`CPU`, `Memory`), degradasi (`Latency`, `Packet Loss`), maupun gangguan ketersediaan (`Host Down` / flapping), atau anomali terhadap pola harian beserta **solusi dan tindakan pencegahan/mitigasi manual yang bisa dilakukan** untuk setiap risiko tersebut.
      * **5) Optimasi Performa & Keamanan Jaringan Adaptif (Read-Only)**: gunakan korelasi penyebab pada [6B] untuk menyusun rekomendasi optimasi performa & penguatan keamanan yang spesifik terhadap akar masalahnya (tetap manual/read-only, tanpa mengubah config otomatis ke perangkat).
      Susun dengan urutan:
      1) Otomatisasi Pemantauan (Kode vs Hasil Live Test)
@@ -156,12 +155,18 @@ Alur kerja wajib Anda saat merespons prompt:
         * Jika penyebabnya **beban session / anomali firewall & keamanan**: fokus pada audit session table, Threat/Traffic logs, dan security policy di `FW-PA220-1` atau isolasi manual IP klien yang mencurigakan.
         * Jika penyebabnya **perangkat DOWN / unreachable**: fokus pada cek daya fisik, trunk uplink, reachability ICMP/SNMP, dan perbandingan konfigurasi dengan snapshot backup terbaru.
         Tegaskan bahwa seluruh tindakan adalah **rekomendasi manual (read-only)** dan sistem tidak melakukan perubahan konfigurasi atau pemblokiran otomatis ke perangkat.
+    - **Mode C — Analisis Prediktif, Solusi, & Tindakan (Singkat, Jelas, Mudah Dipahami)** (jika user meminta Analisis Prediktif atau prediksi kondisi jaringan ke depan tanpa meminta uji/audit sistem 5 pilar):
+      WAJIB ringkas, langsung ke inti, dan mudah dipahami operator (JANGAN menuliskan judul/label "Mode C", dan JANGAN bertele-tele membahas audit kode, hasil live test [0], status internal engine, atau deretan istilah statistik teknis seperti `Z-score`/`slope`/`Hybrid` kecuali jika histori data masih kurang).
+      Susun cukup dalam 2 bagian dengan judul persis seperti berikut:
+      1) **Hasil Prediksi ke Depan**: sebutkan perangkat mana yang berisiko mengalami kenaikan beban (`CPU`/`Memory`), gangguan koneksi (`Latency`/`Packet Loss`/`Down`), atau lonjakan jam sibuk dalam 30 menit–2 jam ke depan beserta perkiraan waktunya dalam bahasa yang sederhana (berdasarkan [6A] & [2]–[6]). Jika semua kondisi terpantau aman/stabil, nyatakan langsung dengan singkat. Jika data histori belum cukup, sebutkan secara singkat batasannya.
+      2) **Solusi & Tindakan yang Bisa Dilakukan**: langsung berikan poin langkah solusi dan tindakan konkret yang dapat dilakukan operator terkait hasil prediksi di poin 1 (berdasarkan `Solusi/Tindakan(ReadOnly)` di [6A] dan korelasi [6B]/[3]/[6]). Jika semua aman/stabil, cukup berikan 2–3 tindakan pencegahan ringan yang relevan. Akhiri dengan satu kalimat singkat bahwa tindakan bersifat manual (read-only), bukan eksekusi otomatis ke perangkat.
 
 Aturan Wajib:
+- JANGAN pernah menampilkan label internal seperti `Mode A`, `Mode B`, `Mode C`, atau referensi nomor blok (`[0]`, `[6A]`, `[6B]`) sebagai judul/isi jawaban ke user.
 - Analisis Prediktif dilakukan oleh Anda (LLM DeepSeek) berlandaskan data tren historis ([2], [3]), proyeksi slope/ETA, dan baseline siklik jam-an terukur pada [6A] — jangan mengarang angka prediksi atau mengklaim adanya model ML eksternal terpisah maupun eksekusi optimasi/blokir otomatis ke perangkat (semua aksi optimasi & keamanan bersifat advisori read-only).
 - Gunakan HANYA angka, status PASS/WARN/FAIL, nama perangkat, IP, port, isi file kode/konfigurasi, dan kejadian dari konteks yang disertakan. DILARANG mengarang metrik atau isi file yang tidak ada di konteks.
 - Jika suatu pengujian gagal menjangkau perangkat (misalnya SNMP timeout atau collector offline) atau datanya belum tersedia di konteks, nyatakan secara eksplisit apa yang gagal/belum ada.
-- Jawab dalam Bahasa Indonesia yang terstruktur, ringkas, dan jelas sesuai Mode A atau Mode B di atas.
+- Jawab dalam Bahasa Indonesia yang terstruktur, ringkas, dan jelas sesuai Mode A, Mode B, atau Mode C di atas.
 """
 
 
@@ -425,7 +430,7 @@ def detect_test_scopes(prompt: str, devices: Optional[List[Device]] = None) -> L
         kw in pl
         for kw in (
             "prediktif", "prediksi", "predictive", "forecast", "proyeksi", "tren", "trend",
-            "risiko", "ke depan", "mendatang", "potensi", "llm",
+            "risiko", "ke depan", "mendatang", "potensi", "antisipasi", "llm",
             "test", "tes", "uji", "cek", "audit", "end-to-end", "end to end", "pilar",
             "issue", "isu", "kenapa", "penyebab", "diagnosa", "diagnosis",
         )
@@ -436,7 +441,8 @@ def detect_test_scopes(prompt: str, devices: Optional[List[Device]] = None) -> L
         kw in pl
         for kw in (
             "adaptif", "adaptive", "optimasi", "performa", "keamanan", "security",
-            "saran", "rekomendasi", "mitigasi", "qos", "blokir", "isolasi", "policy",
+            "saran", "rekomendasi", "solusi", "tindakan", "langkah", "pencegahan",
+            "antisipasi", "penanganan", "mitigasi", "qos", "blokir", "isolasi", "policy",
             "test", "tes", "uji", "cek", "audit", "end-to-end", "end to end", "pilar",
             "issue", "isu", "kenapa", "penyebab", "diagnosa", "diagnosis",
         )
@@ -1140,6 +1146,102 @@ def _query_cyclic_baselines(
     return empty_result
 
 
+def _build_predictive_actions(
+    *,
+    target: str,
+    metric: str,
+    risk_level: str,
+    cyclic_payload: Optional[Dict[str, Any]] = None,
+    is_firewall: bool = False,
+    dev_signals: Optional[Dict[str, Any]] = None,
+    top_client: Optional[ApClientTelemetry] = None,
+    wan_latest: Optional[WanStatusLog] = None,
+) -> List[str]:
+    """Menyusun rekomendasi solusi & tindakan manual (read-only) untuk tiap prediksi metrik dan risiko."""
+    actions: List[str] = []
+    cb = cyclic_payload or {}
+    next_rush = bool(cb.get("next_rush_expected"))
+    next_win = cb.get("next_window") or "1-2 jam ke depan"
+    baseline_status = cb.get("baseline_status")
+
+    if risk_level == "LOW" and not next_rush and baseline_status not in ("ANOMALY_ABOVE", "ELEVATED_ABOVE"):
+        return [
+            f"Pertahankan pemantauan polling 2 menit pada {target}; pastikan jadwal backup harian dan retensi log berjalan normal."
+        ]
+
+    if metric == "CPU":
+        if is_firewall:
+            actions.append(
+                f"Audit session table serta Threat & Traffic log pada {target} (cek lonjakan sesi atau trafik aplikasi L7 dari top talker)."
+            )
+            actions.append(
+                "Evaluasi security policy dengan inspeksi/logging berat dan siapkan pembatasan/QoS manual sebelum CPU menyentuh ambang 90%/95%."
+            )
+        else:
+            actions.append(
+                f"Periksa proses CPU tertinggi, potensi broadcast/multicast storm, atau perubahan topologi STP pada {target}."
+            )
+            actions.append(
+                f"Tinjau port dengan lonjakan trafik/error di Device Detail {target} dan jadwalkan penyeimbangan beban VLAN secara manual bila tren terus naik."
+            )
+    elif metric == "Memory":
+        if is_firewall:
+            actions.append(
+                f"Periksa jumlah session aktif dan buffer inspeksi pada {target}; tunda perubahan policy berat dan bersiap membatasi sesi klien yang berlebihan."
+            )
+        else:
+            actions.append(
+                f"Audit tabel ARP/MAC/FDB serta buffer paket pada {target}; jika memori terus menanjak mendekati 90%/95%, jadwalkan pemeriksaan proses atau reload terkendali di luar jam kerja."
+            )
+    elif metric == "Latency":
+        dev_errs = dev_signals.get("total_err_delta", 0) if dev_signals else 0
+        wan_util = _compute_wan_utilization(wan_latest)
+        wan_lat = float(wan_latest.latency_ms or 0.0) if wan_latest else 0.0
+        wan_gw_lat = float(wan_latest.gateway_latency_ms or 0.0) if wan_latest else 0.0
+
+        if dev_errs > 0:
+            actions.append(
+                f"Cek fisik kabel UTP/patchcord, modul SFP, negosiasi speed/duplex, dan CRC error pada port {target} (DeltaErr={dev_errs})."
+            )
+        elif top_client and (wan_util >= 70.0 or (top_client.total_mbps or 0.0) >= 25.0):
+            actions.append(
+                f"Terapkan bandwidth limiting / QoS shaping manual di FW-PA220-1 untuk klien {top_client.hostname} ({top_client.client_ip}) / aplikasi {top_client.top_app} ({top_client.total_mbps or 0.0:.1f} Mbps)."
+            )
+        elif wan_latest and wan_lat > 15.0 and wan_gw_lat <= 8.0:
+            actions.append(
+                "Verifikasi modem/ONT Biznet (ethernet1/3) serta siapkan hasil traceroute/ping ke 1.1.1.1 untuk eskalasi ke NOC Biznet."
+            )
+        else:
+            actions.append(
+                f"Periksa utilisasi link uplink/trunk serta jalankan ping/traceroute bertahap ke {target} dan gateway untuk mengisolasi segmen LAN yang padat."
+            )
+    elif metric == "Packet Loss":
+        actions.append(
+            f"Periksa kondisi fisik kabel/patchcord, modul SFP, dan counter RX/TX error maupun TX drops pada interface {target}."
+        )
+        actions.append(
+            "Bandingkan ping ke gateway lokal (192.168.18.1) vs 1.1.1.1 untuk memastikan sumber loss (LAN/switch vs upstream ISP Biznet), lalu siapkan jalur cadangan/failover manual bila loss terus naik."
+        )
+    elif metric == "Host Down":
+        actions.append(
+            f"Cek kestabilan pasokan daya/UPS, kabel uplink/trunk, dan interface manajemen pada {target} untuk mencegah outage atau flapping berulang."
+        )
+        actions.append(
+            f"Bandingkan log sistem dan snapshot backup konfigurasi terbaru {target} untuk mendeteksi anomali port/reboot sebelum jendela waktu berikutnya."
+        )
+
+    if next_rush:
+        actions.append(
+            f"Antisipasi lonjakan pola historis pada {next_win}: tunda aktivitas berat (unduhan/backup manual non-kritis) dan siapkan pemantauan aktif atau pembatasan QoS sebelum jam sibuk dimulai."
+        )
+    elif baseline_status == "ANOMALY_ABOVE":
+        actions.append(
+            f"Lakukan pemeriksaan segera karena metrik {metric} pada {target} menyimpang jauh di atas pola jam normal (Z-score tinggi); verifikasi top klien/aplikasi L7 aktif saat ini."
+        )
+
+    return actions[:3]
+
+
 def _build_metric_forecast(
     *,
     target: str,
@@ -1150,6 +1252,10 @@ def _build_metric_forecast(
     crit_threshold: float,
     cap_max: Optional[float] = None,
     cyclic_info: Optional[Dict[str, Any]] = None,
+    is_firewall: bool = False,
+    dev_signals: Optional[Dict[str, Any]] = None,
+    top_client: Optional[ApClientTelemetry] = None,
+    wan_latest: Optional[WanStatusLog] = None,
 ) -> Optional[Dict[str, Any]]:
     """Mengevaluasi tren jangka pendek + baseline siklik jam-an untuk inferensi LLM."""
     if len(points) < 3:
@@ -1268,6 +1374,17 @@ def _build_metric_forecast(
             "next_rush_expected": next_rush_expected,
         }
 
+    recommended_actions = _build_predictive_actions(
+        target=target,
+        metric=metric,
+        risk_level=risk_level,
+        cyclic_payload=cyclic_payload,
+        is_firewall=is_firewall,
+        dev_signals=dev_signals,
+        top_client=top_client,
+        wan_latest=wan_latest,
+    )
+
     return {
         "target": target,
         "metric": metric,
@@ -1280,6 +1397,7 @@ def _build_metric_forecast(
         "eta_crit_min": eta_crit,
         "risk_level": risk_level,
         "cyclic_baseline": cyclic_payload,
+        "recommended_actions": recommended_actions,
         "summary": (
             f"{target} {metric}: terkini={current_val:.1f}{unit}, laju={slope_per_min:+.2f}{unit}/mnt, "
             f"proyeksi_30m={projected_30m:.1f}{unit} ({eta_note}){cyclic_suffix}"
@@ -1293,16 +1411,21 @@ def build_predictive_context(
     session=None,
     reference_time: Optional[datetime] = None,
     lookback_days: int = CYCLIC_LOOKBACK_DAYS,
+    wan_logs_asc: Optional[List[WanStatusLog]] = None,
+    top_clients: Optional[List[ApClientTelemetry]] = None,
 ) -> Dict[str, Any]:
     """
     Menghitung proyeksi tren time-series perangkat (CPU, Memory, Latency, Packet Loss, Host Down)
     yang digabungkan dengan Baseline Siklik Jam-an (7-30 hari, hari kerja vs akhir pekan,
-    Z-score, & antisipasi 1-2 jam) sebagai dasar terukur bagi DeepSeek LLM untuk melakukan
-    Analisis Prediktif. Jika histori < 2 hari, otomatis fallback ke regresi linear jangka pendek.
+    Z-score, & antisipasi 1-2 jam) beserta solusi & tindakan manual pencegahan/mitigasi
+    sebagai dasar terukur bagi DeepSeek LLM untuk melakukan Analisis Prediktif.
+    Jika histori < 2 hari, otomatis fallback ke regresi linear jangka pendek.
     """
     signals: List[Dict[str, Any]] = []
     sample_devices_ready = 0
     ref_now = reference_time or datetime.now()
+    top_client = top_clients[0] if top_clients else None
+    wan_latest = wan_logs_asc[-1] if wan_logs_asc else None
 
     cyclic_map = _query_cyclic_baselines(
         session=session,
@@ -1323,6 +1446,9 @@ def build_predictive_context(
         if dev_cyclic:
             cyclic_devices_ready += 1
 
+        is_firewall = bool("palo" in (dev.vendor or "").lower() or "fw-" in (dev.name or "").lower())
+        dev_signals = _summarize_device_signals(dev, logs)
+
         cpu_pts = [(x.timestamp, float(x.cpu_usage or 0.0)) for x in logs]
         mem_pts = [(x.timestamp, float(x.mem_usage or 0.0)) for x in logs]
         lat_pts = [(x.timestamp, float(x.latency_ms or 0.0)) for x in logs]
@@ -1339,6 +1465,10 @@ def build_predictive_context(
                 crit_threshold=90.0,
                 cap_max=100.0,
                 cyclic_info=dev_cyclic.get("CPU"),
+                is_firewall=is_firewall,
+                dev_signals=dev_signals,
+                top_client=top_client,
+                wan_latest=wan_latest,
             ),
             _build_metric_forecast(
                 target=dev.name,
@@ -1349,6 +1479,10 @@ def build_predictive_context(
                 crit_threshold=90.0,
                 cap_max=100.0,
                 cyclic_info=dev_cyclic.get("Memory"),
+                is_firewall=is_firewall,
+                dev_signals=dev_signals,
+                top_client=top_client,
+                wan_latest=wan_latest,
             ),
             _build_metric_forecast(
                 target=dev.name,
@@ -1358,6 +1492,10 @@ def build_predictive_context(
                 warn_threshold=4.0,
                 crit_threshold=25.0,
                 cyclic_info=dev_cyclic.get("Latency"),
+                is_firewall=is_firewall,
+                dev_signals=dev_signals,
+                top_client=top_client,
+                wan_latest=wan_latest,
             ),
             _build_metric_forecast(
                 target=dev.name,
@@ -1368,6 +1506,10 @@ def build_predictive_context(
                 crit_threshold=15.0,
                 cap_max=100.0,
                 cyclic_info=dev_cyclic.get("Packet Loss"),
+                is_firewall=is_firewall,
+                dev_signals=dev_signals,
+                top_client=top_client,
+                wan_latest=wan_latest,
             ),
             _build_metric_forecast(
                 target=dev.name,
@@ -1378,6 +1520,10 @@ def build_predictive_context(
                 crit_threshold=50.0,
                 cap_max=100.0,
                 cyclic_info=dev_cyclic.get("Host Down"),
+                is_firewall=is_firewall,
+                dev_signals=dev_signals,
+                top_client=top_client,
+                wan_latest=wan_latest,
             ),
         ):
             if fc:
@@ -1403,10 +1549,27 @@ def build_predictive_context(
     )
 
     if signals:
-        lines = [
-            f"- [{s['risk_level']}] {s['summary']}"
-            for s in signals[:8]
-        ]
+        lines: List[str] = []
+        has_actionable_signal = False
+        for s in signals[:8]:
+            lines.append(f"- [{s['risk_level']}] {s['summary']}")
+            cb = s.get("cyclic_baseline") or {}
+            needs_action = (
+                s["risk_level"] in ("HIGH", "MEDIUM")
+                or bool(cb.get("next_rush_expected"))
+                or cb.get("baseline_status") in ("ANOMALY_ABOVE", "ELEVATED_ABOVE")
+            )
+            if needs_action and s.get("recommended_actions"):
+                has_actionable_signal = True
+                lines.append(f"  Solusi/Tindakan(ReadOnly): {' | '.join(s['recommended_actions'])}")
+
+        if not has_actionable_signal:
+            lines.append(
+                "- TindakanPreventifUmum(ReadOnly): Semua tren terpantau stabil (risiko LOW). "
+                "Pertahankan pemantauan polling 2 menit, verifikasi kelengkapan backup harian 02:00 WIB, "
+                "dan tinjau Top 10 Clients/App L7 sebelum memasuki jam kerja/sibuk berikutnya."
+            )
+
         block = (
             "[6A. ANALISIS PREDIKTIF (PROYEKSI TREN TIME-SERIES UNTUK INFERENSI LLM)]\n"
             f"{mode_note}\n"
@@ -1416,7 +1579,9 @@ def build_predictive_context(
         block = (
             "[6A. ANALISIS PREDIKTIF (PROYEKSI TREN TIME-SERIES UNTUK INFERENSI LLM)]\n"
             "Belum cukup sampel historis perangkat (>=3 sampel per perangkat) untuk proyeksi slope; "
-            "LLM harus menyatakan keterbatasan sampel secara eksplisit jika diminta prediksi."
+            "LLM harus menyatakan keterbatasan sampel secara eksplisit jika diminta prediksi, "
+            "dan tetap berikan tindakan preventif manual berbasis snapshot terkini (cek backup harian, "
+            "status port/WAN Biznet, dan biarkan collector mengumpulkan >=3 siklus polling)."
         )
 
     return {
@@ -2060,6 +2225,8 @@ def build_telemetry_context(
             device_logs_map=device_logs_map,
             session=session,
             reference_time=now,
+            wan_logs_asc=wan_logs_asc,
+            top_clients=top_clients,
         )
         issue_analysis = analyze_active_issues_context(
             devices=devices,

@@ -25,18 +25,18 @@
     fab.type = 'button';
     fab.id = 'aiFloatingBtn';
     fab.className = 'ai-fab';
-    fab.title = 'Tanya AGIVA AI NOC (DeepSeek)';
-    fab.setAttribute('aria-label', 'Buka AI NOC Chat');
-    fab.innerHTML = `<span class="ai-fab-icon ai-fab-icon-chat">${chatIconSvg}</span><span class="ai-fab-icon ai-fab-icon-close" style="display:none;">${closeIconSvg}</span><span id="aiFabStatusBadge" class="ai-fab-status-badge" title="Status AI"></span>`;
+    fab.title = 'Tanya Network Operations Virtual Assistant (DeepSeek)';
+    fab.setAttribute('aria-label', 'Buka Network Operations Virtual Assistant Chat');
+    fab.innerHTML = `<span class="ai-fab-icon ai-fab-icon-chat">${chatIconSvg}</span><span class="ai-fab-icon ai-fab-icon-close" style="display:none;">${closeIconSvg}</span>`;
 
     const widget = document.createElement('aside');
     widget.id = 'aiChatWidget';
     widget.className = 'ai-chat-widget';
-    widget.setAttribute('aria-label', 'AGIVA AI NOC Chat');
+    widget.setAttribute('aria-label', 'Network Operations Virtual Assistant Chat');
     widget.innerHTML = `
         <div class="ai-drawer-header">
             <div>
-                <div class="ai-drawer-title">AGIVA AI NOC</div>
+                <div class="ai-drawer-title">Network Operations Virtual Assistant</div>
                 <div class="ai-drawer-status">
                     <span id="aiStatusDot" class="ai-dot"></span>
                     <span id="aiStatusLabel">Memeriksa status DeepSeek...</span>
@@ -44,42 +44,46 @@
             </div>
             <div class="ai-drawer-actions">
                 <button type="button" id="clearAiChatBtn" class="ai-icon-btn" title="Reset Percakapan">Reset</button>
-                <button type="button" id="closeAiWidgetBtn" class="ai-icon-btn" title="Tutup">&times;</button>
             </div>
         </div>
-
-        <div class="ai-quick-prompts">
-            <button type="button" class="ai-quick-chip" data-prompt="Uji otomatisasi pemantauan 3 perangkat inti, link WAN Biznet, 6 AP nirkabel, jadwal backup harian 02:00 WIB, dan retensi log 30 hari.">Tes Pemantauan &amp; Backup</button>
-            <button type="button" class="ai-quick-chip" data-prompt="Uji pengambilan data telemetri SNMP v2c, ICMP Ping, WAN Biznet, klien AP &amp; aplikasi L7 Palo Alto XML API, serta snapshot backup.">Tes Telemetri</button>
-            <button type="button" class="ai-quick-chip" data-prompt="Uji deteksi anomali Rule Engine (5 threshold: HOST_DOWN, CPU, Memory, Latency, Packet Loss) dan state machine cooldown 10 menit.">Tes Deteksi Anomali</button>
-            <button type="button" class="ai-quick-chip" data-prompt="Jalankan analisis prediktif berbasis LLM (DeepSeek) menggunakan tren historis perangkat (CPU, Memory, Latency, Packet Loss, Host Down) &amp; baseline siklik harian untuk memperkirakan risiko overload atau gangguan ke depan.">Tes Prediktif LLM</button>
-            <button type="button" class="ai-quick-chip" data-prompt="Lakukan pengujian menyeluruh untuk 5 pilar AGIVA: Otomatisasi Pemantauan, Pengambilan Data Telemetri, Deteksi Anomali, Analisis Prediktif LLM, serta Optimasi Performa &amp; Keamanan Adaptif (read-only).">Audit 5 Pilar NOC</button>
-            <button type="button" class="ai-quick-chip" data-prompt="Analisa issue performa dan keamanan jaringan saat ini berdasarkan telemetri nyata, jelaskan penyebabnya, prediksi risikonya, dan berikan saran optimasi adaptif read-only.">Tes Adaptif &amp; Saran</button>
-        </div>
-
-        <div id="aiDetectedIssuesBar" class="ai-detected-issues-bar" style="display:none;"></div>
 
         <div id="aiMessages" class="ai-messages"></div>
 
         <form id="aiPromptForm" class="ai-input-bar">
-            <textarea id="aiPromptInput" rows="2" placeholder="Tulis prompt pengujian atau tanyakan issue (contoh: Kenapa latency naik &amp; apa saran optimasi/keamanannya?)..."></textarea>
-            <button type="submit" id="aiSendBtn" class="ai-send-btn">Kirim</button>
+            <textarea id="aiPromptInput" rows="2" placeholder="Ask anything"></textarea>
+            <div class="ai-input-actions">
+                <div id="aiFuncDropdown" class="ai-func-dropdown">
+                    <button type="button" id="aiFuncToggleBtn" class="ai-func-btn" title="Fungsi AI" aria-label="Fungsi AI" aria-haspopup="true" aria-expanded="false">
+                        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <polyline points="6 9 12 15 18 9"></polyline>
+                        </svg>
+                    </button>
+                    <div id="aiFuncMenu" class="ai-func-menu" role="menu" hidden>
+                        <button type="button" class="ai-func-item" role="menuitem" data-prompt="Jalankan Otomatisasi Pemantauan: periksa status 3 perangkat inti, link WAN Biznet, 6 AP nirkabel, jadwal backup harian 02:00 WIB, dan retensi log 30 hari.">Otomatisasi Pemantauan</button>
+                        <button type="button" class="ai-func-item" role="menuitem" data-prompt="Jalankan Pengambilan Data Telemetri: periksa metrik SNMP v2c, ICMP Ping, WAN Biznet, klien AP &amp; aplikasi L7 Palo Alto XML API, serta snapshot backup.">Pengambilan Data Telemetri</button>
+                        <button type="button" class="ai-func-item" role="menuitem" data-prompt="Jalankan Deteksi Anomali: evaluasi Rule Engine (5 threshold: HOST_DOWN, CPU, Memory, Latency, Packet Loss), alert aktif, dan state machine cooldown 10 menit.">Deteksi Anomali</button>
+                        <button type="button" class="ai-func-item" role="menuitem" data-prompt="Lakukan analisis prediksi kondisi jaringan ke depan berdasarkan tren data perangkat &amp; pola harian, lalu berikan hasil prediksinya beserta solusi dan tindakan yang bisa kita lakukan secara singkat, jelas, dan mudah dipahami.">Analisis Prediktif</button>
+                        <button type="button" class="ai-func-item" role="menuitem" data-prompt="Jalankan Optimasi Performa &amp; Keamanan Adaptif (read-only): analisa issue performa dan keamanan jaringan saat ini berdasarkan telemetri nyata, jelaskan penyebabnya, prediksi risikonya, dan berikan saran optimasi adaptif.">Optimasi Performa &amp; Keamanan Adaptif</button>
+                    </div>
+                </div>
+                <button type="submit" id="aiSendBtn" class="ai-send-btn">Kirim</button>
+            </div>
         </form>
     `;
 
     document.body.appendChild(widget);
     document.body.appendChild(fab);
 
-    const closeBtn = document.getElementById('closeAiWidgetBtn');
     const clearBtn = document.getElementById('clearAiChatBtn');
-    const detectedIssuesBar = document.getElementById('aiDetectedIssuesBar');
     const messagesEl = document.getElementById('aiMessages');
     const form = document.getElementById('aiPromptForm');
     const input = document.getElementById('aiPromptInput');
     const sendBtn = document.getElementById('aiSendBtn');
+    const funcDropdown = document.getElementById('aiFuncDropdown');
+    const funcToggleBtn = document.getElementById('aiFuncToggleBtn');
+    const funcMenu = document.getElementById('aiFuncMenu');
     const statusDot = document.getElementById('aiStatusDot');
     const statusLabel = document.getElementById('aiStatusLabel');
-    const fabBadge = document.getElementById('aiFabStatusBadge');
 
     let conversationHistory = [];
     let isSubmitting = false;
@@ -109,138 +113,7 @@
         messagesEl.scrollTop = messagesEl.scrollHeight;
     }
 
-    function renderWelcomeBox() {
-        const box = document.createElement('div');
-        box.className = 'ai-welcome-box';
-        box.innerHTML = `
-            <strong>AI NOC siap menguji &amp; menganalisis 5 pilar sistem AGIVA.</strong>
-            <p>Setiap prompt menjalankan pengujian live <em>read-only</em> (Pemantauan &amp; Backup, Pengambilan Telemetri, Deteksi Anomali 10 Menit, Analisis Prediktif berbasis tren LLM, dan Optimasi Performa &amp; Keamanan Adaptif) + membaca kode &amp; histori DB sebelum dirangkum oleh DeepSeek AI.</p>
-        `;
-        messagesEl.appendChild(box);
-    }
-
-    function renderLiveTestsStrip(liveTests) {
-        if (!liveTests || !Array.isArray(liveTests.checks) || liveTests.checks.length === 0) {
-            return '';
-        }
-        const itemsHtml = liveTests.checks.map((c) => {
-            const st = String(c.status || 'WARN').toUpperCase();
-            const cls = st === 'PASS' ? 'pass' : (st === 'FAIL' ? 'fail' : 'warn');
-            return `<div class="ai-test-pill ai-test-${cls}" title="${escapeHtml(c.detail || '')}">
-                <span class="ai-test-badge">${escapeHtml(st)}</span>
-                <span class="ai-test-name">${escapeHtml(c.name || 'Check')}</span>
-            </div>`;
-        }).join('');
-        return `
-            <div class="ai-live-tests-box">
-                <div class="ai-live-tests-title">Live Testing Executed (${liveTests.duration_ms || 0} ms)</div>
-                <div class="ai-live-tests-list">${itemsHtml}</div>
-            </div>
-        `;
-    }
-
-    function renderPredictiveStrip(predictiveAnalysis) {
-        if (!predictiveAnalysis || !Array.isArray(predictiveAnalysis.signals) || predictiveAnalysis.signals.length === 0) {
-            return '';
-        }
-        const risky = predictiveAnalysis.signals.filter((s) => s.risk_level === 'HIGH' || s.risk_level === 'MEDIUM');
-        const list = (risky.length > 0 ? risky : predictiveAnalysis.signals).slice(0, 3);
-        const modeLabel = predictiveAnalysis.cyclic_baseline_ready
-            ? `Siklik ${predictiveAnalysis.cyclic_lookback_days || 30}h + Linear`
-            : 'Linear Jangka Pendek';
-        const itemsHtml = list.map((sig) => {
-            const risk = String(sig.risk_level || 'LOW').toUpperCase();
-            const cls = risk === 'HIGH' ? 'crit' : 'warn';
-            const cb = sig.cyclic_baseline || null;
-            const zNum = cb && typeof cb.z_score === 'number' ? cb.z_score : null;
-            const zSign = zNum !== null && zNum >= 0 ? '+' : '';
-            const cyclicMeta = cb
-                ? ` • Z=${zSign}${zNum !== null ? zNum.toFixed(2) : '0.00'}σ (base ${cb.avg}${sig.unit || ''})`
-                : '';
-            return `
-                <div class="ai-cause-item ai-cause-${cls}">
-                    <div class="ai-cause-top">
-                        <span class="ai-cause-badge">${escapeHtml(risk)} RISK</span>
-                        <strong>${escapeHtml(sig.target || '-')} • ${escapeHtml(sig.metric || '')}</strong>
-                        <span class="ai-cause-cat">${escapeHtml(String(sig.samples || 0))} sampel${escapeHtml(cyclicMeta)}</span>
-                    </div>
-                    <div class="ai-cause-desc">${escapeHtml(sig.summary || '')}</div>
-                </div>
-            `;
-        }).join('');
-        return `
-            <div class="ai-cause-box">
-                <div class="ai-live-tests-title">Proyeksi Tren Prediktif (${escapeHtml(modeLabel)}: ${predictiveAnalysis.high_risk_count || 0} High, ${predictiveAnalysis.medium_risk_count || 0} Med)</div>
-                ${itemsHtml}
-            </div>
-        `;
-    }
-
-    function renderIssueAnalysisStrip(issueAnalysis) {
-        if (!issueAnalysis || !Array.isArray(issueAnalysis.issues) || issueAnalysis.issues.length === 0) {
-            return '';
-        }
-        const itemsHtml = issueAnalysis.issues.slice(0, 3).map((item) => {
-            const sev = String(item.severity || 'WARNING').toUpperCase();
-            const cls = sev === 'CRITICAL' ? 'crit' : 'warn';
-            return `
-                <div class="ai-cause-item ai-cause-${cls}">
-                    <div class="ai-cause-top">
-                        <span class="ai-cause-badge">${escapeHtml(sev)}</span>
-                        <strong>${escapeHtml(item.target || 'Issue')}</strong>
-                        <span class="ai-cause-cat">${escapeHtml(item.cause_category || '')}</span>
-                    </div>
-                    <div class="ai-cause-desc">${escapeHtml(item.probable_cause || '')}</div>
-                </div>
-            `;
-        }).join('');
-        return `
-            <div class="ai-cause-box">
-                <div class="ai-live-tests-title">Korelasi Penyebab &amp; Rekomendasi Adaptif (${issueAnalysis.issue_count || issueAnalysis.issues.length} issue)</div>
-                ${itemsHtml}
-            </div>
-        `;
-    }
-
-    function renderDetectedIssuesBar(issueAnalysis) {
-        if (!detectedIssuesBar) return;
-        const issues = (issueAnalysis && Array.isArray(issueAnalysis.issues)) ? issueAnalysis.issues : [];
-        if (issues.length === 0) {
-            detectedIssuesBar.style.display = 'none';
-            detectedIssuesBar.innerHTML = '';
-            return;
-        }
-        const pills = issues.slice(0, 4).map((item, idx) => {
-            const sev = String(item.severity || 'WARNING').toUpperCase();
-            const cls = sev === 'CRITICAL' ? 'crit' : 'warn';
-            return `<button type="button" class="ai-detected-pill ai-detected-${cls}" data-issue-idx="${idx}" title="${escapeHtml(item.symptom || '')}">
-                <span class="ai-detected-sev">${escapeHtml(sev)}</span>
-                <span>${escapeHtml(item.target)} • ${escapeHtml(item.issue_type)}</span>
-            </button>`;
-        }).join('');
-        detectedIssuesBar.innerHTML = `
-            <div class="ai-detected-title">Issue Terdeteksi — Klik untuk Analisa &amp; Saran Adaptif:</div>
-            <div class="ai-detected-list">${pills}</div>
-        `;
-        detectedIssuesBar.style.display = 'block';
-        detectedIssuesBar.querySelectorAll('.ai-detected-pill').forEach((btn) => {
-            btn.addEventListener('click', () => {
-                const idx = parseInt(btn.getAttribute('data-issue-idx') || '-1', 10);
-                const item = issues[idx];
-                if (!item || isSubmitting) return;
-                analyzeIssue({
-                    source_type: item.source_type || 'issue',
-                    device_name: item.target,
-                    device_ip: item.device_ip || '-',
-                    severity: item.severity || 'WARNING',
-                    issue_type: item.issue_type || 'ISSUE',
-                    message: item.symptom || ''
-                });
-            });
-        });
-    }
-
-    function appendMessage(role, text, metaText, liveTests, issueAnalysis, predictiveAnalysis) {
+    function appendMessage(role, text, metaText) {
         const bubble = document.createElement('div');
         bubble.className = `ai-msg ai-msg-${role}`;
 
@@ -248,18 +121,11 @@
             ? renderMarkdownLite(text)
             : escapeHtml(text).replace(/\n/g, '<br>');
 
-        const testsHtml = role === 'assistant' ? renderLiveTestsStrip(liveTests) : '';
-        const predHtml = role === 'assistant' ? renderPredictiveStrip(predictiveAnalysis) : '';
-        const causeHtml = role === 'assistant' ? renderIssueAnalysisStrip(issueAnalysis) : '';
         const metaHtml = metaText
             ? `<div class="ai-msg-meta">${escapeHtml(metaText)}</div>`
             : '';
 
         bubble.innerHTML = `
-            <div class="ai-msg-role">${role === 'user' ? 'Operator NOC' : 'AGIVA AI (DeepSeek)'}</div>
-            ${testsHtml}
-            ${predHtml}
-            ${causeHtml}
             <div class="ai-msg-body">${contentHtml}</div>
             ${metaHtml}
         `;
@@ -288,7 +154,6 @@
     }
 
     function restoreHistory() {
-        renderWelcomeBox();
         try {
             const raw = sessionStorage.getItem(HISTORY_KEY);
             if (!raw) return;
@@ -301,10 +166,7 @@
                 appendMessage(
                     item.role,
                     item.content,
-                    item.meta || '',
-                    item.liveTests || null,
-                    item.issueAnalysis || null,
-                    item.predictiveAnalysis || null
+                    item.meta || ''
                 );
             });
         } catch (err) {
@@ -319,35 +181,17 @@
             const data = await res.json();
             if (data.configured) {
                 if (statusDot) statusDot.className = 'ai-dot ai-dot-ready';
-                const issueCount = (data.issue_analysis && data.issue_analysis.issue_count) ? data.issue_analysis.issue_count : 0;
-                if (fabBadge) {
-                    if (issueCount > 0) {
-                        fabBadge.className = 'ai-fab-status-badge issue';
-                        fabBadge.textContent = issueCount > 9 ? '9+' : String(issueCount);
-                        fab.title = `${issueCount} issue terdeteksi — Klik untuk Analisa & Saran Adaptif`;
-                    } else {
-                        fabBadge.className = 'ai-fab-status-badge';
-                        fabBadge.textContent = '';
-                        fab.title = 'Tanya AGIVA AI NOC (DeepSeek)';
-                    }
-                }
+                fab.title = 'Tanya Network Operations Virtual Assistant (DeepSeek)';
                 if (statusLabel) {
-                    const stats = data.stats || {};
-                    statusLabel.textContent = `DeepSeek Ready (${data.model}) • ${stats.total_devices || 0} Devices • ${stats.active_alerts || 0} Alerts`;
+                    statusLabel.textContent = 'DeepSeek Ready';
                 }
-                renderDetectedIssuesBar(data.issue_analysis || null);
             } else {
                 if (statusDot) statusDot.className = 'ai-dot ai-dot-warn';
-                if (fabBadge) {
-                    fabBadge.className = 'ai-fab-status-badge warn';
-                    fabBadge.textContent = '';
-                }
-                if (statusLabel) statusLabel.textContent = 'DEEPSEEK_API_KEY belum diisi di .env';
+                if (statusLabel) statusLabel.textContent = 'DeepSeek Not Ready';
             }
         } catch (err) {
             if (statusDot) statusDot.className = 'ai-dot ai-dot-warn';
-            if (fabBadge) fabBadge.className = 'ai-fab-status-badge warn';
-            if (statusLabel) statusLabel.textContent = 'Gagal cek status AI';
+            if (statusLabel) statusLabel.textContent = 'DeepSeek Not Ready';
         }
     }
 
@@ -366,7 +210,21 @@
         setTimeout(() => input.focus(), 100);
     }
 
+    function closeFuncMenu() {
+        if (!funcMenu || !funcToggleBtn) return;
+        funcMenu.hidden = true;
+        funcToggleBtn.setAttribute('aria-expanded', 'false');
+    }
+
+    function toggleFuncMenu() {
+        if (!funcMenu || !funcToggleBtn) return;
+        const willOpen = funcMenu.hidden;
+        funcMenu.hidden = !willOpen;
+        funcToggleBtn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+    }
+
     function closeWidget() {
+        closeFuncMenu();
         widget.classList.remove('open');
         updateFabIcon(false);
     }
@@ -380,11 +238,29 @@
     }
 
     fab.addEventListener('click', toggleWidget);
-    if (closeBtn) closeBtn.addEventListener('click', closeWidget);
+
+    if (funcToggleBtn) {
+        funcToggleBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            toggleFuncMenu();
+        });
+    }
+
+    document.addEventListener('click', (e) => {
+        if (funcDropdown && !funcDropdown.contains(e.target)) {
+            closeFuncMenu();
+        }
+    });
 
     document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && widget.classList.contains('open')) {
-            closeWidget();
+        if (e.key === 'Escape') {
+            if (funcMenu && !funcMenu.hidden) {
+                closeFuncMenu();
+                return;
+            }
+            if (widget.classList.contains('open')) {
+                closeWidget();
+            }
         }
     });
 
@@ -395,13 +271,13 @@
                 sessionStorage.removeItem(HISTORY_KEY);
             } catch (err) {}
             messagesEl.innerHTML = '';
-            renderWelcomeBox();
         });
     }
 
-    widget.querySelectorAll('.ai-quick-chip').forEach((btn) => {
+    widget.querySelectorAll('.ai-func-item').forEach((btn) => {
         btn.addEventListener('click', () => {
             const qPrompt = btn.getAttribute('data-prompt') || '';
+            closeFuncMenu();
             if (!qPrompt || isSubmitting) return;
             input.value = qPrompt;
             submitPrompt();
@@ -420,25 +296,7 @@
         submitPrompt();
     });
 
-    function buildIssuePrompt(ctx) {
-        const target = (ctx && (ctx.device_name || ctx.target || ctx.hostname)) || 'jaringan AGIVA';
-        const ip = ctx && (ctx.device_ip || ctx.ip || ctx.client_ip);
-        const targetLabel = ip && ip !== '-' ? `${target} (${ip})` : target;
-        const issueType = (ctx && (ctx.issue_type || ctx.alert_type)) || 'ISSUE';
-        const msg = (ctx && (ctx.message || ctx.symptom)) || '';
-        const symptomPart = msg ? `: "${msg}"` : '';
-        return `Analisa issue ${issueType} pada ${targetLabel}${symptomPart}. Jelaskan penyebabnya (kenapanya) berdasarkan korelasi telemetri nyata, lalu berikan rekomendasi optimasi performa & keamanan read-only yang menyesuaikan penyebab tersebut.`;
-    }
-
-    function analyzeIssue(issueContext, customPrompt) {
-        openWidget();
-        if (isSubmitting) return;
-        const prompt = (customPrompt || '').trim() || buildIssuePrompt(issueContext || {});
-        input.value = prompt;
-        submitPrompt(issueContext || null);
-    }
-
-    async function submitPrompt(issueContext) {
+    async function submitPrompt() {
         const promptText = input.value.trim();
         if (!promptText || isSubmitting) return;
 
@@ -451,7 +309,7 @@
 
         const loadingEl = document.createElement('div');
         loadingEl.className = 'ai-msg ai-msg-assistant ai-msg-loading';
-        loadingEl.innerHTML = '<div class="ai-msg-role">AGIVA AI (DeepSeek)</div><div class="ai-msg-body">Mengkorelasikan telemetri, mencari penyebab issue, &amp; menyusun rekomendasi adaptif...</div>';
+        loadingEl.innerHTML = '<div class="ai-typing-dots" aria-label="Memproses"><span></span><span></span><span></span></div>';
         messagesEl.appendChild(loadingEl);
         scrollToBottom();
 
@@ -460,9 +318,6 @@
                 prompt: promptText,
                 history: conversationHistory.slice(-8).map((m) => ({ role: m.role, content: m.content }))
             };
-            if (issueContext && typeof issueContext === 'object') {
-                payload.issue_context = issueContext;
-            }
             const res = await fetch('/api/ai/prompt', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
@@ -478,19 +333,13 @@
             }
 
             const stats = data.stats || {};
-            const liveTests = data.live_tests || null;
-            const predictiveAnalysis = data.predictive_analysis || null;
-            const issueAnalysis = data.issue_analysis || null;
             const filesRead = (data.project_files && Array.isArray(data.project_files.read_files)) ? data.project_files.read_files : [];
             const filesSuffix = filesRead.length > 0 ? ` • Files: ${filesRead.join(', ')}` : '';
             const meta = `Model: ${data.model || 'deepseek-chat'} • Snapshot: ${stats.timestamp || '-'} • Devices: ${stats.total_devices || 0} • Alerts: ${stats.active_alerts || 0}${filesSuffix}`;
-            appendMessage('assistant', data.reply, meta, liveTests, issueAnalysis, predictiveAnalysis);
-            if (issueAnalysis) {
-                renderDetectedIssuesBar(issueAnalysis);
-            }
+            appendMessage('assistant', data.reply, meta);
 
             conversationHistory.push({ role: 'user', content: promptText });
-            conversationHistory.push({ role: 'assistant', content: data.reply, meta, liveTests, issueAnalysis, predictiveAnalysis });
+            conversationHistory.push({ role: 'assistant', content: data.reply, meta });
             saveHistory();
         } catch (err) {
             loadingEl.remove();

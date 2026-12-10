@@ -856,6 +856,80 @@ class TestAIAssistantE2E(unittest.TestCase):
         self.assertEqual(down_sig["risk_level"], "MEDIUM")
         self.assertIn("flapping", down_sig["summary"])
         self.assertTrue(down_sig["cyclic_baseline"]["next_rush_expected"])
+        self.assertTrue(loss_sig.get("recommended_actions"))
+        self.assertTrue(down_sig.get("recommended_actions"))
+        self.assertIn("Solusi/Tindakan(ReadOnly):", pred["context_block"])
+
+    def test_predictive_actions_and_mode_c_guidance(self):
+        self.assertIn("Mode C", ai_assistant.SYSTEM_PROMPT)
+        self.assertIn('JANGAN PERNAH menuliskan kata/judul "Mode A", "Mode B", atau "Mode C"', ai_assistant.SYSTEM_PROMPT)
+        self.assertIn("Hasil Prediksi ke Depan", ai_assistant.SYSTEM_PROMPT)
+        self.assertIn("Solusi & Tindakan yang Bisa Dilakukan", ai_assistant.SYSTEM_PROMPT)
+
+        scopes = ai_assistant.detect_test_scopes(
+            "Lakukan analisis prediksi kondisi jaringan ke depan beserta solusi dan tindakan yang bisa kita lakukan"
+        )
+        self.assertIn("predictive", scopes)
+        self.assertIn("adaptive", scopes)
+
+        # Verify UI quick prompt in static/js/ai_assistant.js asks concisely for predictions + solutions/actions
+        js_path = os.path.join(
+            os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+            "static",
+            "js",
+            "ai_assistant.js",
+        )
+        with open(js_path, "r", encoding="utf-8") as fh:
+            js_src = fh.read()
+        self.assertIn("hasil prediksinya beserta solusi dan tindakan yang bisa kita lakukan", js_src)
+
+        # High-risk CPU + latency trend with top client saturation should generate concrete actions in [6A]
+        devices = self.session.query(Device).order_by(Device.device_id.asc()).all()
+        dev1 = devices[0]
+        logs_dev1 = (
+            self.session.query(DeviceStatusLog)
+            .filter(DeviceStatusLog.device_id == dev1.device_id)
+            .order_by(DeviceStatusLog.timestamp.asc())
+            .all()
+        )
+        top_clients = self.session.query(ApClientTelemetry).all()
+        wan_logs = self.session.query(WanStatusLog).order_by(WanStatusLog.timestamp.asc()).all()
+
+        pred_risk = ai_assistant.build_predictive_context(
+            devices=devices,
+            device_logs_map={dev1.device_id: logs_dev1},
+            wan_logs_asc=wan_logs,
+            top_clients=top_clients,
+        )
+        cpu_sig = next(
+            (s for s in pred_risk["signals"] if s["target"] == "SW-2930F-HO" and s["metric"] == "CPU"),
+            None,
+        )
+        self.assertIsNotNone(cpu_sig)
+        self.assertTrue(len(cpu_sig["recommended_actions"]) >= 1)
+        self.assertIn("Solusi/Tindakan(ReadOnly):", pred_risk["context_block"])
+
+        # All-LOW stable device should still emit preventive guidance in [6A]
+        now = datetime.now()
+        stable_logs = [
+            DeviceStatusLog(
+                device_id=dev1.device_id,
+                timestamp=now - timedelta(minutes=(3 - i) * 2),
+                status="UP",
+                cpu_usage=15.0,
+                mem_usage=30.0,
+                latency_ms=1.2,
+                packet_loss=0.0,
+            )
+            for i in range(4)
+        ]
+        pred_stable = ai_assistant.build_predictive_context(
+            devices=devices,
+            device_logs_map={dev1.device_id: stable_logs},
+        )
+        self.assertEqual(pred_stable["high_risk_count"], 0)
+        self.assertEqual(pred_stable["medium_risk_count"], 0)
+        self.assertIn("TindakanPreventifUmum(ReadOnly):", pred_stable["context_block"])
 
 
 if __name__ == "__main__":
