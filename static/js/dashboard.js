@@ -7,6 +7,10 @@ let currentDashboardRange = 'live';
 let isRangeJustChanged = false;
 let offlineToastShown = false;
 let isPrefetchingRanges = false;
+let isStatusPollInFlight = false;
+let statusPollController = null;
+let isTopClientsInFlight = false;
+let topClientsController = null;
 const MAX_CHART_POINTS = 18;
 
 const STORAGE_KEYS = {
@@ -165,7 +169,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     pollRealtimeStatus();
 
-    setInterval(pollRealtimeStatus, 5000);
+    setInterval(() => pollRealtimeStatus({ fromInterval: true }), 5000);
 
     setInterval(() => fetchTopClients(true), 10000);
 });
@@ -362,7 +366,7 @@ function initTimeRangeSelector() {
                 applyChartHistory(cachedChart);
             }
 
-            await pollRealtimeStatus();
+            await pollRealtimeStatus({ abortPrevious: true });
         });
     });
 }
@@ -494,12 +498,30 @@ function renderDashboardChartsSlice(history, startIdx, endIdx) {
 }
 
 // Poll /api/status for live dashboard metrics, WAN status, and alerts.
-async function pollRealtimeStatus() {
+async function pollRealtimeStatus(options = {}) {
+    const { fromInterval = false, abortPrevious = false } = options;
+
+    if (fromInterval && isStatusPollInFlight) {
+        return;
+    }
+
+    if (abortPrevious && statusPollController) {
+        statusPollController.abort();
+        statusPollController = null;
+    }
+
+    const controller = new AbortController();
+    statusPollController = controller;
+    isStatusPollInFlight = true;
+
     const indicator = document.querySelector('.status-indicator');
     const statusText = indicator ? indicator.querySelector('.status-text') : null;
 
     try {
-        const response = await fetch(`/api/status?range=${encodeURIComponent(currentDashboardRange)}`, { cache: 'no-store' });
+        const response = await fetch(`/api/status?range=${encodeURIComponent(currentDashboardRange)}`, {
+            cache: 'no-store',
+            signal: controller.signal
+        });
         if (!response.ok) {
             handleServerDisconnected(indicator, statusText);
             return;
@@ -511,7 +533,15 @@ async function pollRealtimeStatus() {
         saveDashboardDataToStorage(data);
         setTimeout(prefetchHistoricalRanges, 1500);
     } catch (error) {
+        if (error && error.name === 'AbortError') {
+            return;
+        }
         handleServerDisconnected(indicator, statusText);
+    } finally {
+        if (statusPollController === controller) {
+            statusPollController = null;
+            isStatusPollInFlight = false;
+        }
     }
 }
 
@@ -1410,8 +1440,24 @@ function renderTopClientsTable(clients) {
 
 // Fetch Top 10 wireless client telemetry from /api/clients/top10.
 async function fetchTopClients(silent = false) {
+    if (silent && isTopClientsInFlight) {
+        return;
+    }
+
+    if (!silent && topClientsController) {
+        topClientsController.abort();
+        topClientsController = null;
+    }
+
+    const controller = new AbortController();
+    topClientsController = controller;
+    isTopClientsInFlight = true;
+
     try {
-        const res = await fetch('/api/clients/top10', { cache: 'no-store' });
+        const res = await fetch('/api/clients/top10', {
+            cache: 'no-store',
+            signal: controller.signal
+        });
         const json = await res.json();
         if (json.success && json.data) {
             topClientsData = json.data;
@@ -1421,7 +1467,15 @@ async function fetchTopClients(silent = false) {
             }
         }
     } catch (e) {
+        if (e && e.name === 'AbortError') {
+            return;
+        }
         if (!silent) console.error('Failed to fetch top clients:', e);
+    } finally {
+        if (topClientsController === controller) {
+            topClientsController = null;
+            isTopClientsInFlight = false;
+        }
     }
 }
 

@@ -4,11 +4,12 @@ import os
 import json
 import re
 import time
+import threading
 import urllib.request
 from collections import defaultdict
 from datetime import datetime, timedelta
-from sqlalchemy import or_, and_
-from flask import Flask, render_template, jsonify, request, redirect, url_for, session as flask_session
+from sqlalchemy import or_, and_, func
+from flask import Flask, Response, render_template, jsonify, request, redirect, url_for, session as flask_session, stream_with_context
 from database import db_session, init_db
 from models import Device, DeviceStatusLog, WanStatusLog, Alert, IncidentLog, TelegramWhitelist, TelegramMessageLog, BackupHistory
 from logger_config import get_configured_logger
@@ -17,6 +18,9 @@ logger = get_configured_logger("FlaskApp")
 
 app = Flask(__name__)
 app.config['SECRET_KEY'] = os.getenv('SECRET_KEY', 'agiva-noc-secret-key-2026')
+app.config['SESSION_COOKIE_HTTPONLY'] = True
+app.config['SESSION_COOKIE_SAMESITE'] = os.getenv('SESSION_COOKIE_SAMESITE', 'Lax')
+app.config['SESSION_COOKIE_SECURE'] = os.getenv('SESSION_COOKIE_SECURE', 'false').strip().lower() == 'true'
 
 init_db()
 
@@ -335,6 +339,16 @@ def check_authentication():
         return None
     if not flask_session.get('logged_in'):
         if request.path.startswith('/api/'):
+            try:
+                from ai_assistant import record_web_security_event
+                record_web_security_event(
+                    "api_unauthorized",
+                    request.path,
+                    401,
+                    client_ip=request.remote_addr or "",
+                )
+            except Exception:
+                pass
             return jsonify({'error': 'Unauthorized', 'message': 'Login session expired'}), 401
         return redirect(url_for('login', next=request.full_path if request.query_string else request.path))
 
@@ -363,7 +377,19 @@ def login():
                 return redirect(next_url)
             return redirect(url_for('dashboard'))
         else:
-            logger.warning(f"Failed login attempt for username '{username}'.")
+            client_ip = request.remote_addr or "-"
+            logger.warning(f"Failed login attempt for username '{username}' from {client_ip}.")
+            try:
+                from ai_assistant import record_web_security_event
+                record_web_security_event(
+                    "failed_login",
+                    "/login",
+                    401,
+                    detail=f"user={username[:32]}",
+                    client_ip=client_ip,
+                )
+            except Exception:
+                pass
             error = 'Invalid username or password. Please verify your credentials.'
 
     return render_template('login.html', error=error)
@@ -374,73 +400,121 @@ def logout():
     flask_session.clear()
     return redirect(url_for('login'))
 
-def get_top_clients_summary(session=None):
+_TOP_CLIENTS_CACHE_LOCK = threading.Lock()
+_TOP_CLIENTS_CACHE = {"ts": 0.0, "data": None}
+_TOP_CLIENTS_CACHE_TTL = 15.0
+
+_STATUS_CACHE_LOCK = threading.Lock()
+_STATUS_CACHE = {}
+_STATUS_CACHE_TTL = 10.0
+
+
+def _format_top_client_row(row, site_label, site_code, site_badge, format_app_fn):
+    """Mengonversi baris ApClientTelemetry menjadi payload Top 10 klien beserta metadata site."""
+    c_dict = row.to_dict()
+    raw_app = c_dict.get("top_app", "Idle")
+    is_active = (float(c_dict.get("total_mbps", 0.0) or 0.0) > 0) or (int(c_dict.get("cumulative_bytes", 0) or 0) > 0)
+    c_dict["top_app"] = format_app_fn(raw_app, has_traffic=is_active)
+    c_dict["site"] = site_label
+    c_dict["site_code"] = site_code
+    c_dict["site_badge"] = site_badge
+    return c_dict
+
+
+def _attach_top_client_ranks(lst):
+    """Menambahkan peringkat 1 sampai 10 pada daftar klien yang sudah diurutkan."""
+    res = []
+    for idx, item in enumerate(lst[:10], start=1):
+        item_copy = dict(item)
+        item_copy["rank"] = idx
+        res.append(item_copy)
+    return res
+
+
+def get_top_clients_summary(session=None, use_cache=True):
     """
     Mengambil data Top 10 Klien Nirkabel Aktif:
     - all: Top 10 gabungan (HO + Corner)
     - ho: Top 10 Head Office (Aruba APs)
     - corner: Top 10 Agiva Corner (Huawei APs)
-    Diurutkan berdasarkan kecepatan real-time live throughput (total_mbps) dan akumulasi kuota data.
+    Menggunakan filter SQL, pengurutan terindeks, LIMIT 10 per site, dan cache pendek 15 detik.
     """
+    now_ts = time.time()
+    if use_cache:
+        with _TOP_CLIENTS_CACHE_LOCK:
+            if _TOP_CLIENTS_CACHE["data"] is not None and (now_ts - _TOP_CLIENTS_CACHE["ts"]) < _TOP_CLIENTS_CACHE_TTL:
+                return _TOP_CLIENTS_CACHE["data"]
+
     close_sess = False
     if session is None:
         session = db_session()
         close_sess = True
     try:
         from models import ApClientTelemetry
-        all_clients = session.query(ApClientTelemetry).all()
-        
-        ho_list = []
-        corner_list = []
-        
         from telemetry_helper import _format_app_name
-        for c in all_clients:
-            c_dict = c.to_dict()
-            ap_lower = (c.ap_name or "").lower()
-            sw_lower = (c.connected_switch or "").lower()
-            
-            raw_app = c_dict.get("top_app", "Idle")
-            is_active = (float(c_dict.get("total_mbps", 0.0) or 0.0) > 0) or (int(c_dict.get("cumulative_bytes", 0) or 0) > 0)
-            c_dict["top_app"] = _format_app_name(raw_app, has_traffic=is_active)
-            
-            if "corner" in ap_lower or "corner" in sw_lower or "5735" in sw_lower or "ae5776" in ap_lower:
-                c_dict["site"] = "Agiva Corner"
-                c_dict["site_code"] = "corner"
-                c_dict["site_badge"] = "badge-huawei"
-                corner_list.append(c_dict)
-            else:
-                c_dict["site"] = "Head Office"
-                c_dict["site_code"] = "ho"
-                c_dict["site_badge"] = "badge-aruba"
-                ho_list.append(c_dict)
-                
-        def sort_key(x):
-            """Menentukan kunci pengurutan Top 10 klien berdasarkan kuota harian dan hostname."""
-            return (-int(x.get("cumulative_bytes", 0) or 0), str(x.get("hostname", "") or "").lower())
-            
-        all_sorted = sorted(ho_list + corner_list, key=sort_key)
-        ho_sorted = sorted(ho_list, key=sort_key)
-        corner_sorted = sorted(corner_list, key=sort_key)
-        
-        def attach_rank(lst):
-            """Menambahkan peringkat 1 sampai 10 pada daftar klien yang sudah diurutkan."""
-            res = []
-            for idx, item in enumerate(lst[:10], start=1):
-                item_copy = dict(item)
-                item_copy["rank"] = idx
-                res.append(item_copy)
-            return res
 
-        return {
-            "all": attach_rank(all_sorted),
-            "ho": attach_rank(ho_sorted),
-            "corner": attach_rank(corner_sorted),
+        filters = [
+            ApClientTelemetry.ap_name.isnot(None),
+            ApClientTelemetry.last_seen.isnot(None),
+            ApClientTelemetry.status == "Active",
+        ]
+        max_age_min = int(os.getenv("TOP_CLIENTS_MAX_AGE_MINUTES", "0") or 0)
+        if max_age_min > 0:
+            filters.append(ApClientTelemetry.last_seen >= (datetime.now() - timedelta(minutes=max_age_min)))
+
+        base_filter = and_(*filters)
+        corner_cond = or_(
+            ApClientTelemetry.ap_name.ilike('%corner%'),
+            ApClientTelemetry.ap_name.ilike('%ae5776%'),
+            ApClientTelemetry.connected_switch.ilike('%corner%'),
+            ApClientTelemetry.connected_switch.ilike('%5735%'),
+        )
+        order_cols = (
+            func.coalesce(ApClientTelemetry.cumulative_bytes, 0).desc(),
+            func.lower(func.coalesce(ApClientTelemetry.hostname, '')).asc(),
+        )
+
+        ho_rows = (
+            session.query(ApClientTelemetry)
+            .filter(base_filter, ~corner_cond)
+            .order_by(*order_cols)
+            .limit(10)
+            .all()
+        )
+        corner_rows = (
+            session.query(ApClientTelemetry)
+            .filter(base_filter, corner_cond)
+            .order_by(*order_cols)
+            .limit(10)
+            .all()
+        )
+
+        ho_count = session.query(func.count(ApClientTelemetry.id)).filter(base_filter, ~corner_cond).scalar() or 0
+        corner_count = session.query(func.count(ApClientTelemetry.id)).filter(base_filter, corner_cond).scalar() or 0
+
+        ho_list = [_format_top_client_row(r, "Head Office", "ho", "badge-aruba", _format_app_name) for r in ho_rows]
+        corner_list = [_format_top_client_row(r, "Agiva Corner", "corner", "badge-huawei", _format_app_name) for r in corner_rows]
+
+        all_sorted = sorted(
+            ho_list + corner_list,
+            key=lambda x: (-int(x.get("cumulative_bytes", 0) or 0), str(x.get("hostname", "") or "").lower()),
+        )
+
+        result = {
+            "all": _attach_top_client_ranks(all_sorted),
+            "ho": _attach_top_client_ranks(ho_list),
+            "corner": _attach_top_client_ranks(corner_list),
             "counts": {
-                "all": len(all_sorted),
-                "ho": len(ho_sorted),
-                "corner": len(corner_sorted)
-            }
+                "all": int(ho_count) + int(corner_count),
+                "ho": int(ho_count),
+                "corner": int(corner_count),
+            },
         }
+        if use_cache:
+            with _TOP_CLIENTS_CACHE_LOCK:
+                _TOP_CLIENTS_CACHE["ts"] = time.time()
+                _TOP_CLIENTS_CACHE["data"] = result
+        return result
     except Exception as e:
         logger.error(f"Gagal memuat top clients summary: {e}")
         return {"all": [], "ho": [], "corner": [], "counts": {"all": 0, "ho": 0, "corner": 0}}
@@ -503,7 +577,7 @@ def device_detail(device_id=1):
     device_alerts = session.query(Alert).filter(Alert.device_id == device.device_id, Alert.resolved_at == None).all()
     alerts_data = [a.to_dict() for a in device_alerts]
 
-    telemetry = get_device_full_telemetry(device)
+    telemetry = get_device_full_telemetry(device, allow_sync_snmp=False, allow_cold_sync=True)
     ports = telemetry.get("ports", [])
     res = telemetry.get("resources", {})
 
@@ -1325,10 +1399,16 @@ def api_search():
 def api_status():
     """
     Endpoint JSON real-time untuk polling frontend Chart.js & tabel status.
-    Mendukung parameter ?range=live|1h|12h|24h untuk histori rentang waktu.
+    Mendukung parameter ?range=live|1h|12h|24h untuk histori rentang waktu dengan cache pendek 10 detik.
     """
-    session = db_session()
     range_mode = request.args.get('range', 'live')
+    now_ts = time.time()
+    with _STATUS_CACHE_LOCK:
+        cached = _STATUS_CACHE.get(range_mode)
+        if cached and (now_ts - cached[0]) < _STATUS_CACHE_TTL:
+            return jsonify(cached[1])
+
+    session = db_session()
     devices = session.query(Device).order_by(Device.device_id.asc()).all()
     active_alerts = session.query(Alert).filter(Alert.resolved_at == None).order_by(Alert.triggered_at.desc()).all()
 
@@ -1369,6 +1449,8 @@ def api_status():
         "devices": devices_data,
         "alerts": alerts_data
     }
+    with _STATUS_CACHE_LOCK:
+        _STATUS_CACHE[range_mode] = (time.time(), payload)
     return jsonify(payload)
 
 @app.route('/api/wan/logs')
@@ -1590,7 +1672,7 @@ def api_device_metrics(device_id):
         ).order_by(DeviceStatusLog.timestamp.desc()).limit(limit_fallback).all()
         logs.reverse()
 
-    telemetry = get_device_full_telemetry(device)
+    telemetry = get_device_full_telemetry(device, allow_sync_snmp=False)
     ports = telemetry.get("ports", [])
     res = telemetry.get("resources", {})
     pb_raw = res.get("packet_buffers_pct")
@@ -1731,10 +1813,10 @@ def api_device_metrics(device_id):
 
 @app.route('/api/ap/<path:ap_name>/clients')
 def api_ap_clients(ap_name):
-    """Mengambil telemetri wireless client (bandwidth, RSSI, SSID, IP/MAC) untuk AP tertentu via SNMP & FDB correlation."""
+    """Mengambil telemetri wireless client dari cache & PostgreSQL (non-blocking tanpa SNMP sinkron di request web)."""
     try:
         force = request.args.get('force', '').lower() in ['1', 'true', 'yes']
-        data = get_ap_client_telemetry(ap_name, force=force)
+        data = get_ap_client_telemetry(ap_name, force=force, allow_live_probe=False)
         return jsonify({"success": True, "data": data})
     except Exception as e:
         logger.error(f"Gagal mengambil data klien AP {ap_name}: {e}")
@@ -1777,10 +1859,81 @@ def api_ai_status():
                 "signals": [],
             }),
             "issue_analysis": telemetry.get("issue_analysis", {"issue_count": 0, "issues": []}),
+            "self_diagnosis": telemetry.get("self_diagnosis", {
+                "issue_count": 0,
+                "backend_status": "UNKNOWN",
+                "frontend_status": "UNKNOWN",
+                "issues": [],
+            }),
         })
     except Exception as e:
         logger.error(f"Error checking AI status: {e}")
         return jsonify({"success": False, "error": str(e)}), 500
+
+
+@app.route('/api/ai/client-telemetry', methods=['POST'])
+def api_ai_client_telemetry():
+    """Menerima error runtime JS, failed/slow API fetch, dan status render DOM dari browser untuk self-diagnosis."""
+    try:
+        from ai_assistant import record_frontend_telemetry
+        payload = request.get_json(silent=True) or {}
+        if not isinstance(payload, dict):
+            return jsonify({"success": False, "error": "Payload telemetri frontend tidak valid."}), 400
+        res = record_frontend_telemetry(payload)
+        return jsonify({"success": True, **res}), 200
+    except Exception as e:
+        logger.error(f"Error recording frontend telemetry: {e}")
+        return jsonify({"success": False, "error": str(e)}), 500
+
+
+def _extract_ai_prompt_request():
+    """Mengekstrak payload prompt AI dari request JSON dan menyimpan telemetri frontend bila ada."""
+    from ai_assistant import record_frontend_telemetry
+    payload = request.get_json(silent=True) or {}
+    if not isinstance(payload, dict):
+        payload = {}
+    prompt_text = (payload.get("prompt") or "").strip()
+    history = payload.get("history")
+    raw_issue_ctx = payload.get("issue_context")
+    issue_context = raw_issue_ctx if isinstance(raw_issue_ctx, dict) else None
+    raw_fe_tel = payload.get("frontend_telemetry")
+    frontend_telemetry = raw_fe_tel if isinstance(raw_fe_tel, dict) else None
+    if frontend_telemetry:
+        record_frontend_telemetry(frontend_telemetry)
+    return payload, prompt_text, history, issue_context, frontend_telemetry
+
+
+def _build_ai_sse_response(prompt_text, history, issue_context, frontend_telemetry):
+    """Membungkus stream_deepseek_noc menjadi respons Server-Sent Events (SSE)."""
+    from ai_assistant import stream_deepseek_noc
+
+    def event_stream():
+        try:
+            for event in stream_deepseek_noc(
+                prompt_text,
+                history=history,
+                source="web",
+                issue_context=issue_context,
+                frontend_telemetry=frontend_telemetry,
+            ):
+                event_type = event.get("type", "message")
+                yield f"event: {event_type}\ndata: {json.dumps(event, ensure_ascii=False)}\n\n"
+        except GeneratorExit:
+            return
+        except Exception as exc:
+            logger.error(f"Error streaming AI prompt: {exc}")
+            err_payload = {"type": "error", "success": False, "error": str(exc)}
+            yield f"event: error\ndata: {json.dumps(err_payload, ensure_ascii=False)}\n\n"
+
+    return Response(
+        stream_with_context(event_stream()),
+        mimetype="text/event-stream",
+        headers={
+            "Cache-Control": "no-cache, no-transform",
+            "X-Accel-Buffering": "no",
+            "Connection": "keep-alive",
+        },
+    )
 
 
 @app.route('/api/ai/prompt', methods=['POST'])
@@ -1788,20 +1941,20 @@ def api_ai_prompt():
     """Memproses prompt bebas operator NOC ke DeepSeek AI dengan konteks telemetri nyata."""
     try:
         from ai_assistant import ask_deepseek_noc
-        payload = request.get_json(silent=True) or {}
-        prompt_text = (payload.get("prompt") or "").strip()
-        history = payload.get("history")
-        raw_issue_ctx = payload.get("issue_context")
-        issue_context = raw_issue_ctx if isinstance(raw_issue_ctx, dict) else None
+        payload, prompt_text, history, issue_context, frontend_telemetry = _extract_ai_prompt_request()
 
         if not prompt_text:
             return jsonify({"success": False, "error": "Prompt tidak boleh kosong."}), 400
+
+        if payload.get("stream") is True:
+            return _build_ai_sse_response(prompt_text, history, issue_context, frontend_telemetry)
 
         result = ask_deepseek_noc(
             prompt_text,
             history=history,
             source="web",
             issue_context=issue_context,
+            frontend_telemetry=frontend_telemetry,
         )
         if result.get("success"):
             return jsonify(result), 200
@@ -1810,8 +1963,22 @@ def api_ai_prompt():
         logger.error(f"Error processing AI prompt: {e}")
         return jsonify({"success": False, "error": str(e)}), 500
 
+
+@app.route('/api/ai/prompt/stream', methods=['POST'])
+def api_ai_prompt_stream():
+    """Mengalirkan respons DeepSeek AI secara real-time melalui Server-Sent Events (SSE)."""
+    try:
+        _, prompt_text, history, issue_context, frontend_telemetry = _extract_ai_prompt_request()
+        if not prompt_text:
+            return jsonify({"success": False, "error": "Prompt tidak boleh kosong."}), 400
+        return _build_ai_sse_response(prompt_text, history, issue_context, frontend_telemetry)
+    except Exception as e:
+        logger.error(f"Error starting AI stream: {e}")
+        return jsonify({"success": False, "error": str(e)}), 500
+
 if __name__ == '__main__':
     port = int(os.getenv('PORT', 5000))
+    debug_mode = os.getenv('FLASK_DEBUG', 'true').strip().lower() in ('1', 'true', 'yes')
     print(f"[*] Starting PT Agiva Network Operations Dashboard on http://127.0.0.1:{port}")
-    app.run(host='0.0.0.0', port=port, debug=True, threaded=True)
+    app.run(host='0.0.0.0', port=port, debug=debug_mode, threaded=True)
 

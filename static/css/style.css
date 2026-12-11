@@ -5009,6 +5009,10 @@ body.nav-dragging-active * {
 }
 
 .ai-send-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
     padding: 0 14px;
     border-radius: var(--radius-md);
     background: var(--gradient-agiva);
@@ -5029,4 +5033,24 @@ body.nav-dragging-active * {
 .ai-send-btn:disabled {
     opacity: 0.6;
     cursor: not-allowed;
+}
+
+.ai-stream-cursor {
+    display: inline-block;
+    width: 7px;
+    height: 1em;
+    margin-left: 3px;
+    vertical-align: -2px;
+    border-radius: 2px;
+    background: var(--color-copper);
+    animation: aiCursorBlink 0.9s steps(1, end) infinite;
+}
+
+@keyframes aiCursorBlink {
+    0%, 49% {
+        opacity: 1;
+    }
+    50%, 100% {
+        opacity: 0.15;
+    }
 }

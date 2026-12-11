@@ -1,5 +1,5 @@
 from datetime import datetime
-from sqlalchemy import Column, Integer, BigInteger, String, Text, Float, Boolean, DateTime, ForeignKey
+from sqlalchemy import Column, Integer, BigInteger, String, Text, Float, Boolean, DateTime, ForeignKey, Index
 from sqlalchemy.orm import declarative_base, relationship
 
 Base = declarative_base()
@@ -251,6 +251,10 @@ class BackupHistory(Base):
 class ApClientTelemetry(Base):
     """Tabel: ap_client_telemetry (Data Klien Nirkabel & Bandwidth Palo Alto per AP di PostgreSQL)"""
     __tablename__ = 'ap_client_telemetry'
+    __table_args__ = (
+        Index('ix_ap_client_telemetry_ap_last_seen', 'ap_name', 'last_seen'),
+        Index('ix_ap_client_telemetry_cum_bytes_hostname', 'cumulative_bytes', 'hostname'),
+    )
 
     id = Column(Integer, primary_key=True, autoincrement=True)
     ap_name = Column(String(64), nullable=False, index=True)
@@ -272,7 +276,7 @@ class ApClientTelemetry(Base):
     top_app = Column(String(64), default="Idle")
     sessions = Column(Integer, default=0)
     status = Column(String(32), default="Active")
-    last_seen = Column(DateTime, default=datetime.now, nullable=False)
+    last_seen = Column(DateTime, default=datetime.now, nullable=False, index=True)
 
     def to_dict(self):
         """Mengonversi objek ApClientTelemetry menjadi dictionary JSON-serializable."""

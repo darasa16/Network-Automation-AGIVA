@@ -17,6 +17,8 @@ let lastDeviceRawData = null;
 let currentFilter = 'all';
 let currentSearch = '';
 let currentDeviceRange = 'live';
+let isDeviceMetricsInFlight = false;
+let deviceMetricsController = null;
 
 document.addEventListener('DOMContentLoaded', () => {
     initPortControls();
@@ -29,7 +31,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     fetchDeviceMetrics(false);
-    setInterval(() => fetchDeviceMetrics(false), 5000);
+    setInterval(() => fetchDeviceMetrics(false, { fromInterval: true }), 5000);
 });
 
 // Bind click handlers for device detail time-range selector buttons.
@@ -51,7 +53,7 @@ function initTimeRangeSelector() {
                 applyDeviceDataToUI(cached);
             }
 
-            fetchDeviceMetrics(false);
+            fetchDeviceMetrics(false, { abortPrevious: true });
         });
     });
 }
@@ -259,7 +261,22 @@ function showToast(message, type = 'success') {
 }
 
 // Fetch device telemetry and historical metrics from /api/device/<id>/metrics.
-async function fetchDeviceMetrics(isManual = false) {
+async function fetchDeviceMetrics(isManual = false, options = {}) {
+    const { fromInterval = false, abortPrevious = false } = options;
+
+    if (fromInterval && isDeviceMetricsInFlight) {
+        return;
+    }
+
+    if ((isManual || abortPrevious) && deviceMetricsController) {
+        deviceMetricsController.abort();
+        deviceMetricsController = null;
+    }
+
+    const controller = new AbortController();
+    deviceMetricsController = controller;
+    isDeviceMetricsInFlight = true;
+
     const btn = document.getElementById('btnRefreshDevice') || document.querySelector('.btn-refresh');
     const originalBtnHtml = `
         <svg class="refresh-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" style="display:inline-block; vertical-align:middle; margin-right:4px;">
@@ -282,7 +299,10 @@ async function fetchDeviceMetrics(isManual = false) {
 
     const devId = typeof CURRENT_DEVICE_ID !== 'undefined' ? CURRENT_DEVICE_ID : 1;
     try {
-        const res = await fetch(`/api/device/${devId}/metrics?range=${encodeURIComponent(currentDeviceRange)}`, { cache: 'no-store' });
+        const res = await fetch(`/api/device/${devId}/metrics?range=${encodeURIComponent(currentDeviceRange)}`, {
+            cache: 'no-store',
+            signal: controller.signal
+        });
         if (!res.ok) {
             updateConnectionStatus(false);
             const cached = loadDeviceMetricsFromStorage(devId, currentDeviceRange);
@@ -323,6 +343,14 @@ async function fetchDeviceMetrics(isManual = false) {
             }, 1200);
         }
     } catch (err) {
+        if (err && err.name === 'AbortError') {
+            if (isManual && btn) {
+                btn.classList.remove('btn-state-loading');
+                btn.disabled = false;
+                btn.innerHTML = originalBtnHtml;
+            }
+            return;
+        }
         updateConnectionStatus(false);
         const cached = loadDeviceMetricsFromStorage(devId, currentDeviceRange);
         if (cached) {
@@ -337,6 +365,11 @@ async function fetchDeviceMetrics(isManual = false) {
                 btn.disabled = false;
                 btn.innerHTML = originalBtnHtml;
             }, 2200);
+        }
+    } finally {
+        if (deviceMetricsController === controller) {
+            deviceMetricsController = null;
+            isDeviceMetricsInFlight = false;
         }
     }
 }

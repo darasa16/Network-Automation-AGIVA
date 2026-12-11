@@ -5,6 +5,8 @@ import os
 import socket
 import subprocess
 import logging
+import threading
+from types import SimpleNamespace
 from typing import Dict, Any, List, Optional, Tuple
 from database import db_session
 from models import ApClientTelemetry
@@ -72,10 +74,15 @@ from collector import (
 logger = logging.getLogger("TelemetryHelper")
 
 _CACHE: Dict[str, Tuple[float, Dict[str, Any]]] = {}
-_CACHE_TTL = 60
+_CACHE_TTL = 30
 
 _AP_CACHE: Dict[str, Tuple[float, Dict[str, Any]]] = {}
-_AP_CACHE_TTL = 60
+_AP_CACHE_TTL = 30
+
+_CACHE_LOCK = threading.Lock()
+_INFLIGHT_DEVICE_REFRESH = set()
+_INFLIGHT_AP_REFRESH = set()
+_AP_LAST_FORCE_TS: Dict[str, float] = {}
 
 _PORT_INDEX_CACHE: Dict[str, int] = {
     "192.168.1.155_ge1/0/1": 1,
@@ -1040,20 +1047,21 @@ def get_paloalto_telemetry(ip_address: str = "192.168.1.11", community: str = "p
         }
     }
 
-def get_device_full_telemetry(device) -> Dict[str, Any]:
-    """
-    Main entry point: fetches or caches full switch/firewall telemetry via 100% PURE SNMP v2c.
-    Caches results with 10-second TTL to avoid overloading network interfaces.
-    Mutlak 100% data riil tanpa estimasi atau prediksi palsu.
-    """
-    now = time.time()
-    cache_key = f"dev_{device.device_id}_{device.ip_address}"
+def _snapshot_device_attrs(device) -> SimpleNamespace:
+    """Membuat salinan atribut skalar device agar aman dipakai lintas thread tanpa DetachedInstanceError."""
+    return SimpleNamespace(
+        device_id=getattr(device, 'device_id', None),
+        name=getattr(device, 'name', 'Device'),
+        ip_address=getattr(device, 'ip_address', ''),
+        vendor=getattr(device, 'vendor', ''),
+        credential_ref=getattr(device, 'credential_ref', 'env_vault'),
+        cpu_usage=getattr(device, 'cpu_usage', None),
+        mem_usage=getattr(device, 'mem_usage', None),
+    )
 
-    if cache_key in _CACHE:
-        cached_time, cached_data = _CACHE[cache_key]
-        if (now - cached_time) < _CACHE_TTL:
-            return cached_data
 
+def _fetch_device_telemetry_snmp(device) -> Dict[str, Any]:
+    """Menarik telemetri penuh perangkat switch/firewall via SNMP v2c dan memperbarui _CACHE."""
     ip = device.ip_address
     community = get_device_community(device)
     vendor_type = resolve_vendor_type(device.vendor, ip)
@@ -1065,19 +1073,105 @@ def get_device_full_telemetry(device) -> Dict[str, Any]:
     else:
         data = get_aruba_telemetry(ip, community=community)
 
-    if device:
-        live_snmp_ok = (
-            data.get("hardware", {}).get("firmware", "Unknown") != "Unknown"
-            or float(data.get("resources", {}).get("memory_pct", 0) or 0) > 0
-        )
-        if not live_snmp_ok:
-            if getattr(device, 'cpu_usage', None) is not None and device.cpu_usage >= 0:
-                data["resources"]["cpu_pct"] = round(float(device.cpu_usage), 1)
-            if getattr(device, 'mem_usage', None) is not None and device.mem_usage >= 0:
-                data["resources"]["memory_pct"] = round(float(device.mem_usage), 1)
+    live_snmp_ok = (
+        data.get("hardware", {}).get("firmware", "Unknown") != "Unknown"
+        or float(data.get("resources", {}).get("memory_pct", 0) or 0) > 0
+    )
+    if not live_snmp_ok:
+        if getattr(device, 'cpu_usage', None) is not None and device.cpu_usage >= 0:
+            data["resources"]["cpu_pct"] = round(float(device.cpu_usage), 1)
+        if getattr(device, 'mem_usage', None) is not None and device.mem_usage >= 0:
+            data["resources"]["memory_pct"] = round(float(device.mem_usage), 1)
 
-    _CACHE[cache_key] = (now, data)
+    cache_key = f"dev_{device.device_id}_{device.ip_address}"
+    with _CACHE_LOCK:
+        _CACHE[cache_key] = (time.time(), data)
     return data
+
+
+def _build_device_db_fallback(device) -> Dict[str, Any]:
+    """Membangun struktur telemetri minimal berbasis DB saat cache belum terisi."""
+    cpu_val = round(float(device.cpu_usage), 1) if getattr(device, 'cpu_usage', None) is not None else 0.0
+    mem_val = round(float(device.mem_usage), 1) if getattr(device, 'mem_usage', None) is not None else 0.0
+    return {
+        "hardware": {
+            "model": getattr(device, 'vendor', 'Network Device'),
+            "serial": "-",
+            "firmware": "Loading (Background Sync)",
+            "hardware_rev": "-",
+            "mac_address": "-",
+            "ip_address": getattr(device, 'ip_address', '-'),
+            "total_ram": "-",
+            "poe_consumption": "-",
+            "fan_status": "Normal (OK)",
+            "uplink_port": "-",
+            "dns_servers": "-",
+            "dns_mode": "-",
+        },
+        "vlans": [],
+        "ports": [],
+        "summary": {
+            "total_ports": 0,
+            "up_ports": 0,
+            "down_ports": 0,
+            "sfp_ports": 0,
+            "total_traffic_mbps": 0.0,
+        },
+        "resources": {
+            "cpu_pct": cpu_val,
+            "memory_pct": mem_val,
+            "packet_buffers_pct": 0.0,
+            "message_buffers_pct": 0.0,
+            "tx_drops": 0,
+            "rx_errors": 0,
+            "tx_errors": 0,
+        },
+    }
+
+
+def _refresh_device_telemetry_async(device_snapshot: SimpleNamespace, cache_key: str) -> None:
+    """Menjalankan pembaruan telemetri perangkat di background thread secara terdeduplikasi."""
+    with _CACHE_LOCK:
+        if cache_key in _INFLIGHT_DEVICE_REFRESH:
+            return
+        _INFLIGHT_DEVICE_REFRESH.add(cache_key)
+
+    def _worker():
+        try:
+            _fetch_device_telemetry_snmp(device_snapshot)
+        except Exception as exc:
+            logger.debug(f"Background refresh telemetri {cache_key} gagal: {exc}")
+        finally:
+            with _CACHE_LOCK:
+                _INFLIGHT_DEVICE_REFRESH.discard(cache_key)
+
+    threading.Thread(target=_worker, daemon=True).start()
+
+
+def get_device_full_telemetry(device, allow_sync_snmp: bool = True, allow_cold_sync: bool = False) -> Dict[str, Any]:
+    """
+    Main entry point: fetches or caches full switch/firewall telemetry via 100% PURE SNMP v2c.
+    Caches results with _CACHE_TTL (30s) and uses stale-while-revalidate when allow_sync_snmp=False.
+    """
+    now = time.time()
+    cache_key = f"dev_{device.device_id}_{device.ip_address}"
+
+    with _CACHE_LOCK:
+        cached = _CACHE.get(cache_key)
+
+    if cached:
+        cached_time, cached_data = cached
+        if (now - cached_time) < _CACHE_TTL:
+            return cached_data
+        if not allow_sync_snmp:
+            _refresh_device_telemetry_async(_snapshot_device_attrs(device), cache_key)
+            return cached_data
+
+    if not allow_sync_snmp and not allow_cold_sync:
+        _refresh_device_telemetry_async(_snapshot_device_attrs(device), cache_key)
+        return _build_device_db_fallback(device)
+
+    return _fetch_device_telemetry_snmp(device)
 
 OID_ARUBA_USER_IP = "1.3.6.1.4.1.14823.2.2.1.4.1.2.1.2"
 OID_ARUBA_USER_NAME = "1.3.6.1.4.1.14823.2.2.1.4.1.2.1.3"
@@ -1942,7 +2036,12 @@ def load_ap_clients_from_db(ap_name: str) -> List[Dict[str, Any]]:
     session = db_session()
     clients = []
     try:
-        rows = session.query(ApClientTelemetry).filter_by(ap_name=ap_name).all()
+        rows = (
+            session.query(ApClientTelemetry)
+            .filter_by(ap_name=ap_name)
+            .order_by(ApClientTelemetry.cumulative_bytes.desc(), ApClientTelemetry.total_mbps.desc())
+            .all()
+        )
         for r in rows:
             clients.append(r.to_dict())
     except Exception as e:
@@ -1950,6 +2049,28 @@ def load_ap_clients_from_db(ap_name: str) -> List[Dict[str, Any]]:
     finally:
         session.close()
     return clients
+
+
+def _refresh_ap_telemetry_async(ap_name: str) -> None:
+    """Menjalankan probe SNMP/XML API AP di background thread dengan cooldown agar request web non-blocking."""
+    now_ts = time.time()
+    with _CACHE_LOCK:
+        last_force = _AP_LAST_FORCE_TS.get(ap_name, 0.0)
+        if (now_ts - last_force) < _AP_CACHE_TTL or ap_name in _INFLIGHT_AP_REFRESH:
+            return
+        _AP_LAST_FORCE_TS[ap_name] = now_ts
+        _INFLIGHT_AP_REFRESH.add(ap_name)
+
+    def _worker():
+        try:
+            get_ap_client_telemetry(ap_name, force=True, allow_live_probe=True)
+        except Exception as exc:
+            logger.debug(f"Background refresh AP {ap_name} gagal: {exc}")
+        finally:
+            with _CACHE_LOCK:
+                _INFLIGHT_AP_REFRESH.discard(ap_name)
+
+    threading.Thread(target=_worker, daemon=True).start()
 
 def sync_all_ap_telemetry_to_db():
     """
@@ -1966,14 +2087,13 @@ def sync_all_ap_telemetry_to_db():
         except Exception as e:
             logger.debug(f"Gagal sinkronisasi background AP {ap_name} ke DB: {e}")
 
-def get_ap_client_telemetry(ap_name: str, force: bool = False) -> Dict[str, Any]:
+def get_ap_client_telemetry(ap_name: str, force: bool = False, allow_live_probe: bool = True) -> Dict[str, Any]:
     """
     Mengambil data telemetri nirkabel Access Point secara akurat, cepat, dan non-intrusif.
     1. Memverifikasi port fisik switch tempat AP terhubung & daya PoE aktif.
     2. Mendapatkan client MAC aktual dari FDB Bridge table switch & memetakan IP dari ARP.
     3. Mengukur throughput aggregate riil port AP (64-bit HC counters).
-    4. Caching 45 detik untuk mencegah spam SNMP dari frontend dan melindungi siklus DataCollector.
-    TIDAK menyentuh Firewall (Palo Alto) atau membebani CPU perangkat.
+    4. Caching _AP_CACHE_TTL (30 detik) dan mengandalkan tabel ap_client_telemetry dari collector background (2 menit).
     """
     clean_name = (ap_name or "").strip()
     if "ruckus" in clean_name.lower():
@@ -2113,7 +2233,9 @@ def get_ap_client_telemetry(ap_name: str, force: bool = False) -> Dict[str, Any]
 
     if switch_ip and connected_port:
         clean_target_p = connected_port.lower().replace(" ", "").replace("(poe+)", "").replace("port", "").strip()
-        for c_k, c_v in _CACHE.items():
+        with _CACHE_LOCK:
+            cache_items = list(_CACHE.items())
+        for c_k, c_v in cache_items:
             if switch_ip in c_k and isinstance(c_v, (list, tuple)) and len(c_v) > 1:
                 cached_ports = c_v[1].get("ports", [])
                 for cp in cached_ports:
@@ -2124,21 +2246,35 @@ def get_ap_client_telemetry(ap_name: str, force: bool = False) -> Dict[str, Any]
                             ap_info["poe_power"] = f"{poe_info.get('power_watts')} W (Live PoE)"
                         break
 
-    if not force:
-        db_clients = load_ap_clients_from_db(clean_name)
-        if db_clients:
+    canonical_ap_name = ap_info.get("name") or clean_name
+    cache_keys = [clean_name] if clean_name == canonical_ap_name else [canonical_ap_name, clean_name]
+
+    if not force or not allow_live_probe:
+        with _CACHE_LOCK:
+            for ck in cache_keys:
+                cached_ap = _AP_CACHE.get(ck)
+                if cached_ap and (now_ts - cached_ap[0]) < _AP_CACHE_TTL:
+                    if force and not allow_live_probe:
+                        _refresh_ap_telemetry_async(canonical_ap_name)
+                    return cached_ap[1]
+
+        db_clients = load_ap_clients_from_db(canonical_ap_name)
+        if not db_clients and clean_name != canonical_ap_name:
+            db_clients = load_ap_clients_from_db(clean_name)
+
+        if db_clients or not allow_live_probe:
             tot_rx = round(sum(c.get("rx_mbps", 0.0) for c in db_clients), 2)
             tot_tx = round(sum(c.get("tx_mbps", 0.0) for c in db_clients), 2)
             tot_mbps = round(tot_rx + tot_tx, 2)
             last_ts = db_clients[0].get("last_seen", "-") if db_clients else datetime.now().strftime("%Y-%m-%d %H:%M:%S")
 
-            ap_info["status"] = "Online"
+            ap_info["status"] = "Online" if db_clients else "Standby"
             ap_info["health"] = "Good"
-            ap_info["uptime"] = "Active"
+            ap_info["uptime"] = "Active" if db_clients else "Standby / Belum Ada Klien"
             ap_info["system_description"] = f"Online via {ap_info.get('connected_switch')} ({ap_info.get('connected_port')})"
             ap_info["clients"] = db_clients
 
-            return {
+            db_payload = {
                 "ap": ap_info,
                 "clients": db_clients,
                 "summary": {
@@ -2151,6 +2287,12 @@ def get_ap_client_telemetry(ap_name: str, force: bool = False) -> Dict[str, Any]
                     "timestamp": last_ts
                 }
             }
+            with _CACHE_LOCK:
+                for ck in cache_keys:
+                    _AP_CACHE[ck] = (now_ts, db_payload)
+            if force and not allow_live_probe:
+                _refresh_ap_telemetry_async(canonical_ap_name)
+            return db_payload
 
     is_alive = False
     sys_uptime = None
@@ -2287,5 +2429,8 @@ def get_ap_client_telemetry(ap_name: str, force: bool = False) -> Dict[str, Any]
             "timestamp": datetime.now().strftime("%Y-%m-%d %H:%M:%S")
         }
     }
+    with _CACHE_LOCK:
+        for ck in cache_keys:
+            _AP_CACHE[ck] = (time.time(), result_payload)
     return result_payload
 

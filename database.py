@@ -132,6 +132,9 @@ def init_db():
             conn.execute(text("ALTER TABLE backup_history ADD COLUMN IF NOT EXISTS category VARCHAR(50) DEFAULT 'System';"))
             conn.execute(text("ALTER TABLE backup_history ADD COLUMN IF NOT EXISTS trigger_by VARCHAR(100) DEFAULT 'Scheduler (02:00 WIB)';"))
             conn.execute(text("ALTER TABLE backup_history ADD COLUMN IF NOT EXISTS data_range VARCHAR(100) DEFAULT 'Snapshot';"))
+            conn.execute(text("CREATE INDEX IF NOT EXISTS ix_ap_client_telemetry_last_seen ON ap_client_telemetry (last_seen);"))
+            conn.execute(text("CREATE INDEX IF NOT EXISTS ix_ap_client_telemetry_ap_last_seen ON ap_client_telemetry (ap_name, last_seen);"))
+            conn.execute(text("CREATE INDEX IF NOT EXISTS ix_ap_client_telemetry_cum_bytes_hostname ON ap_client_telemetry (cumulative_bytes, hostname);"))
             if engine.dialect.name == 'postgresql':
                 conn.execute(text("""
                     ALTER TABLE device_status_logs
