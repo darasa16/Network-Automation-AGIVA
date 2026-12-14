@@ -4697,7 +4697,7 @@ body.nav-dragging-active * {
     position: fixed;
     right: 24px;
     bottom: 92px;
-    width: min(420px, calc(100vw - 32px));
+    width: min(440px, calc(100vw - 32px));
     height: min(590px, calc(100vh - 118px));
     background: var(--bg-header);
     border: 1px solid var(--border-color-light);
@@ -4721,25 +4721,36 @@ body.nav-dragging-active * {
 
 .ai-drawer-header {
     display: flex;
-    align-items: center;
-    justify-content: space-between;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
     padding: 14px 16px;
     background: var(--bg-card);
+    border-bottom: 1px solid var(--border-color);
 }
 
 .ai-drawer-title {
-    font-size: 15px;
+    font-size: clamp(13px, 3.6vw, 15px);
     font-weight: 700;
     color: var(--text-primary);
+    white-space: nowrap;
+    line-height: 1.3;
+}
+
+.ai-drawer-subrow {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
 }
 
 .ai-drawer-status {
     display: flex;
     align-items: center;
     gap: 7px;
-    margin-top: 4px;
     font-size: 11.5px;
     color: var(--text-muted);
+    min-width: 0;
 }
 
 .ai-dot {
@@ -4762,29 +4773,40 @@ body.nav-dragging-active * {
     display: flex;
     align-items: center;
     gap: 8px;
+    flex-shrink: 0;
 }
 
 .ai-model-select {
-    background: var(--bg-main);
-    color: var(--text-primary);
-    border: 1px solid var(--border-color-light);
+    background-color: var(--color-copper);
+    background-image: var(--gradient-agiva);
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.18);
     border-radius: var(--radius-sm);
     padding: 4px 8px;
     font-size: 11.5px;
-    font-weight: 600;
+    font-weight: 700;
     cursor: pointer;
     outline: none;
-    transition: border-color 0.15s ease, background 0.15s ease;
+    box-shadow: var(--shadow-agiva);
+    transition: all 0.15s ease;
 }
 
 .ai-model-select:hover,
 .ai-model-select:focus {
-    border-color: var(--color-copper);
+    background-color: #f0b58c;
+    background-image: var(--gradient-agiva-hover);
+    border-color: rgba(255, 255, 255, 0.35);
+    box-shadow: var(--shadow-agiva-hover);
 }
 
 .ai-model-select option {
     background: var(--bg-card);
     color: var(--text-primary);
+}
+
+.ai-model-select option:checked {
+    background: var(--color-copper);
+    color: #0e0b18;
 }
 
 .ai-icon-btn {

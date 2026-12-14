@@ -637,7 +637,7 @@
             return;
         }
         const script = document.createElement('script');
-        script.src = '/static/js/ai_assistant.js?v=3.8';
+        script.src = '/static/js/ai_assistant.js?v=3.9';
         script.defer = true;
         document.body.appendChild(script);
     }

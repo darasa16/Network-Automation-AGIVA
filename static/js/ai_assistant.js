@@ -213,19 +213,19 @@
     widget.setAttribute('aria-label', 'Network Operations Virtual Assistant Chat');
     widget.innerHTML = `
         <div class="ai-drawer-header">
-            <div>
-                <div class="ai-drawer-title">Network Operations Virtual Assistant</div>
+            <div class="ai-drawer-title">Network Operations Virtual Assistant</div>
+            <div class="ai-drawer-subrow">
                 <div class="ai-drawer-status">
                     <span id="aiStatusDot" class="ai-dot"></span>
                     <span id="aiStatusLabel">Memeriksa status DeepSeek...</span>
                 </div>
-            </div>
-            <div class="ai-drawer-actions">
-                <select id="aiModelSelect" class="ai-model-select" title="Pilih Model DeepSeek" aria-label="Pilih Model DeepSeek">
-                    <option value="deepseek-flash">Flash (Basic)</option>
-                    <option value="deepseek-v4-pro">V4 Pro</option>
-                </select>
-                <button type="button" id="clearAiChatBtn" class="ai-icon-btn" title="Reset Percakapan">Reset</button>
+                <div class="ai-drawer-actions">
+                    <select id="aiModelSelect" class="ai-model-select" title="Pilih Model DeepSeek" aria-label="Pilih Model DeepSeek">
+                        <option value="deepseek-flash">Flash (Basic)</option>
+                        <option value="deepseek-v4-pro">V4 Pro</option>
+                    </select>
+                    <button type="button" id="clearAiChatBtn" class="ai-icon-btn" title="Reset Percakapan">Reset</button>
+                </div>
             </div>
         </div>
 
@@ -614,12 +614,8 @@
     function buildMetaText(data, suffixNote) {
         const info = data || {};
         const stats = info.stats || {};
-        const filesRead = (info.project_files && Array.isArray(info.project_files.read_files))
-            ? info.project_files.read_files
-            : [];
-        const filesSuffix = filesRead.length > 0 ? ` • Files: ${filesRead.join(', ')}` : '';
         const noteSuffix = suffixNote ? ` • ${suffixNote}` : '';
-        return `Model: ${info.model || getSelectedModel() || 'deepseek-flash'} • Snapshot: ${stats.timestamp || '-'} • Devices: ${stats.total_devices || 0} • Alerts: ${stats.active_alerts || 0}${filesSuffix}${noteSuffix}`;
+        return `Model: ${info.model || getSelectedModel() || 'deepseek-flash'} • Snapshot: ${stats.timestamp || '-'}${noteSuffix}`;
     }
 
     function finalizeAssistantBubble(bubble, bodyEl, text, metaText) {
