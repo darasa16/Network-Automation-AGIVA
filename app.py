@@ -1982,6 +1982,58 @@ def api_ai_prompt_stream():
         logger.error(f"Error starting AI stream: {e}")
         return jsonify({"success": False, "error": str(e)}), 500
 
+
+@app.route('/api/ai/jobs', methods=['POST'])
+def api_ai_jobs_create():
+    """Memulai pemrosesan prompt AI di thread background agar tetap berjalan saat user berpindah menu."""
+    try:
+        from ai_assistant import start_ai_background_job
+        _, prompt_text, history, issue_context, frontend_telemetry, requested_model = _extract_ai_prompt_request()
+        if not prompt_text:
+            return jsonify({"success": False, "error": "Prompt tidak boleh kosong."}), 400
+        res = start_ai_background_job(
+            prompt_text,
+            history=history,
+            source="web",
+            issue_context=issue_context,
+            frontend_telemetry=frontend_telemetry,
+            model=requested_model,
+        )
+        if not res.get("success"):
+            return jsonify(res), 400
+        return jsonify(res), 202
+    except Exception as e:
+        logger.error(f"Error creating background AI job: {e}")
+        return jsonify({"success": False, "error": str(e)}), 500
+
+
+@app.route('/api/ai/jobs/<string:job_id>', methods=['GET'])
+def api_ai_jobs_status(job_id):
+    """Mengambil progres/hasil background AI job berdasarkan job_id."""
+    try:
+        from ai_assistant import get_ai_job_status
+        job = get_ai_job_status(job_id)
+        if not job:
+            return jsonify({"success": False, "error": "Job AI tidak ditemukan atau sudah kedaluwarsa."}), 404
+        return jsonify({"success": True, "job": job}), 200
+    except Exception as e:
+        logger.error(f"Error fetching background AI job {job_id}: {e}")
+        return jsonify({"success": False, "error": str(e)}), 500
+
+
+@app.route('/api/ai/jobs/<string:job_id>/stop', methods=['POST'])
+def api_ai_jobs_stop(job_id):
+    """Menghentikan background AI job yang sedang berjalan."""
+    try:
+        from ai_assistant import stop_ai_background_job
+        job = stop_ai_background_job(job_id)
+        if not job:
+            return jsonify({"success": False, "error": "Job AI tidak ditemukan."}), 404
+        return jsonify({"success": True, "job": job}), 200
+    except Exception as e:
+        logger.error(f"Error stopping background AI job {job_id}: {e}")
+        return jsonify({"success": False, "error": str(e)}), 500
+
 if __name__ == '__main__':
     port = int(os.getenv('PORT', 5000))
     debug_mode = os.getenv('FLASK_DEBUG', 'true').strip().lower() in ('1', 'true', 'yes')

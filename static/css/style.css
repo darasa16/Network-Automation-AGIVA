@@ -4744,6 +4744,10 @@ body.nav-dragging-active * {
     gap: 10px;
 }
 
+.ai-drawer-subrow.ai-drawer-subrow-compact {
+    justify-content: flex-end;
+}
+
 .ai-drawer-status {
     display: flex;
     align-items: center;
@@ -5054,6 +5058,26 @@ body.nav-dragging-active * {
     align-items: center;
     gap: 5px;
     padding: 4px 2px;
+}
+
+.ai-bg-phase {
+    margin-top: 4px;
+    font-size: 11px;
+    color: var(--text-muted);
+}
+
+.ai-fab.ai-fab-busy {
+    box-shadow: 0 0 0 3px rgba(232, 165, 118, 0.38), var(--shadow-agiva-hover);
+    animation: aiFabPulse 1.6s infinite ease-in-out;
+}
+
+@keyframes aiFabPulse {
+    0%, 100% {
+        transform: scale(1);
+    }
+    50% {
+        transform: scale(1.05);
+    }
 }
 
 .ai-typing-dots span {

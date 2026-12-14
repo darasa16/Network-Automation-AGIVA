@@ -5,6 +5,8 @@
 
     const HISTORY_KEY = 'agiva_ai_chat_history_v1';
     const MODEL_KEY = 'agiva_ai_selected_model_v1';
+    const ACTIVE_JOB_KEY = 'agiva_ai_active_job_v1';
+    const DRAWER_OPEN_KEY = 'agiva_ai_drawer_open_v1';
     const FE_TELEMETRY_KEY = 'agiva_ai_fe_telemetry_v1';
     const MAX_FE_EVENTS = 12;
     const SLOW_API_THRESHOLD_MS = 1500;
@@ -203,7 +205,7 @@
     fab.type = 'button';
     fab.id = 'aiFloatingBtn';
     fab.className = 'ai-fab';
-    fab.title = 'Tanya Network Operations Virtual Assistant (DeepSeek)';
+    fab.title = 'Tanya Network Operations Virtual Assistant';
     fab.setAttribute('aria-label', 'Buka Network Operations Virtual Assistant Chat');
     fab.innerHTML = `<span class="ai-fab-icon ai-fab-icon-chat">${chatIconSvg}</span><span class="ai-fab-icon ai-fab-icon-close" style="display:none;">${closeIconSvg}</span>`;
 
@@ -214,11 +216,7 @@
     widget.innerHTML = `
         <div class="ai-drawer-header">
             <div class="ai-drawer-title">Network Operations Virtual Assistant</div>
-            <div class="ai-drawer-subrow">
-                <div class="ai-drawer-status">
-                    <span id="aiStatusDot" class="ai-dot"></span>
-                    <span id="aiStatusLabel">Memeriksa status DeepSeek...</span>
-                </div>
+            <div class="ai-drawer-subrow ai-drawer-subrow-compact">
                 <div class="ai-drawer-actions">
                     <select id="aiModelSelect" class="ai-model-select" title="Pilih Model DeepSeek" aria-label="Pilih Model DeepSeek">
                         <option value="deepseek-flash">Flash (Basic)</option>
@@ -266,12 +264,71 @@
     const funcDropdown = document.getElementById('aiFuncDropdown');
     const funcToggleBtn = document.getElementById('aiFuncToggleBtn');
     const funcMenu = document.getElementById('aiFuncMenu');
-    const statusDot = document.getElementById('aiStatusDot');
-    const statusLabel = document.getElementById('aiStatusLabel');
 
     let conversationHistory = [];
     let isSubmitting = false;
+    let activeJobId = null;
+    let pollTimerId = null;
     let activeAbortController = null;
+
+    function setBusyUi(busy) {
+        isSubmitting = Boolean(busy);
+        if (fab) {
+            fab.classList.toggle('ai-fab-busy', isSubmitting);
+        }
+        if (sendBtn) {
+            sendBtn.disabled = false;
+            sendBtn.textContent = isSubmitting ? 'Stop' : 'Kirim';
+            if (isSubmitting) {
+                sendBtn.title = 'Hentikan respons AI';
+            } else {
+                sendBtn.removeAttribute('title');
+            }
+        }
+    }
+
+    function saveActiveJob(jobObj) {
+        try {
+            localStorage.setItem(ACTIVE_JOB_KEY, JSON.stringify(jobObj));
+        } catch (err) {}
+    }
+
+    function loadActiveJob() {
+        try {
+            const raw = localStorage.getItem(ACTIVE_JOB_KEY);
+            if (!raw) return null;
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === 'object' && parsed.job_id && parsed.prompt) {
+                return parsed;
+            }
+        } catch (err) {}
+        return null;
+    }
+
+    function clearActiveJob() {
+        activeJobId = null;
+        if (pollTimerId) {
+            clearTimeout(pollTimerId);
+            pollTimerId = null;
+        }
+        try {
+            localStorage.removeItem(ACTIVE_JOB_KEY);
+        } catch (err) {}
+    }
+
+    function saveDrawerOpen(isOpen) {
+        try {
+            sessionStorage.setItem(DRAWER_OPEN_KEY, isOpen ? '1' : '0');
+        } catch (err) {}
+    }
+
+    function isDrawerOpenSaved() {
+        try {
+            return sessionStorage.getItem(DRAWER_OPEN_KEY) === '1';
+        } catch (err) {
+            return false;
+        }
+    }
 
     function loadSavedModel() {
         try {
@@ -599,10 +656,13 @@
         return bubble;
     }
 
-    function createStreamingAssistantBubble() {
+    function createStreamingAssistantBubble(phaseText) {
         const bubble = document.createElement('div');
         bubble.className = 'ai-msg ai-msg-assistant ai-msg-streaming';
-        bubble.innerHTML = '<div class="ai-msg-body"><div class="ai-typing-dots" aria-label="Memproses"><span></span><span></span><span></span></div></div>';
+        const phaseHtml = phaseText
+            ? `<div class="ai-bg-phase">${escapeHtml(phaseText)}</div>`
+            : '';
+        bubble.innerHTML = `<div class="ai-msg-body"><div class="ai-typing-dots" aria-label="Memproses"><span></span><span></span><span></span></div>${phaseHtml}</div>`;
         messagesEl.appendChild(bubble);
         scrollToBottom(true);
         return {
@@ -668,9 +728,15 @@
         return events;
     }
 
-    function stopStreaming() {
+    async function stopStreaming() {
+        const jid = activeJobId;
         if (activeAbortController) {
             activeAbortController.abort();
+        }
+        if (jid) {
+            try {
+                await fetch(`/api/ai/jobs/${encodeURIComponent(jid)}/stop`, { method: 'POST' });
+            } catch (err) {}
         }
     }
 
@@ -686,16 +752,20 @@
     }
 
     function saveHistory() {
+        const compact = JSON.stringify(conversationHistory.slice(-20));
         try {
-            sessionStorage.setItem(HISTORY_KEY, JSON.stringify(conversationHistory.slice(-12)));
+            localStorage.setItem(HISTORY_KEY, compact);
         } catch (err) {
             // Ignore storage quota errors
         }
+        try {
+            sessionStorage.setItem(HISTORY_KEY, compact);
+        } catch (err) {}
     }
 
     function restoreHistory() {
         try {
-            const raw = sessionStorage.getItem(HISTORY_KEY);
+            const raw = localStorage.getItem(HISTORY_KEY) || sessionStorage.getItem(HISTORY_KEY);
             if (!raw) return;
             const parsed = JSON.parse(raw);
             if (!Array.isArray(parsed)) return;
@@ -722,19 +792,8 @@
             if (Array.isArray(data.available_models) && data.available_models.length > 0) {
                 populateModelSelect(data.available_models, data.default_model || data.model);
             }
-            if (data.configured) {
-                if (statusDot) statusDot.className = 'ai-dot ai-dot-ready';
-                fab.title = 'Tanya Network Operations Virtual Assistant (DeepSeek)';
-                if (statusLabel) {
-                    statusLabel.textContent = 'DeepSeek Ready';
-                }
-            } else {
-                if (statusDot) statusDot.className = 'ai-dot ai-dot-warn';
-                if (statusLabel) statusLabel.textContent = 'DeepSeek Not Ready';
-            }
         } catch (err) {
-            if (statusDot) statusDot.className = 'ai-dot ai-dot-warn';
-            if (statusLabel) statusLabel.textContent = 'DeepSeek Not Ready';
+            // Keep default dropdown options if status endpoint is temporarily unreachable
         }
     }
 
@@ -748,6 +807,7 @@
     function openWidget() {
         widget.classList.add('open');
         updateFabIcon(true);
+        saveDrawerOpen(true);
         refreshAiStatus();
         scrollToBottom();
         setTimeout(() => input.focus(), 100);
@@ -770,6 +830,7 @@
         closeFuncMenu();
         widget.classList.remove('open');
         updateFabIcon(false);
+        saveDrawerOpen(false);
     }
 
     function toggleWidget() {
@@ -810,8 +871,11 @@
     if (clearBtn) {
         clearBtn.addEventListener('click', () => {
             stopStreaming();
+            clearActiveJob();
+            setBusyUi(false);
             conversationHistory = [];
             try {
+                localStorage.removeItem(HISTORY_KEY);
                 sessionStorage.removeItem(HISTORY_KEY);
             } catch (err) {}
             messagesEl.innerHTML = '';
@@ -844,78 +908,132 @@
         submitPrompt();
     });
 
+    function renderRunningBubble(bodyEl, replyText, phaseText) {
+        if (!bodyEl) return;
+        if (replyText && replyText.trim()) {
+            bodyEl.innerHTML = `${renderMarkdownLite(replyText)}<span class="ai-stream-cursor" aria-hidden="true"></span>`;
+        } else {
+            const label = phaseText ? `<div class="ai-bg-phase">${escapeHtml(phaseText)}</div>` : '';
+            bodyEl.innerHTML = `<div class="ai-typing-dots" aria-label="Memproses"><span></span><span></span><span></span></div>${label}`;
+        }
+        scrollToBottom(false);
+    }
+
+    async function pollAiJob(jobInfo, bubble, bodyEl) {
+        if (!jobInfo || !jobInfo.job_id) return;
+        const jobId = jobInfo.job_id;
+        activeJobId = jobId;
+        setBusyUi(true);
+
+        let lastRenderedLen = -1;
+        let lastPhase = '';
+
+        const step = async () => {
+            if (activeJobId !== jobId) return;
+            try {
+                const res = await fetch(`/api/ai/jobs/${encodeURIComponent(jobId)}`);
+                if (activeJobId !== jobId) return;
+
+                if (res.status === 404) {
+                    if (bubble && bubble.parentNode) bubble.remove();
+                    clearActiveJob();
+                    setBusyUi(false);
+                    appendError('Proses AI sebelumnya sudah kedaluwarsa atau server baru di-restart.');
+                    return;
+                }
+
+                if (!res.ok) {
+                    pollTimerId = setTimeout(step, 1000);
+                    return;
+                }
+
+                const data = await res.json();
+                const job = data && data.job;
+                if (!job) {
+                    pollTimerId = setTimeout(step, 800);
+                    return;
+                }
+
+                const partialReply = typeof job.reply === 'string' ? job.reply : '';
+                const phase = typeof job.phase === 'string' ? job.phase : '';
+
+                if (job.status === 'running') {
+                    if (partialReply.length !== lastRenderedLen || phase !== lastPhase) {
+                        lastRenderedLen = partialReply.length;
+                        lastPhase = phase;
+                        renderRunningBubble(bodyEl, partialReply, phase);
+                    }
+                    pollTimerId = setTimeout(step, 450);
+                    return;
+                }
+
+                if (job.status === 'completed') {
+                    const finalReply = partialReply.trim() || 'AI tidak mengembalikan isi jawaban.';
+                    const meta = buildMetaText(job.meta || { model: job.model || jobInfo.model });
+                    finalizeAssistantBubble(bubble, bodyEl, finalReply, meta);
+                    conversationHistory.push({ role: 'user', content: jobInfo.prompt });
+                    conversationHistory.push({ role: 'assistant', content: finalReply, meta });
+                    saveHistory();
+                    clearActiveJob();
+                    setBusyUi(false);
+                    return;
+                }
+
+                if (job.status === 'stopped') {
+                    if (partialReply.trim()) {
+                        const meta = buildMetaText(job.meta || { model: job.model || jobInfo.model }, 'Dihentikan');
+                        finalizeAssistantBubble(bubble, bodyEl, partialReply.trim(), meta);
+                        conversationHistory.push({ role: 'user', content: jobInfo.prompt });
+                        conversationHistory.push({ role: 'assistant', content: partialReply.trim(), meta });
+                        saveHistory();
+                    } else if (bubble && bubble.parentNode) {
+                        bubble.remove();
+                    }
+                    clearActiveJob();
+                    setBusyUi(false);
+                    return;
+                }
+
+                // Error status
+                if (partialReply.trim()) {
+                    const meta = buildMetaText(job.meta || { model: job.model || jobInfo.model }, 'Terputus');
+                    finalizeAssistantBubble(bubble, bodyEl, partialReply.trim(), meta);
+                    conversationHistory.push({ role: 'user', content: jobInfo.prompt });
+                    conversationHistory.push({ role: 'assistant', content: partialReply.trim(), meta });
+                    saveHistory();
+                } else if (bubble && bubble.parentNode) {
+                    bubble.remove();
+                }
+                appendError(job.error || 'Gagal memproses respons AI.');
+                clearActiveJob();
+                setBusyUi(false);
+            } catch (err) {
+                if (activeJobId !== jobId) return;
+                pollTimerId = setTimeout(step, 1200);
+            }
+        };
+
+        await step();
+    }
+
+    function resumeActiveJobIfAny() {
+        const pendingJob = loadActiveJob();
+        if (!pendingJob || !pendingJob.job_id) return;
+        appendMessage('user', pendingJob.prompt);
+        const { bubble, bodyEl } = createStreamingAssistantBubble('Melanjutkan proses AI di background...');
+        pollAiJob(pendingJob, bubble, bodyEl);
+    }
+
     async function submitPrompt() {
         const promptText = input.value.trim();
         if (!promptText || isSubmitting) return;
 
-        isSubmitting = true;
+        setBusyUi(true);
         activeAbortController = new AbortController();
-        sendBtn.textContent = 'Stop';
-        sendBtn.title = 'Hentikan respons AI';
         input.value = '';
 
         appendMessage('user', promptText);
-
-        const { bubble, bodyEl } = createStreamingAssistantBubble();
-        let streamedText = '';
-        let latestMeta = null;
-        let streamCompleted = false;
-        let streamErrored = false;
-        let rafId = null;
-
-        const renderStreamingText = () => {
-            rafId = null;
-            bodyEl.innerHTML = `${renderMarkdownLite(streamedText)}<span class="ai-stream-cursor" aria-hidden="true"></span>`;
-            scrollToBottom(false);
-        };
-
-        const scheduleRender = () => {
-            if (rafId !== null) return;
-            if (typeof window.requestAnimationFrame === 'function') {
-                rafId = window.requestAnimationFrame(renderStreamingText);
-            } else {
-                renderStreamingText();
-            }
-        };
-
-        const cancelPendingRender = () => {
-            if (rafId !== null && typeof window.cancelAnimationFrame === 'function') {
-                window.cancelAnimationFrame(rafId);
-                rafId = null;
-            }
-        };
-
-        const handleSseEvent = (evt) => {
-            if (!evt || !evt.data) return;
-            const kind = evt.data.type || evt.event;
-            if (kind === 'meta') {
-                latestMeta = evt.data;
-            } else if (kind === 'delta') {
-                const token = typeof evt.data.content === 'string' ? evt.data.content : '';
-                if (!token) return;
-                streamedText += token;
-                scheduleRender();
-            } else if (kind === 'done') {
-                cancelPendingRender();
-                const finalReply = (evt.data.reply || streamedText || '').trim() || 'AI tidak mengembalikan isi jawaban.';
-                const meta = buildMetaText(evt.data || latestMeta || {});
-                finalizeAssistantBubble(bubble, bodyEl, finalReply, meta);
-                conversationHistory.push({ role: 'user', content: promptText });
-                conversationHistory.push({ role: 'assistant', content: finalReply, meta });
-                saveHistory();
-                streamCompleted = true;
-            } else if (kind === 'error') {
-                cancelPendingRender();
-                streamErrored = true;
-                if (!streamedText.trim()) {
-                    bubble.remove();
-                } else {
-                    const meta = buildMetaText(evt.data || latestMeta || {}, 'Terputus');
-                    finalizeAssistantBubble(bubble, bodyEl, streamedText.trim(), meta);
-                }
-                appendError(evt.data.error || 'Gagal memproses respons AI.');
-            }
-        };
+        const { bubble, bodyEl } = createStreamingAssistantBubble('Menjalankan agen di background...');
 
         try {
             const payload = {
@@ -924,91 +1042,51 @@
                 history: conversationHistory.slice(-8).map((m) => ({ role: m.role, content: m.content })),
                 frontend_telemetry: buildFrontendTelemetrySnapshot()
             };
-            const res = await fetch('/api/ai/prompt/stream', {
+            const res = await fetch('/api/ai/jobs', {
                 method: 'POST',
                 headers: {
-                    'Content-Type': 'application/json',
-                    'Accept': 'text/event-stream'
+                    'Content-Type': 'application/json'
                 },
                 body: JSON.stringify(payload),
                 signal: activeAbortController.signal
             });
 
-            const contentType = (res.headers.get('content-type') || '').toLowerCase();
-            if (!res.ok || !res.body || contentType.includes('application/json')) {
-                let errData = {};
-                try {
-                    errData = await res.json();
-                } catch (parseErr) {}
-                bubble.remove();
-                appendError(errData.error || `Gagal memproses prompt (HTTP ${res.status}).`);
-                return;
-            }
-
-            const reader = res.body.getReader();
-            const decoder = new TextDecoder('utf-8');
-            const sseState = { buffer: '' };
-
-            while (true) {
-                const { value, done } = await reader.read();
-                if (done) {
-                    const remainingEvents = parseSseFrames(decoder.decode(), sseState, true);
-                    remainingEvents.forEach(handleSseEvent);
-                    break;
-                }
-                const chunkText = decoder.decode(value, { stream: true });
-                const events = parseSseFrames(chunkText, sseState, false);
-                events.forEach(handleSseEvent);
-                if (streamCompleted || streamErrored) {
-                    break;
-                }
-            }
-
-            if (!streamCompleted && !streamErrored) {
-                cancelPendingRender();
-                if (streamedText.trim()) {
-                    const finalReply = streamedText.trim();
-                    const meta = buildMetaText(latestMeta || {});
-                    finalizeAssistantBubble(bubble, bodyEl, finalReply, meta);
-                    conversationHistory.push({ role: 'user', content: promptText });
-                    conversationHistory.push({ role: 'assistant', content: finalReply, meta });
-                    saveHistory();
-                } else {
-                    bubble.remove();
-                    appendError('Koneksi streaming terputus sebelum respons diterima.');
-                }
-            }
-        } catch (err) {
-            cancelPendingRender();
-            if (err && err.name === 'AbortError') {
-                if (streamedText.trim()) {
-                    const partialReply = streamedText.trim();
-                    const meta = buildMetaText(latestMeta || {}, 'Dihentikan');
-                    finalizeAssistantBubble(bubble, bodyEl, partialReply, meta);
-                    conversationHistory.push({ role: 'user', content: promptText });
-                    conversationHistory.push({ role: 'assistant', content: partialReply, meta });
-                    saveHistory();
-                } else {
-                    bubble.remove();
-                }
-                return;
-            }
-            if (!streamedText.trim()) {
-                bubble.remove();
-            } else {
-                finalizeAssistantBubble(bubble, bodyEl, streamedText.trim(), buildMetaText(latestMeta || {}, 'Terputus'));
-            }
-            appendError('Gagal menghubungi server dashboard untuk analisis AI.');
-        } finally {
             activeAbortController = null;
-            isSubmitting = false;
-            sendBtn.disabled = false;
-            sendBtn.textContent = 'Kirim';
-            sendBtn.removeAttribute('title');
-            input.focus();
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok || !data.success || !data.job || !data.job.job_id) {
+                if (bubble && bubble.parentNode) bubble.remove();
+                appendError(data.error || `Gagal memulai proses AI (HTTP ${res.status}).`);
+                setBusyUi(false);
+                return;
+            }
+
+            const jobInfo = {
+                job_id: data.job.job_id,
+                prompt: promptText,
+                model: data.job.model || getSelectedModel(),
+                started_at: Date.now()
+            };
+            saveActiveJob(jobInfo);
+            await pollAiJob(jobInfo, bubble, bodyEl);
+        } catch (err) {
+            activeAbortController = null;
+            if (bubble && bubble.parentNode) bubble.remove();
+            if (!(err && err.name === 'AbortError')) {
+                appendError('Gagal menghubungi server dashboard untuk analisis AI.');
+            }
+            setBusyUi(false);
+        } finally {
+            if (!activeJobId) {
+                setBusyUi(false);
+                input.focus();
+            }
         }
     }
 
     restoreHistory();
+    resumeActiveJobIfAny();
     refreshAiStatus();
+    if (isDrawerOpenSaved()) {
+        openWidget();
+    }
 })();

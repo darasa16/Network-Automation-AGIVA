@@ -4,6 +4,7 @@ import os
 import re
 import threading
 import time
+import uuid
 import logging
 from collections import deque
 from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -3618,7 +3619,7 @@ def _prepare_deepseek_request(
         "model": cfg["model"],
         "messages": messages,
         "temperature": 0.2,
-        "max_tokens": 1600,
+        "max_tokens": 8192,
         "stream": bool(stream),
     }
     return None, {
@@ -3692,7 +3693,8 @@ def ask_deepseek_noc(
     telemetry = ctx["telemetry"]
 
     try:
-        resp = requests.post(ctx["endpoint"], headers=ctx["headers"], json=ctx["payload"], timeout=cfg["timeout"])
+        req_timeout = max(int(cfg["timeout"]), 90)
+        resp = requests.post(ctx["endpoint"], headers=ctx["headers"], json=ctx["payload"], timeout=req_timeout)
         if not resp.ok:
             return _map_deepseek_http_error(resp, cfg, telemetry, source)
 
@@ -3709,9 +3711,14 @@ def ask_deepseek_noc(
                 "source": source,
             }
 
-        reply_text = ((choices[0].get("message") or {}).get("content") or "").strip()
+        choice0 = choices[0] or {}
+        finish_reason = choice0.get("finish_reason")
+        reply_text = ((choice0.get("message") or {}).get("content") or "").strip()
         if not reply_text:
-            reply_text = "AI tidak mengembalikan isi jawaban."
+            if finish_reason == "length":
+                reply_text = "Respons AI terpotong karena batas panjang output tercapai sebelum jawaban selesai disusun. Silakan coba lagi atau ringkas pertanyaan."
+            else:
+                reply_text = "AI tidak mengembalikan isi jawaban."
 
         return {
             "success": True,
@@ -3796,11 +3803,12 @@ def stream_deepseek_noc(
     resp = None
 
     try:
+        read_timeout = max(int(cfg["timeout"]), 90)
         resp = requests.post(
             ctx["endpoint"],
             headers=ctx["headers"],
             json=ctx["payload"],
-            timeout=(10, cfg["timeout"]),
+            timeout=(10, read_timeout),
             stream=True,
         )
         if not resp.ok:
@@ -3821,6 +3829,9 @@ def stream_deepseek_noc(
         full_chunks: List[str] = []
         resolved_model = cfg["model"]
         usage_info: Dict[str, Any] = {}
+        last_finish_reason: Optional[str] = None
+        reasoning_chars = 0
+        last_thinking_emit = 0.0
 
         for raw_line in resp.iter_lines(decode_unicode=True):
             if raw_line is None:
@@ -3865,9 +3876,20 @@ def stream_deepseek_noc(
             if not choices or not isinstance(choices[0], dict):
                 continue
 
+            if choices[0].get("finish_reason"):
+                last_finish_reason = str(choices[0]["finish_reason"])
+
             delta = choices[0].get("delta") or {}
             if not isinstance(delta, dict):
                 continue
+
+            reasoning_tok = delta.get("reasoning_content")
+            if isinstance(reasoning_tok, str) and reasoning_tok:
+                reasoning_chars += len(reasoning_tok)
+                now_t = time.time()
+                if now_t - last_thinking_emit >= 0.8:
+                    last_thinking_emit = now_t
+                    yield {"type": "thinking", "reasoning_chars": reasoning_chars}
 
             token = delta.get("content")
             if isinstance(token, str) and token:
@@ -3876,7 +3898,10 @@ def stream_deepseek_noc(
 
         reply_text = "".join(full_chunks).strip()
         if not reply_text:
-            reply_text = "AI tidak mengembalikan isi jawaban."
+            if last_finish_reason == "length":
+                reply_text = "Respons AI terpotong karena batas panjang output tercapai sebelum jawaban selesai disusun. Silakan coba lagi atau ringkas pertanyaan."
+            else:
+                reply_text = "AI tidak mengembalikan isi jawaban."
 
         yield {
             "type": "done",
@@ -3926,3 +3951,223 @@ def stream_deepseek_noc(
         close_fn = getattr(resp, "close", None)
         if callable(close_fn):
             close_fn()
+
+
+# ============================================================================
+# BACKGROUND AI JOB RUNNER (PERSISTEN ANTAR HALAMAN MENU)
+# ============================================================================
+_AI_JOBS_LOCK = threading.Lock()
+_AI_JOBS: Dict[str, Dict[str, Any]] = {}
+_AI_JOB_TTL_SEC = 3600.0
+_AI_MAX_JOBS = 50
+
+
+def _prune_ai_jobs_locked(now_ts: float) -> None:
+    """Membersihkan job AI yang sudah selesai dan kedaluwarsa agar memori tetap ringan."""
+    expired = [
+        jid for jid, job in _AI_JOBS.items()
+        if job.get("status") != "running" and (now_ts - float(job.get("updated_at") or now_ts)) > _AI_JOB_TTL_SEC
+    ]
+    for jid in expired:
+        _AI_JOBS.pop(jid, None)
+
+    if len(_AI_JOBS) > _AI_MAX_JOBS:
+        finished = sorted(
+            [(float(j.get("updated_at") or 0.0), jid) for jid, j in _AI_JOBS.items() if j.get("status") != "running"]
+        )
+        for _, jid in finished[: max(0, len(_AI_JOBS) - _AI_MAX_JOBS)]:
+            _AI_JOBS.pop(jid, None)
+
+
+def _snapshot_ai_job(job: Dict[str, Any]) -> Dict[str, Any]:
+    """Mengembalikan salinan aman state job AI untuk dikembalikan via JSON."""
+    return {
+        "job_id": job["job_id"],
+        "status": job["status"],
+        "phase": job.get("phase") or "",
+        "prompt": job["prompt"],
+        "model": job.get("model") or "deepseek-flash",
+        "reply": job.get("reply") or "",
+        "meta": job.get("meta"),
+        "error": job.get("error"),
+        "created_at": job.get("created_at"),
+        "updated_at": job.get("updated_at"),
+        "finished_at": job.get("finished_at"),
+    }
+
+
+def _run_ai_job_worker(
+    job_id: str,
+    prompt: str,
+    history: Optional[List[Dict[str, str]]],
+    source: str,
+    issue_context: Optional[Dict[str, Any]],
+    frontend_telemetry: Optional[Dict[str, Any]],
+    model: Optional[str],
+) -> None:
+    """Worker thread background agar proses AI tetap berjalan meskipun user berpindah menu."""
+    chunks: List[str] = []
+    try:
+        for event in stream_deepseek_noc(
+            prompt,
+            history=history,
+            source=source,
+            issue_context=issue_context,
+            frontend_telemetry=frontend_telemetry,
+            model=model,
+        ):
+            with _AI_JOBS_LOCK:
+                job = _AI_JOBS.get(job_id)
+                if not job:
+                    return
+                if job.get("stop_requested"):
+                    job["status"] = "stopped"
+                    job["phase"] = "Dihentikan"
+                    job["finished_at"] = time.time()
+                    job["updated_at"] = job["finished_at"]
+                    return
+
+                ev_type = event.get("type")
+                now_ts = time.time()
+                job["updated_at"] = now_ts
+
+                if ev_type == "meta":
+                    job["model"] = event.get("model") or job["model"]
+                    job["meta"] = {
+                        "model": job["model"],
+                        "stats": event.get("stats") or {},
+                    }
+                    job["phase"] = "Menganalisis telemetri jaringan..."
+                elif ev_type == "thinking":
+                    job["phase"] = "Sedang menyusun penalaran AI..."
+                elif ev_type == "delta":
+                    tok = event.get("content")
+                    if isinstance(tok, str) and tok:
+                        chunks.append(tok)
+                        job["reply"] = "".join(chunks)
+                        job["phase"] = "Menulis jawaban..."
+                elif ev_type == "done":
+                    final_reply = (event.get("reply") or "".join(chunks)).strip()
+                    job["reply"] = final_reply
+                    job["model"] = event.get("model") or job["model"]
+                    job["meta"] = {
+                        "model": job["model"],
+                        "stats": event.get("stats") or {},
+                        "usage": event.get("usage") or {},
+                    }
+                    job["status"] = "completed"
+                    job["phase"] = "Selesai"
+                    job["finished_at"] = now_ts
+                    return
+                elif ev_type == "error":
+                    job["error"] = event.get("error") or "Gagal memproses respons AI."
+                    if chunks:
+                        job["reply"] = "".join(chunks).strip()
+                    job["status"] = "error"
+                    job["phase"] = "Terjadi kesalahan"
+                    job["finished_at"] = now_ts
+                    return
+
+        with _AI_JOBS_LOCK:
+            job = _AI_JOBS.get(job_id)
+            if job and job.get("status") == "running":
+                now_ts = time.time()
+                if job.get("stop_requested"):
+                    job["status"] = "stopped"
+                    job["phase"] = "Dihentikan"
+                elif chunks:
+                    job["reply"] = "".join(chunks).strip()
+                    job["status"] = "completed"
+                    job["phase"] = "Selesai"
+                else:
+                    job["status"] = "error"
+                    job["error"] = "Koneksi streaming terputus sebelum respons diterima."
+                job["finished_at"] = now_ts
+                job["updated_at"] = now_ts
+    except Exception as exc:
+        logger.error(f"Background AI job {job_id} error: {exc}")
+        with _AI_JOBS_LOCK:
+            job = _AI_JOBS.get(job_id)
+            if job:
+                now_ts = time.time()
+                job["status"] = "error"
+                job["error"] = f"Kesalahan internal AI Assistant: {exc}"
+                job["finished_at"] = now_ts
+                job["updated_at"] = now_ts
+
+
+def start_ai_background_job(
+    prompt: str,
+    history: Optional[List[Dict[str, str]]] = None,
+    source: str = "web",
+    issue_context: Optional[Dict[str, Any]] = None,
+    frontend_telemetry: Optional[Dict[str, Any]] = None,
+    model: Optional[str] = None,
+) -> Dict[str, Any]:
+    """Memulai pemrosesan prompt AI di thread background dan mengembalikan metadata job."""
+    clean_prompt = (prompt or "").strip()
+    if not clean_prompt:
+        return {"success": False, "error": "Prompt tidak boleh kosong."}
+
+    resolved_model = resolve_requested_model(model)
+    job_id = uuid.uuid4().hex
+    now_ts = time.time()
+
+    job_record: Dict[str, Any] = {
+        "job_id": job_id,
+        "status": "running",
+        "phase": "Mengumpulkan telemetri jaringan...",
+        "prompt": clean_prompt,
+        "model": resolved_model,
+        "reply": "",
+        "meta": {"model": resolved_model, "stats": {}},
+        "error": None,
+        "created_at": now_ts,
+        "updated_at": now_ts,
+        "finished_at": None,
+        "stop_requested": False,
+    }
+
+    with _AI_JOBS_LOCK:
+        _prune_ai_jobs_locked(now_ts)
+        _AI_JOBS[job_id] = job_record
+
+    worker = threading.Thread(
+        target=_run_ai_job_worker,
+        args=(job_id, clean_prompt, history, source, issue_context, frontend_telemetry, resolved_model),
+        daemon=True,
+        name=f"ai-job-{job_id[:8]}",
+    )
+    worker.start()
+
+    return {"success": True, "job": _snapshot_ai_job(job_record)}
+
+
+def get_ai_job_status(job_id: str) -> Optional[Dict[str, Any]]:
+    """Mengambil status & hasil terbaru dari background AI job."""
+    clean_id = (job_id or "").strip()
+    if not clean_id:
+        return None
+    with _AI_JOBS_LOCK:
+        job = _AI_JOBS.get(clean_id)
+        if not job:
+            return None
+        return _snapshot_ai_job(job)
+
+
+def stop_ai_background_job(job_id: str) -> Optional[Dict[str, Any]]:
+    """Meminta penghentian background AI job yang sedang berjalan."""
+    clean_id = (job_id or "").strip()
+    if not clean_id:
+        return None
+    with _AI_JOBS_LOCK:
+        job = _AI_JOBS.get(clean_id)
+        if not job:
+            return None
+        if job.get("status") == "running":
+            job["stop_requested"] = True
+            job["status"] = "stopped"
+            job["phase"] = "Dihentikan"
+            job["finished_at"] = time.time()
+            job["updated_at"] = job["finished_at"]
+        return _snapshot_ai_job(job)
