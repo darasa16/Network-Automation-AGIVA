@@ -4,6 +4,7 @@
     }
 
     const HISTORY_KEY = 'agiva_ai_chat_history_v1';
+    const MODEL_KEY = 'agiva_ai_selected_model_v1';
     const FE_TELEMETRY_KEY = 'agiva_ai_fe_telemetry_v1';
     const MAX_FE_EVENTS = 12;
     const SLOW_API_THRESHOLD_MS = 1500;
@@ -220,6 +221,10 @@
                 </div>
             </div>
             <div class="ai-drawer-actions">
+                <select id="aiModelSelect" class="ai-model-select" title="Pilih Model DeepSeek" aria-label="Pilih Model DeepSeek">
+                    <option value="deepseek-flash">Flash (Basic)</option>
+                    <option value="deepseek-v4-pro">V4 Pro</option>
+                </select>
                 <button type="button" id="clearAiChatBtn" class="ai-icon-btn" title="Reset Percakapan">Reset</button>
             </div>
         </div>
@@ -253,6 +258,7 @@
     document.body.appendChild(fab);
 
     const clearBtn = document.getElementById('clearAiChatBtn');
+    const modelSelect = document.getElementById('aiModelSelect');
     const messagesEl = document.getElementById('aiMessages');
     const form = document.getElementById('aiPromptForm');
     const input = document.getElementById('aiPromptInput');
@@ -267,6 +273,71 @@
     let isSubmitting = false;
     let activeAbortController = null;
 
+    function loadSavedModel() {
+        try {
+            return localStorage.getItem(MODEL_KEY) || sessionStorage.getItem(MODEL_KEY) || 'deepseek-flash';
+        } catch (err) {
+            return 'deepseek-flash';
+        }
+    }
+
+    function saveSelectedModel(modelId) {
+        try {
+            localStorage.setItem(MODEL_KEY, modelId);
+        } catch (err) {}
+        try {
+            sessionStorage.setItem(MODEL_KEY, modelId);
+        } catch (err) {}
+    }
+
+    function getSelectedModel() {
+        return (modelSelect && modelSelect.value) ? modelSelect.value : loadSavedModel();
+    }
+
+    function formatCompactModelLabel(item) {
+        if (!item || typeof item !== 'object') return 'Flash (Basic)';
+        if (item.id === 'deepseek-flash') return 'Flash (Basic)';
+        if (item.id === 'deepseek-v4-pro') return 'V4 Pro';
+        return item.label || item.name || item.id || 'DeepSeek';
+    }
+
+    function populateModelSelect(models, defaultModel) {
+        if (!modelSelect || !Array.isArray(models) || !models.length) return;
+        const preferred = loadSavedModel() || defaultModel || 'deepseek-flash';
+        modelSelect.innerHTML = '';
+        let matched = false;
+        models.forEach((m) => {
+            if (!m || !m.id) return;
+            const opt = document.createElement('option');
+            opt.value = m.id;
+            opt.textContent = formatCompactModelLabel(m);
+            if (m.label && m.name) {
+                opt.title = `${m.label} (${m.name})`;
+            }
+            if (m.id === preferred) {
+                opt.selected = true;
+                matched = true;
+            }
+            modelSelect.appendChild(opt);
+        });
+        if (!matched) {
+            const fallbackId = defaultModel || models[0].id;
+            if (fallbackId) {
+                modelSelect.value = fallbackId;
+            }
+        }
+    }
+
+    if (modelSelect) {
+        const initialModel = loadSavedModel();
+        if (Array.from(modelSelect.options).some((o) => o.value === initialModel)) {
+            modelSelect.value = initialModel;
+        }
+        modelSelect.addEventListener('change', () => {
+            saveSelectedModel(modelSelect.value);
+        });
+    }
+
     function escapeHtml(str) {
         return String(str || '')
             .replace(/&/g, '&amp;')
@@ -276,16 +347,224 @@
             .replace(/'/g, '&#039;');
     }
 
+    function formatInlineMarkdown(rawText) {
+        const codeTokens = [];
+        let working = String(rawText || '').replace(/`([^`\n]+)`/g, (_, codeText) => {
+            const idx = codeTokens.length;
+            codeTokens.push(`<code>${escapeHtml(codeText)}</code>`);
+            return `\u0000CODE${idx}\u0000`;
+        });
+        working = escapeHtml(working);
+        working = working.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+        working = working.replace(/(^|[\s(])\*([^*\n]+?)\*(?=[\s).,!?:;]|$)/g, '$1<em>$2</em>');
+        working = working.replace(/\u0000CODE(\d+)\u0000/g, (_, idx) => codeTokens[Number(idx)] || '');
+        return working;
+    }
+
+    function splitTableCells(line) {
+        let trimmed = String(line || '').trim();
+        if (trimmed.startsWith('|')) trimmed = trimmed.slice(1);
+        if (trimmed.endsWith('|') && !trimmed.endsWith('\\|')) trimmed = trimmed.slice(0, -1);
+
+        const cells = [];
+        let current = '';
+        let inCode = false;
+        for (let i = 0; i < trimmed.length; i += 1) {
+            const ch = trimmed[i];
+            if (ch === '`') {
+                inCode = !inCode;
+                current += ch;
+            } else if (ch === '\\' && trimmed[i + 1] === '|') {
+                current += '|';
+                i += 1;
+            } else if (ch === '|' && !inCode) {
+                cells.push(current.trim());
+                current = '';
+            } else {
+                current += ch;
+            }
+        }
+        cells.push(current.trim());
+        return cells;
+    }
+
+    function isTableSeparatorLine(line) {
+        const trimmed = String(line || '').trim();
+        if (!trimmed.includes('-')) return false;
+        if (trimmed.includes('|')) {
+            return /^\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)+\|?$/.test(trimmed)
+                || /^\|?\s*:?-{2,}:?\s*\|$/.test(trimmed)
+                || /^\|\s*:?-{2,}:?\s*\|?$/.test(trimmed);
+        }
+        return false;
+    }
+
+    function parseTableAlignments(sepLine, colCount) {
+        const parts = splitTableCells(sepLine);
+        const aligns = [];
+        for (let i = 0; i < colCount; i += 1) {
+            const cell = (parts[i] || '').trim();
+            if (cell.startsWith(':') && cell.endsWith(':')) {
+                aligns.push('center');
+            } else if (cell.endsWith(':')) {
+                aligns.push('right');
+            } else {
+                aligns.push('left');
+            }
+        }
+        return aligns;
+    }
+
     function renderMarkdownLite(rawText) {
-        let safe = escapeHtml(rawText);
-        safe = safe.replace(/^###\s+(.+)$/gm, '<div class="ai-md-h3">$1</div>');
-        safe = safe.replace(/^##\s+(.+)$/gm, '<div class="ai-md-h2">$1</div>');
-        safe = safe.replace(/^#\s+(.+)$/gm, '<div class="ai-md-h2">$1</div>');
-        safe = safe.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
-        safe = safe.replace(/`([^`\n]+)`/g, '<code>$1</code>');
-        safe = safe.replace(/^\-\s+(.+)$/gm, '<div class="ai-md-li">• $1</div>');
-        safe = safe.replace(/\n/g, '<br>');
-        return safe;
+        const lines = String(rawText || '').replace(/\r\n/g, '\n').split('\n');
+        const out = [];
+        let i = 0;
+
+        while (i < lines.length) {
+            const line = lines[i];
+            const trimmed = line.trim();
+
+            if (!trimmed) {
+                i += 1;
+                continue;
+            }
+
+            if (trimmed.startsWith('```')) {
+                const lang = trimmed.slice(3).trim();
+                const codeLines = [];
+                i += 1;
+                while (i < lines.length && !lines[i].trim().startsWith('```')) {
+                    codeLines.push(lines[i]);
+                    i += 1;
+                }
+                if (i < lines.length && lines[i].trim().startsWith('```')) {
+                    i += 1;
+                }
+                const langAttr = lang ? ` data-lang="${escapeHtml(lang)}"` : '';
+                out.push(`<pre class="ai-md-pre"${langAttr}><code>${escapeHtml(codeLines.join('\n'))}</code></pre>`);
+                continue;
+            }
+
+            if (
+                i + 1 < lines.length
+                && line.includes('|')
+                && isTableSeparatorLine(lines[i + 1])
+            ) {
+                const headers = splitTableCells(line);
+                const aligns = parseTableAlignments(lines[i + 1], headers.length);
+                i += 2;
+                const bodyRows = [];
+                while (i < lines.length) {
+                    const rowLine = lines[i];
+                    const rowTrim = rowLine.trim();
+                    if (!rowTrim || !rowLine.includes('|') || rowTrim.startsWith('```')) {
+                        break;
+                    }
+                    if (/^#{1,4}\s+/.test(rowTrim)) {
+                        break;
+                    }
+                    bodyRows.push(splitTableCells(rowLine));
+                    i += 1;
+                }
+                const theadHtml = headers
+                    .map((h, idx) => `<th style="text-align:${aligns[idx] || 'left'}">${formatInlineMarkdown(h)}</th>`)
+                    .join('');
+                const tbodyHtml = bodyRows
+                    .map((cells) => {
+                        const tds = headers
+                            .map((_, idx) => `<td style="text-align:${aligns[idx] || 'left'}">${formatInlineMarkdown(cells[idx] || '')}</td>`)
+                            .join('');
+                        return `<tr>${tds}</tr>`;
+                    })
+                    .join('');
+                out.push(
+                    `<div class="ai-table-wrap"><table class="ai-md-table"><thead><tr>${theadHtml}</tr></thead>`
+                    + `${tbodyHtml ? `<tbody>${tbodyHtml}</tbody>` : ''}</table></div>`
+                );
+                continue;
+            }
+
+            if (/^(-{3,}|\*{3,})$/.test(trimmed)) {
+                out.push('<hr class="ai-md-hr">');
+                i += 1;
+                continue;
+            }
+
+            const hMatch = trimmed.match(/^(#{1,4})\s+(.+)$/);
+            if (hMatch) {
+                const level = hMatch[1].length;
+                const cls = level <= 2 ? 'ai-md-h2' : (level === 3 ? 'ai-md-h3' : 'ai-md-h4');
+                out.push(`<div class="${cls}">${formatInlineMarkdown(hMatch[2])}</div>`);
+                i += 1;
+                continue;
+            }
+
+            if (trimmed.startsWith('>')) {
+                const quoteLines = [];
+                while (i < lines.length && lines[i].trim().startsWith('>')) {
+                    quoteLines.push(formatInlineMarkdown(lines[i].trim().replace(/^>\s?/, '')));
+                    i += 1;
+                }
+                out.push(`<blockquote class="ai-md-quote">${quoteLines.join('<br>')}</blockquote>`);
+                continue;
+            }
+
+            const ulMatch = line.match(/^(\s*)[-*•]\s+(.+)$/);
+            if (ulMatch) {
+                const items = [];
+                while (i < lines.length) {
+                    const m = lines[i].match(/^(\s*)[-*•]\s+(.+)$/);
+                    if (!m) break;
+                    const subCls = m[1].length >= 2 ? ' class="ai-md-subli"' : '';
+                    items.push(`<li${subCls}>${formatInlineMarkdown(m[2])}</li>`);
+                    i += 1;
+                }
+                out.push(`<ul class="ai-md-list">${items.join('')}</ul>`);
+                continue;
+            }
+
+            const olMatch = line.match(/^(\s*)\d+[.)]\s+(.+)$/);
+            if (olMatch) {
+                const items = [];
+                while (i < lines.length) {
+                    const m = lines[i].match(/^(\s*)\d+[.)]\s+(.+)$/);
+                    if (!m) break;
+                    const subCls = m[1].length >= 2 ? ' class="ai-md-subli"' : '';
+                    items.push(`<li${subCls}>${formatInlineMarkdown(m[2])}</li>`);
+                    i += 1;
+                }
+                out.push(`<ol class="ai-md-list">${items.join('')}</ol>`);
+                continue;
+            }
+
+            const paraLines = [];
+            while (i < lines.length) {
+                const cur = lines[i];
+                const curTrim = cur.trim();
+                if (
+                    !curTrim
+                    || curTrim.startsWith('```')
+                    || /^#{1,4}\s+/.test(curTrim)
+                    || /^(-{3,}|\*{3,})$/.test(curTrim)
+                    || curTrim.startsWith('>')
+                    || /^(\s*)[-*•]\s+/.test(cur)
+                    || /^(\s*)\d+[.)]\s+/.test(cur)
+                    || (i + 1 < lines.length && cur.includes('|') && isTableSeparatorLine(lines[i + 1]))
+                ) {
+                    break;
+                }
+                paraLines.push(formatInlineMarkdown(cur));
+                i += 1;
+            }
+            if (paraLines.length) {
+                out.push(`<p class="ai-md-p">${paraLines.join('<br>')}</p>`);
+            } else {
+                out.push(`<p class="ai-md-p">${formatInlineMarkdown(line)}</p>`);
+                i += 1;
+            }
+        }
+
+        return out.join('');
     }
 
     function scrollToBottom(force) {
@@ -340,7 +619,7 @@
             : [];
         const filesSuffix = filesRead.length > 0 ? ` • Files: ${filesRead.join(', ')}` : '';
         const noteSuffix = suffixNote ? ` • ${suffixNote}` : '';
-        return `Model: ${info.model || 'deepseek-chat'} • Snapshot: ${stats.timestamp || '-'} • Devices: ${stats.total_devices || 0} • Alerts: ${stats.active_alerts || 0}${filesSuffix}${noteSuffix}`;
+        return `Model: ${info.model || getSelectedModel() || 'deepseek-flash'} • Snapshot: ${stats.timestamp || '-'} • Devices: ${stats.total_devices || 0} • Alerts: ${stats.active_alerts || 0}${filesSuffix}${noteSuffix}`;
     }
 
     function finalizeAssistantBubble(bubble, bodyEl, text, metaText) {
@@ -444,16 +723,14 @@
             const res = await fetch('/api/ai/status');
             if (!res.ok) return;
             const data = await res.json();
+            if (Array.isArray(data.available_models) && data.available_models.length > 0) {
+                populateModelSelect(data.available_models, data.default_model || data.model);
+            }
             if (data.configured) {
                 if (statusDot) statusDot.className = 'ai-dot ai-dot-ready';
-                const sdCount = (data.self_diagnosis && data.self_diagnosis.issue_count) ? data.self_diagnosis.issue_count : 0;
-                fab.title = sdCount > 0
-                    ? `Tanya Network Operations Virtual Assistant (${sdCount} issue sistem AGIVA terdeteksi)`
-                    : 'Tanya Network Operations Virtual Assistant (DeepSeek)';
+                fab.title = 'Tanya Network Operations Virtual Assistant (DeepSeek)';
                 if (statusLabel) {
-                    statusLabel.textContent = sdCount > 0
-                        ? `DeepSeek Ready • ${sdCount} Issue Sistem AGIVA`
-                        : 'DeepSeek Ready';
+                    statusLabel.textContent = 'DeepSeek Ready';
                 }
             } else {
                 if (statusDot) statusDot.className = 'ai-dot ai-dot-warn';
@@ -647,6 +924,7 @@
         try {
             const payload = {
                 prompt: promptText,
+                model: getSelectedModel(),
                 history: conversationHistory.slice(-8).map((m) => ({ role: m.role, content: m.content })),
                 frontend_telemetry: buildFrontendTelemetrySnapshot()
             };

@@ -326,12 +326,65 @@ Aturan Wajib:
 """
 
 
+_MODELS_CACHE_LOCK = threading.Lock()
+_MODELS_CACHE: Dict[str, Any] = {"ts": 0.0, "base_url": "", "models": None}
+_MODELS_CACHE_TTL_SEC = 600.0
+
+DEFAULT_AI_MODELS: List[Dict[str, str]] = [
+    {
+        "id": "deepseek-flash",
+        "label": "DeepSeek Flash (Basic)",
+        "name": "DeepSeek-V4.1-Flash",
+        "tier": "basic",
+    },
+    {
+        "id": "deepseek-v4-pro",
+        "label": "DeepSeek V4 Pro",
+        "name": "DeepSeek-V4-Pro",
+        "tier": "pro",
+    },
+]
+
+
+def _normalize_model_id(raw_model: Optional[str]) -> str:
+    """Menormalkan alias model lama ke model default aktif (deepseek-flash)."""
+    val = (raw_model or "").strip()
+    if not val or val == "deepseek-chat":
+        return "deepseek-flash"
+    return val
+
+
+def _format_model_option(model_id: str, display_name: str = "") -> Dict[str, str]:
+    """Membentuk metadata tampilan dropdown untuk satu ID model DeepSeek."""
+    mid = (model_id or "").strip()
+    if mid == "deepseek-flash":
+        return {
+            "id": mid,
+            "label": "DeepSeek Flash (Basic)",
+            "name": display_name or "DeepSeek-V4.1-Flash",
+            "tier": "basic",
+        }
+    if mid == "deepseek-v4-pro":
+        return {
+            "id": mid,
+            "label": "DeepSeek V4 Pro",
+            "name": display_name or "DeepSeek-V4-Pro",
+            "tier": "pro",
+        }
+    return {
+        "id": mid,
+        "label": display_name or mid,
+        "name": display_name or mid,
+        "tier": "custom",
+    }
+
+
 def get_ai_config() -> Dict[str, Any]:
     """Memuat konfigurasi DeepSeek dari environment (.env)."""
     load_dotenv(override=False)
     api_key = (os.getenv("DEEPSEEK_API_KEY") or "").strip()
     base_url = (os.getenv("DEEPSEEK_BASE_URL") or "https://api.deepseek.com").strip().rstrip("/")
-    model = (os.getenv("DEEPSEEK_MODEL") or "deepseek-chat").strip()
+    model = _normalize_model_id(os.getenv("DEEPSEEK_MODEL"))
     try:
         timeout = int(os.getenv("DEEPSEEK_TIMEOUT", "45"))
     except ValueError:
@@ -344,6 +397,83 @@ def get_ai_config() -> Dict[str, Any]:
         "model": model,
         "timeout": max(5, timeout),
     }
+
+
+def get_available_ai_models(cfg: Optional[Dict[str, Any]] = None) -> List[Dict[str, str]]:
+    """
+    Mengambil daftar model yang tersedia untuk DEEPSEEK_API_KEY (dengan cache 10 menit
+    dan fallback aman ke DeepSeek Flash + V4 Pro bila offline/timeout).
+    """
+    conf = cfg or get_ai_config()
+    now_ts = time.time()
+    base_url = conf.get("base_url") or "https://api.deepseek.com"
+
+    with _MODELS_CACHE_LOCK:
+        cached = _MODELS_CACHE.get("models")
+        if (
+            cached
+            and _MODELS_CACHE.get("base_url") == base_url
+            and (now_ts - float(_MODELS_CACHE.get("ts") or 0.0)) < _MODELS_CACHE_TTL_SEC
+        ):
+            return [dict(m) for m in cached]
+
+    fetched: List[Dict[str, str]] = []
+    if conf.get("configured"):
+        try:
+            resp = requests.get(
+                f"{base_url}/models",
+                headers={"Authorization": f"Bearer {conf['api_key']}"},
+                timeout=4,
+            )
+            if resp.ok:
+                raw_list = (resp.json() or {}).get("data") or []
+                for entry in raw_list:
+                    if not isinstance(entry, dict):
+                        continue
+                    mid = str(entry.get("id") or "").strip()
+                    if mid:
+                        fetched.append(_format_model_option(mid, str(entry.get("name") or "").strip()))
+        except Exception:
+            fetched = []
+
+    models = fetched if fetched else [dict(m) for m in DEFAULT_AI_MODELS]
+    default_id = conf.get("model") or "deepseek-flash"
+    if default_id and not any(m["id"] == default_id for m in models):
+        models.insert(0, _format_model_option(default_id))
+    else:
+        models.sort(key=lambda m: (0 if m["id"] == "deepseek-flash" else (1 if m["id"] == default_id else 2)))
+
+    if fetched:
+        with _MODELS_CACHE_LOCK:
+            _MODELS_CACHE["ts"] = now_ts
+            _MODELS_CACHE["base_url"] = base_url
+            _MODELS_CACHE["models"] = [dict(m) for m in models]
+
+    return models
+
+
+def resolve_requested_model(requested_model: Optional[str], cfg: Optional[Dict[str, Any]] = None) -> str:
+    """Memvalidasi pilihan model dari UI terhadap daftar model aktif/diizinkan."""
+    conf = cfg or get_ai_config()
+    default_id = _normalize_model_id(conf.get("model"))
+    req = _normalize_model_id(requested_model) if (requested_model or "").strip() else ""
+    if not req:
+        return default_id
+
+    allowed_ids = {m["id"] for m in DEFAULT_AI_MODELS}
+    allowed_ids.add(default_id)
+    with _MODELS_CACHE_LOCK:
+        for m in (_MODELS_CACHE.get("models") or []):
+            if m.get("id"):
+                allowed_ids.add(m["id"])
+
+    if req in allowed_ids:
+        return req
+
+    # Jika cache belum terisi namun model baru muncul dari API /models, cek sekali
+    for m in get_available_ai_models(conf):
+        allowed_ids.add(m["id"])
+    return req if req in allowed_ids else default_id
 
 
 def list_safe_project_files(project_root: str = PROJECT_ROOT) -> List[str]:
@@ -3329,6 +3459,7 @@ def _prepare_deepseek_request(
     issue_context: Optional[Dict[str, Any]] = None,
     frontend_telemetry: Optional[Dict[str, Any]] = None,
     stream: bool = False,
+    model: Optional[str] = None,
 ) -> Tuple[Optional[Dict[str, Any]], Optional[Dict[str, Any]]]:
     """Menvalidasi prompt, memuat konfigurasi DeepSeek, dan menyusun konteks telemetri + payload API."""
     clean_prompt = (prompt or "").strip()
@@ -3342,7 +3473,8 @@ def _prepare_deepseek_request(
             None,
         )
 
-    cfg = get_ai_config()
+    cfg = dict(get_ai_config())
+    cfg["model"] = resolve_requested_model(model, cfg)
     telemetry = build_telemetry_context(
         clean_prompt,
         session_override=session_override,
@@ -3430,6 +3562,7 @@ def ask_deepseek_noc(
     run_live_probes: bool = True,
     issue_context: Optional[Dict[str, Any]] = None,
     frontend_telemetry: Optional[Dict[str, Any]] = None,
+    model: Optional[str] = None,
 ) -> Dict[str, Any]:
     """
     Mengirim prompt user ke DeepSeek API beserta hasil live read-only testing dan konteks telemetri DB.
@@ -3444,6 +3577,7 @@ def ask_deepseek_noc(
         issue_context=issue_context,
         frontend_telemetry=frontend_telemetry,
         stream=False,
+        model=model,
     )
     if prep_err or not ctx:
         return prep_err or {"success": False, "error": "Gagal menyiapkan request AI.", "source": source}
@@ -3526,6 +3660,7 @@ def stream_deepseek_noc(
     run_live_probes: bool = True,
     issue_context: Optional[Dict[str, Any]] = None,
     frontend_telemetry: Optional[Dict[str, Any]] = None,
+    model: Optional[str] = None,
 ) -> Iterator[Dict[str, Any]]:
     """
     Mengalirkan (stream) respons DeepSeek API token demi token sebagai event terstruktur:
@@ -3543,6 +3678,7 @@ def stream_deepseek_noc(
         issue_context=issue_context,
         frontend_telemetry=frontend_telemetry,
         stream=True,
+        model=model,
     )
     if prep_err or not ctx:
         yield {"type": "error", **(prep_err or {"success": False, "error": "Gagal menyiapkan request AI.", "source": source})}

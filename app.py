@@ -1841,13 +1841,16 @@ def api_top_clients():
 def api_ai_status():
     """Mengembalikan status konfigurasi DeepSeek AI Assistant dan ringkasan telemetri terkini."""
     try:
-        from ai_assistant import get_ai_config, build_telemetry_context
+        from ai_assistant import get_ai_config, get_available_ai_models, build_telemetry_context
         cfg = get_ai_config()
+        available_models = get_available_ai_models(cfg)
         telemetry = build_telemetry_context()
         return jsonify({
             "success": True,
             "configured": cfg["configured"],
             "model": cfg["model"],
+            "default_model": cfg["model"],
+            "available_models": available_models,
             "stats": telemetry["stats"],
             "predictive_analysis": telemetry.get("predictive_analysis", {
                 "sample_devices_ready": 0,
@@ -1894,16 +1897,17 @@ def _extract_ai_prompt_request():
         payload = {}
     prompt_text = (payload.get("prompt") or "").strip()
     history = payload.get("history")
+    requested_model = (payload.get("model") or "").strip() or None
     raw_issue_ctx = payload.get("issue_context")
     issue_context = raw_issue_ctx if isinstance(raw_issue_ctx, dict) else None
     raw_fe_tel = payload.get("frontend_telemetry")
     frontend_telemetry = raw_fe_tel if isinstance(raw_fe_tel, dict) else None
     if frontend_telemetry:
         record_frontend_telemetry(frontend_telemetry)
-    return payload, prompt_text, history, issue_context, frontend_telemetry
+    return payload, prompt_text, history, issue_context, frontend_telemetry, requested_model
 
 
-def _build_ai_sse_response(prompt_text, history, issue_context, frontend_telemetry):
+def _build_ai_sse_response(prompt_text, history, issue_context, frontend_telemetry, requested_model=None):
     """Membungkus stream_deepseek_noc menjadi respons Server-Sent Events (SSE)."""
     from ai_assistant import stream_deepseek_noc
 
@@ -1915,6 +1919,7 @@ def _build_ai_sse_response(prompt_text, history, issue_context, frontend_telemet
                 source="web",
                 issue_context=issue_context,
                 frontend_telemetry=frontend_telemetry,
+                model=requested_model,
             ):
                 event_type = event.get("type", "message")
                 yield f"event: {event_type}\ndata: {json.dumps(event, ensure_ascii=False)}\n\n"
@@ -1941,13 +1946,13 @@ def api_ai_prompt():
     """Memproses prompt bebas operator NOC ke DeepSeek AI dengan konteks telemetri nyata."""
     try:
         from ai_assistant import ask_deepseek_noc
-        payload, prompt_text, history, issue_context, frontend_telemetry = _extract_ai_prompt_request()
+        payload, prompt_text, history, issue_context, frontend_telemetry, requested_model = _extract_ai_prompt_request()
 
         if not prompt_text:
             return jsonify({"success": False, "error": "Prompt tidak boleh kosong."}), 400
 
         if payload.get("stream") is True:
-            return _build_ai_sse_response(prompt_text, history, issue_context, frontend_telemetry)
+            return _build_ai_sse_response(prompt_text, history, issue_context, frontend_telemetry, requested_model=requested_model)
 
         result = ask_deepseek_noc(
             prompt_text,
@@ -1955,6 +1960,7 @@ def api_ai_prompt():
             source="web",
             issue_context=issue_context,
             frontend_telemetry=frontend_telemetry,
+            model=requested_model,
         )
         if result.get("success"):
             return jsonify(result), 200
@@ -1968,10 +1974,10 @@ def api_ai_prompt():
 def api_ai_prompt_stream():
     """Mengalirkan respons DeepSeek AI secara real-time melalui Server-Sent Events (SSE)."""
     try:
-        _, prompt_text, history, issue_context, frontend_telemetry = _extract_ai_prompt_request()
+        _, prompt_text, history, issue_context, frontend_telemetry, requested_model = _extract_ai_prompt_request()
         if not prompt_text:
             return jsonify({"success": False, "error": "Prompt tidak boleh kosong."}), 400
-        return _build_ai_sse_response(prompt_text, history, issue_context, frontend_telemetry)
+        return _build_ai_sse_response(prompt_text, history, issue_context, frontend_telemetry, requested_model=requested_model)
     except Exception as e:
         logger.error(f"Error starting AI stream: {e}")
         return jsonify({"success": False, "error": str(e)}), 500

@@ -40279,3 +40279,768 @@ sqlalchemy.exc.OperationalError: (psycopg2.OperationalError) connection to serve
 2026-12-11 17:04:53 [INFO] [DataCollector]: [FW-PA220-1] Berhasil polling telemetri via SNMP v2c (192.168.1.11)
 2026-12-11 17:05:08 [INFO] [RuleEngine]: [RuleEngine] Metrics for FW-PA220-1 - HOST_DOWN returned to normal, but Alert #24 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
 2026-12-11 17:05:08 [INFO] [RuleEngine]: [RuleEngine] Metrics for FW-PA220-1 - PACKET_LOSS returned to normal, but Alert #27 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-11 17:05:14 [INFO] [DataCollector]: === END POLLING CYCLE (Durasi: 28.82s) ===
+2026-12-11 17:05:14 [INFO] [DataCollector]: [*] Awal Polling : 2026-12-11 17:04:45
+2026-12-11 17:05:14 [INFO] [DataCollector]: [*] Next Polling : 2026-12-11 17:06:45
+2026-12-11 17:06:45 [INFO] [DataCollector]: === START POLLING CYCLE ===
+2026-12-11 17:06:45 [INFO] [DataCollector]: [*] Awal Polling : 2026-12-11 17:06:45
+2026-12-11 17:06:45 [INFO] [DataCollector]: [*] Next Polling : 2026-12-11 17:08:45 (Interval: 2 menit)
+2026-12-11 17:06:45 [INFO] [DataCollector]: Polling SW-2930F-HO (Aruba)...
+2026-12-11 17:06:45 [INFO] [DataCollector]: [SW-2930F-HO] Berhasil polling telemetri via SNMP v2c (192.168.1.10)
+2026-12-11 17:06:49 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-2930F-HO - HOST_DOWN returned to normal, but Alert #23 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-11 17:06:49 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-2930F-HO - HIGH_LATENCY returned to normal, but Alert #22 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-11 17:06:49 [INFO] [DataCollector]: Polling SW-S5735-CORNER (Huawei)...
+2026-12-11 17:06:49 [INFO] [DataCollector]: [SW-S5735-CORNER] Berhasil polling telemetri via SNMP v2c (192.168.1.155)
+2026-12-11 17:06:53 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-S5735-CORNER - HOST_DOWN returned to normal, but Alert #25 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-11 17:06:53 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-S5735-CORNER - PACKET_LOSS returned to normal, but Alert #26 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-11 17:06:53 [INFO] [DataCollector]: Polling FW-PA220-1 (Palo Alto)...
+2026-12-11 17:06:53 [INFO] [DataCollector]: [FW-PA220-1] Berhasil polling telemetri via SNMP v2c (192.168.1.11)
+2026-12-11 17:07:06 [INFO] [RuleEngine]: [RuleEngine] Metrics for FW-PA220-1 - HOST_DOWN returned to normal, but Alert #24 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-11 17:07:06 [INFO] [RuleEngine]: [RuleEngine] Metrics for FW-PA220-1 - HIGH_LATENCY returned to normal, but Alert #28 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-11 17:07:06 [INFO] [RuleEngine]: [RuleEngine] Metrics for FW-PA220-1 - PACKET_LOSS returned to normal, but Alert #27 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-11 17:07:11 [INFO] [DataCollector]: === END POLLING CYCLE (Durasi: 26.06s) ===
+2026-12-11 17:07:11 [INFO] [DataCollector]: [*] Awal Polling : 2026-12-11 17:06:45
+2026-12-11 17:07:11 [INFO] [DataCollector]: [*] Next Polling : 2026-12-11 17:08:45
+2026-12-11 17:08:45 [INFO] [DataCollector]: === START POLLING CYCLE ===
+2026-12-11 17:08:45 [INFO] [DataCollector]: [*] Awal Polling : 2026-12-11 17:08:45
+2026-12-11 17:08:45 [INFO] [DataCollector]: [*] Next Polling : 2026-12-11 17:10:45 (Interval: 2 menit)
+2026-12-11 17:08:45 [INFO] [DataCollector]: Polling SW-2930F-HO (Aruba)...
+2026-12-11 17:08:45 [INFO] [DataCollector]: [SW-2930F-HO] Berhasil polling telemetri via SNMP v2c (192.168.1.10)
+2026-12-11 17:08:49 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-2930F-HO - HOST_DOWN returned to normal, but Alert #23 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-11 17:08:49 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-2930F-HO - HIGH_LATENCY returned to normal, but Alert #22 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-11 17:08:49 [INFO] [DataCollector]: Polling SW-S5735-CORNER (Huawei)...
+2026-12-11 17:08:49 [INFO] [DataCollector]: [SW-S5735-CORNER] Berhasil polling telemetri via SNMP v2c (192.168.1.155)
+2026-12-11 17:08:53 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-S5735-CORNER - HOST_DOWN returned to normal, but Alert #25 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-11 17:08:53 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-S5735-CORNER - HIGH_LATENCY returned to normal, but Alert #21 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-11 17:08:53 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-S5735-CORNER - PACKET_LOSS returned to normal, but Alert #26 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-11 17:08:53 [INFO] [DataCollector]: Polling FW-PA220-1 (Palo Alto)...
+2026-12-11 17:08:53 [INFO] [DataCollector]: [FW-PA220-1] Berhasil polling telemetri via SNMP v2c (192.168.1.11)
+2026-12-11 17:09:06 [INFO] [RuleEngine]: [RuleEngine] Metrics for FW-PA220-1 - HOST_DOWN returned to normal, but Alert #24 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-11 17:09:06 [INFO] [RuleEngine]: [RuleEngine] Metrics for FW-PA220-1 - HIGH_LATENCY returned to normal, but Alert #28 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-11 17:09:06 [INFO] [RuleEngine]: [RuleEngine] Metrics for FW-PA220-1 - PACKET_LOSS returned to normal, but Alert #27 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-11 17:09:10 [INFO] [DataCollector]: === END POLLING CYCLE (Durasi: 25.14s) ===
+2026-12-11 17:09:10 [INFO] [DataCollector]: [*] Awal Polling : 2026-12-11 17:08:45
+2026-12-11 17:09:10 [INFO] [DataCollector]: [*] Next Polling : 2026-12-11 17:10:45
+2026-12-11 17:10:45 [INFO] [DataCollector]: === START POLLING CYCLE ===
+2026-12-11 17:10:45 [INFO] [DataCollector]: [*] Awal Polling : 2026-12-11 17:10:45
+2026-12-11 17:10:45 [INFO] [DataCollector]: [*] Next Polling : 2026-12-11 17:12:45 (Interval: 2 menit)
+2026-12-11 17:10:45 [INFO] [DataCollector]: Polling SW-2930F-HO (Aruba)...
+2026-12-11 17:10:45 [INFO] [DataCollector]: [SW-2930F-HO] Berhasil polling telemetri via SNMP v2c (192.168.1.10)
+2026-12-11 17:10:49 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-2930F-HO - HOST_DOWN returned to normal, but Alert #23 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-11 17:10:49 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-2930F-HO - HIGH_LATENCY returned to normal, but Alert #22 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-11 17:10:49 [INFO] [DataCollector]: Polling SW-S5735-CORNER (Huawei)...
+2026-12-11 17:10:49 [INFO] [DataCollector]: [SW-S5735-CORNER] Berhasil polling telemetri via SNMP v2c (192.168.1.155)
+2026-12-11 17:10:54 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-S5735-CORNER - HOST_DOWN returned to normal, but Alert #25 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-11 17:10:54 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-S5735-CORNER - HIGH_LATENCY returned to normal, but Alert #21 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-11 17:10:54 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-S5735-CORNER - PACKET_LOSS returned to normal, but Alert #26 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-11 17:10:54 [INFO] [DataCollector]: Polling FW-PA220-1 (Palo Alto)...
+2026-12-11 17:10:54 [INFO] [DataCollector]: [FW-PA220-1] Berhasil polling telemetri via SNMP v2c (192.168.1.11)
+2026-12-11 17:11:06 [INFO] [RuleEngine]: [RuleEngine] Metrics for FW-PA220-1 - HOST_DOWN returned to normal, but Alert #24 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-11 17:11:06 [INFO] [RuleEngine]: [RuleEngine] Metrics for FW-PA220-1 - HIGH_LATENCY returned to normal, but Alert #28 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-11 17:11:06 [INFO] [RuleEngine]: [RuleEngine] Metrics for FW-PA220-1 - PACKET_LOSS returned to normal, but Alert #27 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-11 17:11:10 [INFO] [DataCollector]: === END POLLING CYCLE (Durasi: 25.34s) ===
+2026-12-11 17:11:10 [INFO] [DataCollector]: [*] Awal Polling : 2026-12-11 17:10:45
+2026-12-11 17:11:10 [INFO] [DataCollector]: [*] Next Polling : 2026-12-11 17:12:45
+2026-12-11 17:12:45 [INFO] [DataCollector]: === START POLLING CYCLE ===
+2026-12-11 17:12:45 [INFO] [DataCollector]: [*] Awal Polling : 2026-12-11 17:12:45
+2026-12-11 17:12:45 [INFO] [DataCollector]: [*] Next Polling : 2026-12-11 17:14:45 (Interval: 2 menit)
+2026-12-11 17:12:45 [INFO] [DataCollector]: Polling SW-2930F-HO (Aruba)...
+2026-12-11 17:12:45 [INFO] [DataCollector]: [SW-2930F-HO] Berhasil polling telemetri via SNMP v2c (192.168.1.10)
+2026-12-11 17:12:49 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-2930F-HO - HOST_DOWN returned to normal, but Alert #23 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-11 17:12:49 [INFO] [DataCollector]: Polling SW-S5735-CORNER (Huawei)...
+2026-12-11 17:12:49 [INFO] [DataCollector]: [SW-S5735-CORNER] Berhasil polling telemetri via SNMP v2c (192.168.1.155)
+2026-12-11 17:12:53 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-S5735-CORNER - HOST_DOWN returned to normal, but Alert #25 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-11 17:12:53 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-S5735-CORNER - HIGH_LATENCY returned to normal, but Alert #21 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-11 17:12:53 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-S5735-CORNER - PACKET_LOSS returned to normal, but Alert #26 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-11 17:12:53 [INFO] [DataCollector]: Polling FW-PA220-1 (Palo Alto)...
+2026-12-11 17:12:53 [INFO] [DataCollector]: [FW-PA220-1] Berhasil polling telemetri via SNMP v2c (192.168.1.11)
+2026-12-11 17:13:08 [INFO] [RuleEngine]: [RuleEngine] Metrics for FW-PA220-1 - HOST_DOWN returned to normal, but Alert #24 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-11 17:13:08 [INFO] [RuleEngine]: [RuleEngine] Metrics for FW-PA220-1 - HIGH_LATENCY returned to normal, but Alert #28 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-11 17:13:08 [INFO] [RuleEngine]: [RuleEngine] Metrics for FW-PA220-1 - PACKET_LOSS returned to normal, but Alert #27 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-11 17:13:12 [INFO] [DataCollector]: === END POLLING CYCLE (Durasi: 27.62s) ===
+2026-12-11 17:13:12 [INFO] [DataCollector]: [*] Awal Polling : 2026-12-11 17:12:45
+2026-12-11 17:13:12 [INFO] [DataCollector]: [*] Next Polling : 2026-12-11 17:14:45
+2026-12-11 17:14:45 [INFO] [DataCollector]: === START POLLING CYCLE ===
+2026-12-11 17:14:45 [INFO] [DataCollector]: [*] Awal Polling : 2026-12-11 17:14:45
+2026-12-11 17:14:45 [INFO] [DataCollector]: [*] Next Polling : 2026-12-11 17:16:45 (Interval: 2 menit)
+2026-12-11 17:14:45 [INFO] [DataCollector]: Polling SW-2930F-HO (Aruba)...
+2026-12-11 17:14:45 [INFO] [DataCollector]: [SW-2930F-HO] Berhasil polling telemetri via SNMP v2c (192.168.1.10)
+2026-12-11 17:14:49 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-2930F-HO - HOST_DOWN returned to normal, but Alert #23 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-11 17:14:49 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-2930F-HO - HIGH_LATENCY returned to normal, but Alert #22 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-11 17:14:49 [INFO] [DataCollector]: Polling SW-S5735-CORNER (Huawei)...
+2026-12-11 17:14:49 [INFO] [DataCollector]: [SW-S5735-CORNER] Berhasil polling telemetri via SNMP v2c (192.168.1.155)
+2026-12-11 17:14:53 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-S5735-CORNER - HOST_DOWN returned to normal, but Alert #25 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-11 17:14:53 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-S5735-CORNER - HIGH_LATENCY returned to normal, but Alert #21 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-11 17:14:53 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-S5735-CORNER - PACKET_LOSS returned to normal, but Alert #26 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-11 17:14:53 [INFO] [DataCollector]: Polling FW-PA220-1 (Palo Alto)...
+2026-12-11 17:14:53 [INFO] [DataCollector]: [FW-PA220-1] Berhasil polling telemetri via SNMP v2c (192.168.1.11)
+2026-12-11 17:15:07 [INFO] [RuleEngine]: [RuleEngine] Metrics for FW-PA220-1 - HOST_DOWN returned to normal, but Alert #24 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-11 17:15:07 [INFO] [RuleEngine]: [RuleEngine] Metrics for FW-PA220-1 - HIGH_LATENCY returned to normal, but Alert #28 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-11 17:15:07 [INFO] [RuleEngine]: [RuleEngine] Metrics for FW-PA220-1 - PACKET_LOSS returned to normal, but Alert #27 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-11 17:15:11 [INFO] [DataCollector]: === END POLLING CYCLE (Durasi: 26.20s) ===
+2026-12-11 17:15:11 [INFO] [DataCollector]: [*] Awal Polling : 2026-12-11 17:14:45
+2026-12-11 17:15:11 [INFO] [DataCollector]: [*] Next Polling : 2026-12-11 17:16:45
+2026-12-11 17:16:45 [INFO] [DataCollector]: === START POLLING CYCLE ===
+2026-12-11 17:16:45 [INFO] [DataCollector]: [*] Awal Polling : 2026-12-11 17:16:45
+2026-12-11 17:16:45 [INFO] [DataCollector]: [*] Next Polling : 2026-12-11 17:18:45 (Interval: 2 menit)
+2026-12-11 17:16:45 [INFO] [DataCollector]: Polling SW-2930F-HO (Aruba)...
+2026-12-11 17:16:45 [INFO] [DataCollector]: [SW-2930F-HO] Berhasil polling telemetri via SNMP v2c (192.168.1.10)
+2026-12-11 17:16:49 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-2930F-HO - HOST_DOWN returned to normal, but Alert #23 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-11 17:16:49 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-2930F-HO - HIGH_LATENCY returned to normal, but Alert #22 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-11 17:16:49 [INFO] [DataCollector]: Polling SW-S5735-CORNER (Huawei)...
+2026-12-11 17:16:49 [INFO] [DataCollector]: [SW-S5735-CORNER] Berhasil polling telemetri via SNMP v2c (192.168.1.155)
+2026-12-11 17:16:53 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-S5735-CORNER - HOST_DOWN returned to normal, but Alert #25 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-11 17:16:53 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-S5735-CORNER - HIGH_LATENCY returned to normal, but Alert #21 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-11 17:16:53 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-S5735-CORNER - PACKET_LOSS returned to normal, but Alert #26 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-11 17:16:53 [INFO] [DataCollector]: Polling FW-PA220-1 (Palo Alto)...
+2026-12-11 17:16:53 [INFO] [DataCollector]: [FW-PA220-1] Berhasil polling telemetri via SNMP v2c (192.168.1.11)
+2026-12-11 17:17:08 [INFO] [RuleEngine]: [RuleEngine] Metrics for FW-PA220-1 - HOST_DOWN returned to normal, but Alert #24 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-11 17:17:08 [INFO] [RuleEngine]: [RuleEngine] Metrics for FW-PA220-1 - HIGH_LATENCY returned to normal, but Alert #28 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-11 17:17:08 [INFO] [RuleEngine]: [RuleEngine] Metrics for FW-PA220-1 - PACKET_LOSS returned to normal, but Alert #27 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-11 17:17:12 [INFO] [DataCollector]: === END POLLING CYCLE (Durasi: 27.12s) ===
+2026-12-11 17:17:12 [INFO] [DataCollector]: [*] Awal Polling : 2026-12-11 17:16:45
+2026-12-11 17:17:12 [INFO] [DataCollector]: [*] Next Polling : 2026-12-11 17:18:45
+2026-12-11 17:18:45 [INFO] [DataCollector]: === START POLLING CYCLE ===
+2026-12-11 17:18:45 [INFO] [DataCollector]: [*] Awal Polling : 2026-12-11 17:18:45
+2026-12-11 17:18:45 [INFO] [DataCollector]: [*] Next Polling : 2026-12-11 17:20:45 (Interval: 2 menit)
+2026-12-11 17:18:45 [INFO] [DataCollector]: Polling SW-2930F-HO (Aruba)...
+2026-12-11 17:18:45 [INFO] [DataCollector]: [SW-2930F-HO] Berhasil polling telemetri via SNMP v2c (192.168.1.10)
+2026-12-11 17:18:49 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-2930F-HO - HOST_DOWN returned to normal, but Alert #23 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-11 17:18:49 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-2930F-HO - HIGH_LATENCY returned to normal, but Alert #22 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-11 17:18:49 [INFO] [DataCollector]: Polling SW-S5735-CORNER (Huawei)...
+2026-12-11 17:18:49 [INFO] [DataCollector]: [SW-S5735-CORNER] Berhasil polling telemetri via SNMP v2c (192.168.1.155)
+2026-12-11 17:18:53 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-S5735-CORNER - HOST_DOWN returned to normal, but Alert #25 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-11 17:18:53 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-S5735-CORNER - HIGH_LATENCY returned to normal, but Alert #21 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-11 17:18:53 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-S5735-CORNER - PACKET_LOSS returned to normal, but Alert #26 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-11 17:18:53 [INFO] [DataCollector]: Polling FW-PA220-1 (Palo Alto)...
+2026-12-11 17:18:53 [INFO] [DataCollector]: [FW-PA220-1] Berhasil polling telemetri via SNMP v2c (192.168.1.11)
+2026-12-11 17:19:07 [INFO] [RuleEngine]: [RuleEngine] Metrics for FW-PA220-1 - HOST_DOWN returned to normal, but Alert #24 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-11 17:19:07 [INFO] [RuleEngine]: [RuleEngine] Metrics for FW-PA220-1 - HIGH_LATENCY returned to normal, but Alert #28 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-11 17:19:07 [INFO] [RuleEngine]: [RuleEngine] Metrics for FW-PA220-1 - PACKET_LOSS returned to normal, but Alert #27 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-11 17:19:14 [INFO] [DataCollector]: === END POLLING CYCLE (Durasi: 29.13s) ===
+2026-12-11 17:19:14 [INFO] [DataCollector]: [*] Awal Polling : 2026-12-11 17:18:45
+2026-12-11 17:19:14 [INFO] [DataCollector]: [*] Next Polling : 2026-12-11 17:20:45
+2026-12-11 17:20:45 [INFO] [DataCollector]: === START POLLING CYCLE ===
+2026-12-11 17:20:45 [INFO] [DataCollector]: [*] Awal Polling : 2026-12-11 17:20:45
+2026-12-11 17:20:45 [INFO] [DataCollector]: [*] Next Polling : 2026-12-11 17:22:45 (Interval: 2 menit)
+2026-12-11 17:20:45 [INFO] [DataCollector]: Polling SW-2930F-HO (Aruba)...
+2026-12-11 17:20:45 [INFO] [DataCollector]: [SW-2930F-HO] Berhasil polling telemetri via SNMP v2c (192.168.1.10)
+2026-12-11 17:20:49 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-2930F-HO - HOST_DOWN returned to normal, but Alert #23 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-11 17:20:49 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-2930F-HO - HIGH_LATENCY returned to normal, but Alert #22 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-11 17:20:49 [INFO] [DataCollector]: Polling SW-S5735-CORNER (Huawei)...
+2026-12-11 17:20:49 [INFO] [DataCollector]: [SW-S5735-CORNER] Berhasil polling telemetri via SNMP v2c (192.168.1.155)
+2026-12-11 17:20:53 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-S5735-CORNER - HOST_DOWN returned to normal, but Alert #25 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-11 17:20:53 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-S5735-CORNER - HIGH_LATENCY returned to normal, but Alert #21 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-11 17:20:53 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-S5735-CORNER - PACKET_LOSS returned to normal, but Alert #26 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-11 17:20:53 [INFO] [DataCollector]: Polling FW-PA220-1 (Palo Alto)...
+2026-12-11 17:20:53 [INFO] [DataCollector]: [FW-PA220-1] Berhasil polling telemetri via SNMP v2c (192.168.1.11)
+2026-12-11 17:21:08 [INFO] [RuleEngine]: [RuleEngine] Metrics for FW-PA220-1 - HOST_DOWN returned to normal, but Alert #24 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-11 17:21:08 [INFO] [RuleEngine]: [RuleEngine] Metrics for FW-PA220-1 - HIGH_LATENCY returned to normal, but Alert #28 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-11 17:21:08 [INFO] [RuleEngine]: [RuleEngine] Metrics for FW-PA220-1 - PACKET_LOSS returned to normal, but Alert #27 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-11 17:21:13 [INFO] [DataCollector]: === END POLLING CYCLE (Durasi: 28.01s) ===
+2026-12-11 17:21:13 [INFO] [DataCollector]: [*] Awal Polling : 2026-12-11 17:20:45
+2026-12-11 17:21:13 [INFO] [DataCollector]: [*] Next Polling : 2026-12-11 17:22:45
+2026-12-11 17:22:45 [INFO] [DataCollector]: === START POLLING CYCLE ===
+2026-12-11 17:22:45 [INFO] [DataCollector]: [*] Awal Polling : 2026-12-11 17:22:45
+2026-12-11 17:22:45 [INFO] [DataCollector]: [*] Next Polling : 2026-12-11 17:24:45 (Interval: 2 menit)
+2026-12-11 17:22:45 [INFO] [DataCollector]: Polling SW-2930F-HO (Aruba)...
+2026-12-11 17:22:45 [INFO] [DataCollector]: [SW-2930F-HO] Berhasil polling telemetri via SNMP v2c (192.168.1.10)
+2026-12-11 17:22:49 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-2930F-HO - HOST_DOWN returned to normal, but Alert #23 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-11 17:22:49 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-2930F-HO - HIGH_LATENCY returned to normal, but Alert #22 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-11 17:22:49 [INFO] [DataCollector]: Polling SW-S5735-CORNER (Huawei)...
+2026-12-11 17:22:49 [INFO] [DataCollector]: [SW-S5735-CORNER] Berhasil polling telemetri via SNMP v2c (192.168.1.155)
+2026-12-11 17:22:53 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-S5735-CORNER - HOST_DOWN returned to normal, but Alert #25 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-11 17:22:53 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-S5735-CORNER - HIGH_LATENCY returned to normal, but Alert #21 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-11 17:22:53 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-S5735-CORNER - PACKET_LOSS returned to normal, but Alert #26 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-11 17:22:53 [INFO] [DataCollector]: Polling FW-PA220-1 (Palo Alto)...
+2026-12-11 17:22:53 [INFO] [DataCollector]: [FW-PA220-1] Berhasil polling telemetri via SNMP v2c (192.168.1.11)
+2026-12-11 17:23:07 [INFO] [RuleEngine]: [RuleEngine] Metrics for FW-PA220-1 - HOST_DOWN returned to normal, but Alert #24 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-11 17:23:07 [INFO] [RuleEngine]: [RuleEngine] Metrics for FW-PA220-1 - HIGH_LATENCY returned to normal, but Alert #28 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-11 17:23:07 [INFO] [RuleEngine]: [RuleEngine] Metrics for FW-PA220-1 - PACKET_LOSS returned to normal, but Alert #27 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-11 17:23:11 [INFO] [DataCollector]: === END POLLING CYCLE (Durasi: 26.12s) ===
+2026-12-11 17:23:11 [INFO] [DataCollector]: [*] Awal Polling : 2026-12-11 17:22:45
+2026-12-11 17:23:11 [INFO] [DataCollector]: [*] Next Polling : 2026-12-11 17:24:45
+2026-12-11 17:24:45 [INFO] [DataCollector]: === START POLLING CYCLE ===
+2026-12-11 17:24:45 [INFO] [DataCollector]: [*] Awal Polling : 2026-12-11 17:24:45
+2026-12-11 17:24:45 [INFO] [DataCollector]: [*] Next Polling : 2026-12-11 17:26:45 (Interval: 2 menit)
+2026-12-11 17:24:45 [INFO] [DataCollector]: Polling SW-2930F-HO (Aruba)...
+2026-12-11 17:24:45 [INFO] [DataCollector]: [SW-2930F-HO] Berhasil polling telemetri via SNMP v2c (192.168.1.10)
+2026-12-11 17:24:49 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-2930F-HO - HOST_DOWN returned to normal, but Alert #23 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-11 17:24:49 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-2930F-HO - HIGH_LATENCY returned to normal, but Alert #22 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-11 17:24:49 [INFO] [DataCollector]: Polling SW-S5735-CORNER (Huawei)...
+2026-12-11 17:24:50 [INFO] [DataCollector]: [SW-S5735-CORNER] Berhasil polling telemetri via SNMP v2c (192.168.1.155)
+2026-12-11 17:24:54 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-S5735-CORNER - HOST_DOWN returned to normal, but Alert #25 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-11 17:24:54 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-S5735-CORNER - PACKET_LOSS returned to normal, but Alert #26 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-11 17:24:54 [INFO] [DataCollector]: Polling FW-PA220-1 (Palo Alto)...
+2026-12-11 17:24:54 [INFO] [DataCollector]: [FW-PA220-1] Berhasil polling telemetri via SNMP v2c (192.168.1.11)
+2026-12-11 17:25:07 [INFO] [RuleEngine]: [RuleEngine] Metrics for FW-PA220-1 - HOST_DOWN returned to normal, but Alert #24 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-11 17:25:07 [INFO] [RuleEngine]: [RuleEngine] Metrics for FW-PA220-1 - HIGH_LATENCY returned to normal, but Alert #28 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-11 17:25:07 [INFO] [RuleEngine]: [RuleEngine] Metrics for FW-PA220-1 - PACKET_LOSS returned to normal, but Alert #27 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-11 17:25:12 [INFO] [DataCollector]: === END POLLING CYCLE (Durasi: 27.01s) ===
+2026-12-11 17:25:12 [INFO] [DataCollector]: [*] Awal Polling : 2026-12-11 17:24:45
+2026-12-11 17:25:12 [INFO] [DataCollector]: [*] Next Polling : 2026-12-11 17:26:45
+2026-12-11 17:26:45 [INFO] [DataCollector]: === START POLLING CYCLE ===
+2026-12-11 17:26:45 [INFO] [DataCollector]: [*] Awal Polling : 2026-12-11 17:26:45
+2026-12-11 17:26:45 [INFO] [DataCollector]: [*] Next Polling : 2026-12-11 17:28:45 (Interval: 2 menit)
+2026-12-11 17:26:45 [INFO] [DataCollector]: Polling SW-2930F-HO (Aruba)...
+2026-12-11 17:26:45 [INFO] [DataCollector]: [SW-2930F-HO] Berhasil polling telemetri via SNMP v2c (192.168.1.10)
+2026-12-11 17:26:49 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-2930F-HO - HOST_DOWN returned to normal, but Alert #23 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-11 17:26:49 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-2930F-HO - HIGH_LATENCY returned to normal, but Alert #22 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-11 17:26:49 [INFO] [DataCollector]: Polling SW-S5735-CORNER (Huawei)...
+2026-12-11 17:26:49 [INFO] [DataCollector]: [SW-S5735-CORNER] Berhasil polling telemetri via SNMP v2c (192.168.1.155)
+2026-12-11 17:26:53 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-S5735-CORNER - HOST_DOWN returned to normal, but Alert #25 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-11 17:26:53 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-S5735-CORNER - PACKET_LOSS returned to normal, but Alert #26 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-11 17:26:53 [INFO] [DataCollector]: Polling FW-PA220-1 (Palo Alto)...
+2026-12-11 17:26:53 [INFO] [DataCollector]: [FW-PA220-1] Berhasil polling telemetri via SNMP v2c (192.168.1.11)
+2026-12-11 17:27:07 [INFO] [RuleEngine]: [RuleEngine] Metrics for FW-PA220-1 - HOST_DOWN returned to normal, but Alert #24 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-11 17:27:07 [INFO] [RuleEngine]: [RuleEngine] Metrics for FW-PA220-1 - HIGH_LATENCY returned to normal, but Alert #28 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-11 17:27:07 [INFO] [RuleEngine]: [RuleEngine] Metrics for FW-PA220-1 - PACKET_LOSS returned to normal, but Alert #27 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-11 17:27:13 [INFO] [DataCollector]: === END POLLING CYCLE (Durasi: 28.38s) ===
+2026-12-11 17:27:13 [INFO] [DataCollector]: [*] Awal Polling : 2026-12-11 17:26:45
+2026-12-11 17:27:13 [INFO] [DataCollector]: [*] Next Polling : 2026-12-11 17:28:45
+2026-12-11 17:28:45 [INFO] [DataCollector]: === START POLLING CYCLE ===
+2026-12-11 17:28:45 [INFO] [DataCollector]: [*] Awal Polling : 2026-12-11 17:28:45
+2026-12-11 17:28:45 [INFO] [DataCollector]: [*] Next Polling : 2026-12-11 17:30:45 (Interval: 2 menit)
+2026-12-11 17:28:45 [INFO] [DataCollector]: Polling SW-2930F-HO (Aruba)...
+2026-12-11 17:28:45 [INFO] [DataCollector]: [SW-2930F-HO] Berhasil polling telemetri via SNMP v2c (192.168.1.10)
+2026-12-11 17:28:49 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-2930F-HO - HOST_DOWN returned to normal, but Alert #23 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-11 17:28:49 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-2930F-HO - HIGH_LATENCY returned to normal, but Alert #22 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-11 17:28:49 [INFO] [DataCollector]: Polling SW-S5735-CORNER (Huawei)...
+2026-12-11 17:28:49 [INFO] [DataCollector]: [SW-S5735-CORNER] Berhasil polling telemetri via SNMP v2c (192.168.1.155)
+2026-12-11 17:28:53 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-S5735-CORNER - HOST_DOWN returned to normal, but Alert #25 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-11 17:28:53 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-S5735-CORNER - HIGH_LATENCY returned to normal, but Alert #21 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-11 17:28:53 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-S5735-CORNER - PACKET_LOSS returned to normal, but Alert #26 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-11 17:28:54 [INFO] [DataCollector]: Polling FW-PA220-1 (Palo Alto)...
+2026-12-11 17:28:54 [INFO] [DataCollector]: [FW-PA220-1] Berhasil polling telemetri via SNMP v2c (192.168.1.11)
+2026-12-11 17:29:07 [INFO] [RuleEngine]: [RuleEngine] Metrics for FW-PA220-1 - HOST_DOWN returned to normal, but Alert #24 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-11 17:29:07 [INFO] [RuleEngine]: [RuleEngine] Metrics for FW-PA220-1 - HIGH_LATENCY returned to normal, but Alert #28 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-11 17:29:07 [INFO] [RuleEngine]: [RuleEngine] Metrics for FW-PA220-1 - PACKET_LOSS returned to normal, but Alert #27 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-11 17:29:11 [INFO] [DataCollector]: === END POLLING CYCLE (Durasi: 26.61s) ===
+2026-12-11 17:29:11 [INFO] [DataCollector]: [*] Awal Polling : 2026-12-11 17:28:45
+2026-12-11 17:29:11 [INFO] [DataCollector]: [*] Next Polling : 2026-12-11 17:30:45
+2026-12-11 17:30:45 [INFO] [DataCollector]: === START POLLING CYCLE ===
+2026-12-11 17:30:45 [INFO] [DataCollector]: [*] Awal Polling : 2026-12-11 17:30:45
+2026-12-11 17:30:45 [INFO] [DataCollector]: [*] Next Polling : 2026-12-11 17:32:45 (Interval: 2 menit)
+2026-12-11 17:30:45 [INFO] [DataCollector]: Polling SW-2930F-HO (Aruba)...
+2026-12-11 17:30:45 [INFO] [DataCollector]: [SW-2930F-HO] Berhasil polling telemetri via SNMP v2c (192.168.1.10)
+2026-12-11 17:30:49 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-2930F-HO - HOST_DOWN returned to normal, but Alert #23 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-11 17:30:49 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-2930F-HO - HIGH_LATENCY returned to normal, but Alert #22 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-11 17:30:49 [INFO] [DataCollector]: Polling SW-S5735-CORNER (Huawei)...
+2026-12-11 17:30:49 [INFO] [DataCollector]: [SW-S5735-CORNER] Berhasil polling telemetri via SNMP v2c (192.168.1.155)
+2026-12-11 17:30:53 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-S5735-CORNER - HOST_DOWN returned to normal, but Alert #25 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-11 17:30:53 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-S5735-CORNER - HIGH_LATENCY returned to normal, but Alert #21 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-11 17:30:53 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-S5735-CORNER - PACKET_LOSS returned to normal, but Alert #26 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-11 17:30:53 [INFO] [DataCollector]: Polling FW-PA220-1 (Palo Alto)...
+2026-12-11 17:30:53 [INFO] [DataCollector]: [FW-PA220-1] Berhasil polling telemetri via SNMP v2c (192.168.1.11)
+2026-12-11 17:31:06 [INFO] [RuleEngine]: [RuleEngine] Metrics for FW-PA220-1 - HOST_DOWN returned to normal, but Alert #24 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-11 17:31:06 [INFO] [RuleEngine]: [RuleEngine] Metrics for FW-PA220-1 - HIGH_LATENCY returned to normal, but Alert #28 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-11 17:31:06 [INFO] [RuleEngine]: [RuleEngine] Metrics for FW-PA220-1 - PACKET_LOSS returned to normal, but Alert #27 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-11 17:31:11 [INFO] [DataCollector]: === END POLLING CYCLE (Durasi: 26.13s) ===
+2026-12-11 17:31:11 [INFO] [DataCollector]: [*] Awal Polling : 2026-12-11 17:30:45
+2026-12-11 17:31:11 [INFO] [DataCollector]: [*] Next Polling : 2026-12-11 17:32:45
+2026-12-11 17:32:45 [INFO] [DataCollector]: === START POLLING CYCLE ===
+2026-12-11 17:32:45 [INFO] [DataCollector]: [*] Awal Polling : 2026-12-11 17:32:45
+2026-12-11 17:32:45 [INFO] [DataCollector]: [*] Next Polling : 2026-12-11 17:34:45 (Interval: 2 menit)
+2026-12-11 17:32:45 [INFO] [DataCollector]: Polling SW-2930F-HO (Aruba)...
+2026-12-11 17:32:45 [INFO] [DataCollector]: [SW-2930F-HO] Berhasil polling telemetri via SNMP v2c (192.168.1.10)
+2026-12-11 17:32:49 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-2930F-HO - HOST_DOWN returned to normal, but Alert #23 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-11 17:32:49 [INFO] [DataCollector]: Polling SW-S5735-CORNER (Huawei)...
+2026-12-11 17:32:49 [INFO] [DataCollector]: [SW-S5735-CORNER] Berhasil polling telemetri via SNMP v2c (192.168.1.155)
+2026-12-11 17:32:53 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-S5735-CORNER - HOST_DOWN returned to normal, but Alert #25 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-11 17:32:53 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-S5735-CORNER - HIGH_LATENCY returned to normal, but Alert #21 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-11 17:32:53 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-S5735-CORNER - PACKET_LOSS returned to normal, but Alert #26 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-11 17:32:53 [INFO] [DataCollector]: Polling FW-PA220-1 (Palo Alto)...
+2026-12-11 17:32:53 [INFO] [DataCollector]: [FW-PA220-1] Berhasil polling telemetri via SNMP v2c (192.168.1.11)
+2026-12-11 17:33:11 [INFO] [RuleEngine]: [RuleEngine] Metrics for FW-PA220-1 - HOST_DOWN returned to normal, but Alert #24 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-11 17:33:11 [INFO] [RuleEngine]: [RuleEngine] Metrics for FW-PA220-1 - HIGH_LATENCY returned to normal, but Alert #28 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-11 17:33:11 [INFO] [RuleEngine]: [RuleEngine] Metrics for FW-PA220-1 - PACKET_LOSS returned to normal, but Alert #27 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-11 17:33:15 [INFO] [DataCollector]: === END POLLING CYCLE (Durasi: 30.67s) ===
+2026-12-11 17:33:15 [INFO] [DataCollector]: [*] Awal Polling : 2026-12-11 17:32:45
+2026-12-11 17:33:15 [INFO] [DataCollector]: [*] Next Polling : 2026-12-11 17:34:45
+2026-12-11 17:34:45 [INFO] [DataCollector]: === START POLLING CYCLE ===
+2026-12-11 17:34:45 [INFO] [DataCollector]: [*] Awal Polling : 2026-12-11 17:34:45
+2026-12-11 17:34:45 [INFO] [DataCollector]: [*] Next Polling : 2026-12-11 17:36:45 (Interval: 2 menit)
+2026-12-11 17:34:45 [INFO] [DataCollector]: Polling SW-2930F-HO (Aruba)...
+2026-12-11 17:34:45 [INFO] [DataCollector]: [SW-2930F-HO] Berhasil polling telemetri via SNMP v2c (192.168.1.10)
+2026-12-11 17:34:49 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-2930F-HO - HOST_DOWN returned to normal, but Alert #23 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-11 17:34:49 [INFO] [DataCollector]: Polling SW-S5735-CORNER (Huawei)...
+2026-12-11 17:34:49 [INFO] [DataCollector]: [SW-S5735-CORNER] Berhasil polling telemetri via SNMP v2c (192.168.1.155)
+2026-12-11 17:34:53 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-S5735-CORNER - HOST_DOWN returned to normal, but Alert #25 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-11 17:34:53 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-S5735-CORNER - HIGH_LATENCY returned to normal, but Alert #21 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-11 17:34:53 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-S5735-CORNER - PACKET_LOSS returned to normal, but Alert #26 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-11 17:34:53 [INFO] [DataCollector]: Polling FW-PA220-1 (Palo Alto)...
+2026-12-11 17:34:53 [INFO] [DataCollector]: [FW-PA220-1] Berhasil polling telemetri via SNMP v2c (192.168.1.11)
+2026-12-11 17:35:08 [INFO] [RuleEngine]: [RuleEngine] Metrics for FW-PA220-1 - HOST_DOWN returned to normal, but Alert #24 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-11 17:35:08 [INFO] [RuleEngine]: [RuleEngine] Metrics for FW-PA220-1 - PACKET_LOSS returned to normal, but Alert #27 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-11 17:35:17 [INFO] [DataCollector]: === END POLLING CYCLE (Durasi: 31.97s) ===
+2026-12-11 17:35:17 [INFO] [DataCollector]: [*] Awal Polling : 2026-12-11 17:34:45
+2026-12-11 17:35:17 [INFO] [DataCollector]: [*] Next Polling : 2026-12-11 17:36:45
+2026-12-11 17:36:45 [INFO] [DataCollector]: === START POLLING CYCLE ===
+2026-12-11 17:36:45 [INFO] [DataCollector]: [*] Awal Polling : 2026-12-11 17:36:45
+2026-12-11 17:36:45 [INFO] [DataCollector]: [*] Next Polling : 2026-12-11 17:38:45 (Interval: 2 menit)
+2026-12-11 17:36:45 [INFO] [DataCollector]: Polling SW-2930F-HO (Aruba)...
+2026-12-11 17:36:45 [INFO] [DataCollector]: [SW-2930F-HO] Berhasil polling telemetri via SNMP v2c (192.168.1.10)
+2026-12-11 17:36:49 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-2930F-HO - HOST_DOWN returned to normal, but Alert #23 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-11 17:36:49 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-2930F-HO - HIGH_LATENCY returned to normal, but Alert #22 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-11 17:36:49 [INFO] [DataCollector]: Polling SW-S5735-CORNER (Huawei)...
+2026-12-11 17:36:49 [INFO] [DataCollector]: [SW-S5735-CORNER] Berhasil polling telemetri via SNMP v2c (192.168.1.155)
+2026-12-11 17:36:53 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-S5735-CORNER - HOST_DOWN returned to normal, but Alert #25 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-11 17:36:53 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-S5735-CORNER - PACKET_LOSS returned to normal, but Alert #26 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-11 17:36:53 [INFO] [DataCollector]: Polling FW-PA220-1 (Palo Alto)...
+2026-12-11 17:36:53 [INFO] [DataCollector]: [FW-PA220-1] Berhasil polling telemetri via SNMP v2c (192.168.1.11)
+2026-12-11 17:37:07 [INFO] [RuleEngine]: [RuleEngine] Metrics for FW-PA220-1 - HOST_DOWN returned to normal, but Alert #24 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-11 17:37:07 [INFO] [RuleEngine]: [RuleEngine] Metrics for FW-PA220-1 - HIGH_LATENCY returned to normal, but Alert #28 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-11 17:37:07 [INFO] [RuleEngine]: [RuleEngine] Metrics for FW-PA220-1 - PACKET_LOSS returned to normal, but Alert #27 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-11 17:37:12 [INFO] [DataCollector]: === END POLLING CYCLE (Durasi: 27.12s) ===
+2026-12-11 17:37:12 [INFO] [DataCollector]: [*] Awal Polling : 2026-12-11 17:36:45
+2026-12-11 17:37:12 [INFO] [DataCollector]: [*] Next Polling : 2026-12-11 17:38:45
+2026-12-11 17:38:45 [INFO] [DataCollector]: === START POLLING CYCLE ===
+2026-12-11 17:38:45 [INFO] [DataCollector]: [*] Awal Polling : 2026-12-11 17:38:45
+2026-12-11 17:38:45 [INFO] [DataCollector]: [*] Next Polling : 2026-12-11 17:40:45 (Interval: 2 menit)
+2026-12-11 17:38:45 [INFO] [DataCollector]: Polling SW-2930F-HO (Aruba)...
+2026-12-11 17:38:45 [INFO] [DataCollector]: [SW-2930F-HO] Berhasil polling telemetri via SNMP v2c (192.168.1.10)
+2026-12-11 17:38:49 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-2930F-HO - HOST_DOWN returned to normal, but Alert #23 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-11 17:38:49 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-2930F-HO - HIGH_LATENCY returned to normal, but Alert #22 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-11 17:38:49 [INFO] [DataCollector]: Polling SW-S5735-CORNER (Huawei)...
+2026-12-11 17:38:49 [INFO] [DataCollector]: [SW-S5735-CORNER] Berhasil polling telemetri via SNMP v2c (192.168.1.155)
+2026-12-11 17:38:53 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-S5735-CORNER - HOST_DOWN returned to normal, but Alert #25 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-11 17:38:53 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-S5735-CORNER - HIGH_LATENCY returned to normal, but Alert #21 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-11 17:38:53 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-S5735-CORNER - PACKET_LOSS returned to normal, but Alert #26 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-11 17:38:53 [INFO] [DataCollector]: Polling FW-PA220-1 (Palo Alto)...
+2026-12-11 17:38:53 [INFO] [DataCollector]: [FW-PA220-1] Berhasil polling telemetri via SNMP v2c (192.168.1.11)
+2026-12-11 17:39:06 [INFO] [RuleEngine]: [RuleEngine] Metrics for FW-PA220-1 - HOST_DOWN returned to normal, but Alert #24 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-11 17:39:06 [INFO] [RuleEngine]: [RuleEngine] Metrics for FW-PA220-1 - HIGH_LATENCY returned to normal, but Alert #28 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-11 17:39:06 [INFO] [RuleEngine]: [RuleEngine] Metrics for FW-PA220-1 - PACKET_LOSS returned to normal, but Alert #27 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-11 17:39:10 [INFO] [DataCollector]: === END POLLING CYCLE (Durasi: 25.40s) ===
+2026-12-11 17:39:10 [INFO] [DataCollector]: [*] Awal Polling : 2026-12-11 17:38:45
+2026-12-11 17:39:10 [INFO] [DataCollector]: [*] Next Polling : 2026-12-11 17:40:45
+2026-12-11 17:40:45 [INFO] [DataCollector]: === START POLLING CYCLE ===
+2026-12-11 17:40:45 [INFO] [DataCollector]: [*] Awal Polling : 2026-12-11 17:40:45
+2026-12-11 17:40:45 [INFO] [DataCollector]: [*] Next Polling : 2026-12-11 17:42:45 (Interval: 2 menit)
+2026-12-11 17:40:45 [INFO] [DataCollector]: Polling SW-2930F-HO (Aruba)...
+2026-12-11 17:40:45 [INFO] [DataCollector]: [SW-2930F-HO] Berhasil polling telemetri via SNMP v2c (192.168.1.10)
+2026-12-11 17:40:49 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-2930F-HO - HOST_DOWN returned to normal, but Alert #23 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-11 17:40:49 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-2930F-HO - HIGH_LATENCY returned to normal, but Alert #22 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-11 17:40:49 [INFO] [DataCollector]: Polling SW-S5735-CORNER (Huawei)...
+2026-12-11 17:40:49 [INFO] [DataCollector]: [SW-S5735-CORNER] Berhasil polling telemetri via SNMP v2c (192.168.1.155)
+2026-12-11 17:40:53 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-S5735-CORNER - HOST_DOWN returned to normal, but Alert #25 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-11 17:40:53 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-S5735-CORNER - HIGH_LATENCY returned to normal, but Alert #21 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-11 17:40:53 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-S5735-CORNER - PACKET_LOSS returned to normal, but Alert #26 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-11 17:40:53 [INFO] [DataCollector]: Polling FW-PA220-1 (Palo Alto)...
+2026-12-11 17:40:53 [INFO] [DataCollector]: [FW-PA220-1] Berhasil polling telemetri via SNMP v2c (192.168.1.11)
+2026-12-11 17:41:05 [INFO] [RuleEngine]: [RuleEngine] Metrics for FW-PA220-1 - HOST_DOWN returned to normal, but Alert #24 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-11 17:41:05 [INFO] [RuleEngine]: [RuleEngine] Metrics for FW-PA220-1 - HIGH_LATENCY returned to normal, but Alert #28 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-11 17:41:05 [INFO] [RuleEngine]: [RuleEngine] Metrics for FW-PA220-1 - PACKET_LOSS returned to normal, but Alert #27 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-11 17:41:10 [INFO] [DataCollector]: === END POLLING CYCLE (Durasi: 25.15s) ===
+2026-12-11 17:41:10 [INFO] [DataCollector]: [*] Awal Polling : 2026-12-11 17:40:45
+2026-12-11 17:41:10 [INFO] [DataCollector]: [*] Next Polling : 2026-12-11 17:42:45
+2026-12-11 17:42:45 [INFO] [DataCollector]: === START POLLING CYCLE ===
+2026-12-11 17:42:45 [INFO] [DataCollector]: [*] Awal Polling : 2026-12-11 17:42:45
+2026-12-11 17:42:45 [INFO] [DataCollector]: [*] Next Polling : 2026-12-11 17:44:45 (Interval: 2 menit)
+2026-12-11 17:42:45 [INFO] [DataCollector]: Polling SW-2930F-HO (Aruba)...
+2026-12-11 17:42:45 [INFO] [DataCollector]: [SW-2930F-HO] Berhasil polling telemetri via SNMP v2c (192.168.1.10)
+2026-12-11 17:42:49 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-2930F-HO - HOST_DOWN returned to normal, but Alert #23 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-11 17:42:49 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-2930F-HO - HIGH_LATENCY returned to normal, but Alert #22 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-11 17:42:49 [INFO] [DataCollector]: Polling SW-S5735-CORNER (Huawei)...
+2026-12-11 17:42:49 [INFO] [DataCollector]: [SW-S5735-CORNER] Berhasil polling telemetri via SNMP v2c (192.168.1.155)
+2026-12-11 17:42:53 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-S5735-CORNER - HOST_DOWN returned to normal, but Alert #25 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-11 17:42:53 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-S5735-CORNER - HIGH_LATENCY returned to normal, but Alert #21 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-11 17:42:53 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-S5735-CORNER - PACKET_LOSS returned to normal, but Alert #26 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-11 17:42:53 [INFO] [DataCollector]: Polling FW-PA220-1 (Palo Alto)...
+2026-12-11 17:42:53 [INFO] [DataCollector]: [FW-PA220-1] Berhasil polling telemetri via SNMP v2c (192.168.1.11)
+2026-12-11 17:43:07 [INFO] [RuleEngine]: [RuleEngine] Metrics for FW-PA220-1 - HOST_DOWN returned to normal, but Alert #24 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-11 17:43:07 [INFO] [RuleEngine]: [RuleEngine] Metrics for FW-PA220-1 - PACKET_LOSS returned to normal, but Alert #27 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-11 17:43:11 [INFO] [DataCollector]: === END POLLING CYCLE (Durasi: 26.56s) ===
+2026-12-11 17:43:11 [INFO] [DataCollector]: [*] Awal Polling : 2026-12-11 17:42:45
+2026-12-11 17:43:11 [INFO] [DataCollector]: [*] Next Polling : 2026-12-11 17:44:45
+2026-12-11 17:54:45 [INFO] [DataCollector]: === START POLLING CYCLE ===
+2026-12-11 17:54:45 [INFO] [DataCollector]: [*] Awal Polling : 2026-12-11 17:54:45
+2026-12-11 17:54:45 [INFO] [DataCollector]: [*] Next Polling : 2026-12-11 17:56:45 (Interval: 2 menit)
+2026-12-11 17:54:45 [INFO] [DataCollector]: Polling SW-2930F-HO (Aruba)...
+2026-12-11 17:54:45 [INFO] [DataCollector]: [SW-2930F-HO] Berhasil polling telemetri via SNMP v2c (192.168.1.10)
+2026-12-11 17:54:49 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-2930F-HO - HOST_DOWN returned to normal, but Alert #23 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-11 17:54:49 [INFO] [DataCollector]: Polling SW-S5735-CORNER (Huawei)...
+2026-12-11 17:54:49 [INFO] [DataCollector]: [SW-S5735-CORNER] Berhasil polling telemetri via SNMP v2c (192.168.1.155)
+2026-12-11 17:54:53 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-S5735-CORNER - HOST_DOWN returned to normal, but Alert #25 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-11 17:54:53 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-S5735-CORNER - PACKET_LOSS returned to normal, but Alert #26 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-11 17:54:53 [INFO] [DataCollector]: Polling FW-PA220-1 (Palo Alto)...
+2026-12-11 17:54:53 [INFO] [DataCollector]: [FW-PA220-1] Berhasil polling telemetri via SNMP v2c (192.168.1.11)
+2026-12-11 17:55:06 [INFO] [RuleEngine]: [RuleEngine] Metrics for FW-PA220-1 - HOST_DOWN returned to normal, but Alert #24 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-11 17:55:06 [INFO] [RuleEngine]: [RuleEngine] Metrics for FW-PA220-1 - HIGH_LATENCY returned to normal, but Alert #28 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-11 17:55:06 [INFO] [RuleEngine]: [RuleEngine] Metrics for FW-PA220-1 - PACKET_LOSS returned to normal, but Alert #27 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-11 17:55:10 [INFO] [DataCollector]: === END POLLING CYCLE (Durasi: 25.47s) ===
+2026-12-11 17:55:10 [INFO] [DataCollector]: [*] Awal Polling : 2026-12-11 17:54:45
+2026-12-11 17:55:10 [INFO] [DataCollector]: [*] Next Polling : 2026-12-11 17:56:45
+2026-12-11 17:56:45 [INFO] [DataCollector]: === START POLLING CYCLE ===
+2026-12-11 17:56:45 [INFO] [DataCollector]: [*] Awal Polling : 2026-12-11 17:56:45
+2026-12-11 17:56:45 [INFO] [DataCollector]: [*] Next Polling : 2026-12-11 17:58:45 (Interval: 2 menit)
+2026-12-11 17:56:45 [INFO] [DataCollector]: Polling SW-2930F-HO (Aruba)...
+2026-12-11 17:56:45 [INFO] [DataCollector]: [SW-2930F-HO] Berhasil polling telemetri via SNMP v2c (192.168.1.10)
+2026-12-11 17:56:49 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-2930F-HO - HOST_DOWN returned to normal, but Alert #23 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-11 17:56:49 [INFO] [DataCollector]: Polling SW-S5735-CORNER (Huawei)...
+2026-12-11 17:56:49 [INFO] [DataCollector]: [SW-S5735-CORNER] Berhasil polling telemetri via SNMP v2c (192.168.1.155)
+2026-12-11 17:56:53 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-S5735-CORNER - HOST_DOWN returned to normal, but Alert #25 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-11 17:56:53 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-S5735-CORNER - HIGH_LATENCY returned to normal, but Alert #21 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-11 17:56:53 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-S5735-CORNER - PACKET_LOSS returned to normal, but Alert #26 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-11 17:56:53 [INFO] [DataCollector]: Polling FW-PA220-1 (Palo Alto)...
+2026-12-11 17:56:53 [INFO] [DataCollector]: [FW-PA220-1] Berhasil polling telemetri via SNMP v2c (192.168.1.11)
+2026-12-11 17:57:06 [INFO] [RuleEngine]: [RuleEngine] Metrics for FW-PA220-1 - HOST_DOWN returned to normal, but Alert #24 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-11 17:57:06 [INFO] [RuleEngine]: [RuleEngine] Metrics for FW-PA220-1 - HIGH_LATENCY returned to normal, but Alert #28 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-11 17:57:06 [INFO] [RuleEngine]: [RuleEngine] Metrics for FW-PA220-1 - PACKET_LOSS returned to normal, but Alert #27 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-11 17:57:10 [INFO] [DataCollector]: === END POLLING CYCLE (Durasi: 25.48s) ===
+2026-12-11 17:57:10 [INFO] [DataCollector]: [*] Awal Polling : 2026-12-11 17:56:45
+2026-12-11 17:57:10 [INFO] [DataCollector]: [*] Next Polling : 2026-12-11 17:58:45
+2026-12-11 17:58:19 [INFO] [DataCollector]: Data Collector dihentikan.
+2026-12-14 10:16:35 [INFO] [DataCollector]: Job pencadangan harian terdaftar: setiap pukul 02:00 WIB.
+2026-12-14 10:16:35 [INFO] [DataCollector]: [Housekeeping] Berhasil menghapus 934 baris log device dan 235 baris log WAN lama (> 30 hari).
+2026-12-14 10:16:35 [INFO] [DataCollector]: [Housekeeping] Berhasil menghapus 18 baris insiden lama (> 30 hari) dari incident_logs.
+2026-12-14 10:16:35 [INFO] [BackupService]: [Housekeeping] Safety Net Aktif: Melewati penghapusan backup Config ID 29 (FW-PA220-1) karena merupakan salinan konfigurasi terakhir untuk Disaster Recovery.
+2026-12-14 10:16:35 [INFO] [BackupService]: [Housekeeping] Safety Net Aktif: Melewati penghapusan backup Config ID 46 (SW-S5735-CORNER) karena merupakan salinan konfigurasi terakhir untuk Disaster Recovery.
+2026-12-14 10:16:35 [INFO] [BackupService]: [Housekeeping] Retensi Backup & Log Audit berhasil dieksekusi: 4 record database & 4 berkas fisik dihapus (> 30 hari). 2 konfigurasi dilindungi Safety Net.
+2026-12-14 10:16:35 [INFO] [DataCollector]: === START POLLING CYCLE ===
+2026-12-14 10:16:35 [INFO] [DataCollector]: [*] Awal Polling : 2026-12-14 10:16:35
+2026-12-14 10:16:35 [INFO] [DataCollector]: [*] Next Polling : 2026-12-14 10:18:34 (Interval: 2 menit)
+2026-12-14 10:16:35 [INFO] [DataCollector]: Polling SW-2930F-HO (Aruba)...
+2026-12-14 10:16:35 [INFO] [DataCollector]: [SW-2930F-HO] Berhasil polling telemetri via SNMP v2c (192.168.1.10)
+2026-12-14 10:16:39 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-2930F-HO - HOST_DOWN returned to normal, but Alert #23 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-14 10:16:39 [INFO] [DataCollector]: Polling SW-S5735-CORNER (Huawei)...
+2026-12-14 10:16:40 [INFO] [DataCollector]: [SW-S5735-CORNER] Berhasil polling telemetri via SNMP v2c (192.168.1.155)
+2026-12-14 10:16:44 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-S5735-CORNER - HOST_DOWN returned to normal, but Alert #25 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-14 10:16:44 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-S5735-CORNER - PACKET_LOSS returned to normal, but Alert #26 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-14 10:16:44 [INFO] [DataCollector]: Polling FW-PA220-1 (Palo Alto)...
+2026-12-14 10:16:44 [INFO] [DataCollector]: [FW-PA220-1] Berhasil polling telemetri via SNMP v2c (192.168.1.11)
+2026-12-14 10:17:00 [INFO] [RuleEngine]: [RuleEngine] Metrics for FW-PA220-1 - HOST_DOWN returned to normal, but Alert #24 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-14 10:17:00 [INFO] [RuleEngine]: [RuleEngine] Metrics for FW-PA220-1 - PACKET_LOSS returned to normal, but Alert #27 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-14 10:17:03 [INFO] [DataCollector]: === END POLLING CYCLE (Durasi: 28.52s) ===
+2026-12-14 10:17:03 [INFO] [DataCollector]: [*] Awal Polling : 2026-12-14 10:16:35
+2026-12-14 10:17:03 [INFO] [DataCollector]: [*] Next Polling : 2026-12-14 10:18:34
+2026-12-14 10:17:03 [INFO] [DataCollector]: Scheduler berjalan. Menunggu jadwal polling (tiap 2 mnt, Next Polling: 2026-12-14 10:18:34) & housekeeping (tiap 00:00)...
+2026-12-14 10:18:34 [INFO] [DataCollector]: === START POLLING CYCLE ===
+2026-12-14 10:18:34 [INFO] [DataCollector]: [*] Awal Polling : 2026-12-14 10:18:34
+2026-12-14 10:18:34 [INFO] [DataCollector]: [*] Next Polling : 2026-12-14 10:20:34 (Interval: 2 menit)
+2026-12-14 10:18:34 [INFO] [DataCollector]: Polling SW-2930F-HO (Aruba)...
+2026-12-14 10:18:34 [INFO] [DataCollector]: [SW-2930F-HO] Berhasil polling telemetri via SNMP v2c (192.168.1.10)
+2026-12-14 10:18:38 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-2930F-HO - HOST_DOWN returned to normal, but Alert #23 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-14 10:18:38 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-2930F-HO - HIGH_LATENCY returned to normal, but Alert #22 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-14 10:18:38 [INFO] [DataCollector]: Polling SW-S5735-CORNER (Huawei)...
+2026-12-14 10:18:38 [INFO] [DataCollector]: [SW-S5735-CORNER] Berhasil polling telemetri via SNMP v2c (192.168.1.155)
+2026-12-14 10:18:42 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-S5735-CORNER - HOST_DOWN returned to normal, but Alert #25 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-14 10:18:42 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-S5735-CORNER - HIGH_LATENCY returned to normal, but Alert #21 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-14 10:18:42 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-S5735-CORNER - PACKET_LOSS returned to normal, but Alert #26 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-14 10:18:42 [INFO] [DataCollector]: Polling FW-PA220-1 (Palo Alto)...
+2026-12-14 10:18:42 [INFO] [DataCollector]: [FW-PA220-1] Berhasil polling telemetri via SNMP v2c (192.168.1.11)
+2026-12-14 10:18:57 [INFO] [RuleEngine]: [RuleEngine] Metrics for FW-PA220-1 - HOST_DOWN returned to normal, but Alert #24 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-14 10:18:57 [INFO] [RuleEngine]: [RuleEngine] Metrics for FW-PA220-1 - PACKET_LOSS returned to normal, but Alert #27 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-14 10:19:01 [INFO] [DataCollector]: === END POLLING CYCLE (Durasi: 27.15s) ===
+2026-12-14 10:19:01 [INFO] [DataCollector]: [*] Awal Polling : 2026-12-14 10:18:34
+2026-12-14 10:19:01 [INFO] [DataCollector]: [*] Next Polling : 2026-12-14 10:20:34
+2026-12-14 10:20:34 [INFO] [DataCollector]: === START POLLING CYCLE ===
+2026-12-14 10:20:34 [INFO] [DataCollector]: [*] Awal Polling : 2026-12-14 10:20:34
+2026-12-14 10:20:34 [INFO] [DataCollector]: [*] Next Polling : 2026-12-14 10:22:34 (Interval: 2 menit)
+2026-12-14 10:20:34 [INFO] [DataCollector]: Polling SW-2930F-HO (Aruba)...
+2026-12-14 10:20:34 [INFO] [DataCollector]: [SW-2930F-HO] Berhasil polling telemetri via SNMP v2c (192.168.1.10)
+2026-12-14 10:20:38 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-2930F-HO - HOST_DOWN returned to normal, but Alert #23 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-14 10:20:38 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-2930F-HO - HIGH_LATENCY returned to normal, but Alert #22 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-14 10:20:38 [INFO] [DataCollector]: Polling SW-S5735-CORNER (Huawei)...
+2026-12-14 10:20:38 [INFO] [DataCollector]: [SW-S5735-CORNER] Berhasil polling telemetri via SNMP v2c (192.168.1.155)
+2026-12-14 10:20:42 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-S5735-CORNER - HOST_DOWN returned to normal, but Alert #25 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-14 10:20:42 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-S5735-CORNER - PACKET_LOSS returned to normal, but Alert #26 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-14 10:20:42 [INFO] [DataCollector]: Polling FW-PA220-1 (Palo Alto)...
+2026-12-14 10:20:43 [INFO] [DataCollector]: [FW-PA220-1] Berhasil polling telemetri via SNMP v2c (192.168.1.11)
+2026-12-14 10:20:58 [INFO] [RuleEngine]: [RuleEngine] Metrics for FW-PA220-1 - HOST_DOWN returned to normal, but Alert #24 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-14 10:20:58 [INFO] [RuleEngine]: [RuleEngine] Metrics for FW-PA220-1 - HIGH_LATENCY returned to normal, but Alert #28 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-14 10:20:58 [INFO] [RuleEngine]: [RuleEngine] Metrics for FW-PA220-1 - PACKET_LOSS returned to normal, but Alert #27 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-14 10:21:01 [INFO] [DataCollector]: === END POLLING CYCLE (Durasi: 27.72s) ===
+2026-12-14 10:21:01 [INFO] [DataCollector]: [*] Awal Polling : 2026-12-14 10:20:34
+2026-12-14 10:21:01 [INFO] [DataCollector]: [*] Next Polling : 2026-12-14 10:22:34
+2026-12-14 10:22:34 [INFO] [DataCollector]: === START POLLING CYCLE ===
+2026-12-14 10:22:34 [INFO] [DataCollector]: [*] Awal Polling : 2026-12-14 10:22:34
+2026-12-14 10:22:34 [INFO] [DataCollector]: [*] Next Polling : 2026-12-14 10:24:34 (Interval: 2 menit)
+2026-12-14 10:22:34 [INFO] [DataCollector]: Polling SW-2930F-HO (Aruba)...
+2026-12-14 10:22:34 [INFO] [DataCollector]: [SW-2930F-HO] Berhasil polling telemetri via SNMP v2c (192.168.1.10)
+2026-12-14 10:22:38 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-2930F-HO - HOST_DOWN returned to normal, but Alert #23 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-14 10:22:38 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-2930F-HO - HIGH_LATENCY returned to normal, but Alert #22 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-14 10:22:38 [INFO] [DataCollector]: Polling SW-S5735-CORNER (Huawei)...
+2026-12-14 10:22:38 [INFO] [DataCollector]: [SW-S5735-CORNER] Berhasil polling telemetri via SNMP v2c (192.168.1.155)
+2026-12-14 10:22:42 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-S5735-CORNER - HOST_DOWN returned to normal, but Alert #25 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-14 10:22:42 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-S5735-CORNER - HIGH_LATENCY returned to normal, but Alert #21 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-14 10:22:42 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-S5735-CORNER - PACKET_LOSS returned to normal, but Alert #26 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-14 10:22:42 [INFO] [DataCollector]: Polling FW-PA220-1 (Palo Alto)...
+2026-12-14 10:22:42 [INFO] [DataCollector]: [FW-PA220-1] Berhasil polling telemetri via SNMP v2c (192.168.1.11)
+2026-12-14 10:22:54 [INFO] [RuleEngine]: [RuleEngine] Metrics for FW-PA220-1 - HOST_DOWN returned to normal, but Alert #24 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-14 10:22:54 [INFO] [RuleEngine]: [RuleEngine] Metrics for FW-PA220-1 - HIGH_LATENCY returned to normal, but Alert #28 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-14 10:22:55 [INFO] [RuleEngine]: [RuleEngine] Metrics for FW-PA220-1 - PACKET_LOSS returned to normal, but Alert #27 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-14 10:22:58 [INFO] [DataCollector]: === END POLLING CYCLE (Durasi: 24.26s) ===
+2026-12-14 10:22:58 [INFO] [DataCollector]: [*] Awal Polling : 2026-12-14 10:22:34
+2026-12-14 10:22:58 [INFO] [DataCollector]: [*] Next Polling : 2026-12-14 10:24:34
+2026-12-14 10:24:34 [INFO] [DataCollector]: === START POLLING CYCLE ===
+2026-12-14 10:24:34 [INFO] [DataCollector]: [*] Awal Polling : 2026-12-14 10:24:34
+2026-12-14 10:24:34 [INFO] [DataCollector]: [*] Next Polling : 2026-12-14 10:26:34 (Interval: 2 menit)
+2026-12-14 10:24:34 [INFO] [DataCollector]: Polling SW-2930F-HO (Aruba)...
+2026-12-14 10:24:34 [INFO] [DataCollector]: [SW-2930F-HO] Berhasil polling telemetri via SNMP v2c (192.168.1.10)
+2026-12-14 10:24:38 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-2930F-HO - HOST_DOWN returned to normal, but Alert #23 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-14 10:24:38 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-2930F-HO - HIGH_LATENCY returned to normal, but Alert #22 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-14 10:24:38 [INFO] [DataCollector]: Polling SW-S5735-CORNER (Huawei)...
+2026-12-14 10:24:38 [INFO] [DataCollector]: [SW-S5735-CORNER] Berhasil polling telemetri via SNMP v2c (192.168.1.155)
+2026-12-14 10:24:42 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-S5735-CORNER - HOST_DOWN returned to normal, but Alert #25 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-14 10:24:42 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-S5735-CORNER - HIGH_LATENCY returned to normal, but Alert #21 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-14 10:24:42 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-S5735-CORNER - PACKET_LOSS returned to normal, but Alert #26 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-14 10:24:42 [INFO] [DataCollector]: Polling FW-PA220-1 (Palo Alto)...
+2026-12-14 10:24:42 [INFO] [DataCollector]: [FW-PA220-1] Berhasil polling telemetri via SNMP v2c (192.168.1.11)
+2026-12-14 10:24:55 [INFO] [RuleEngine]: [RuleEngine] Metrics for FW-PA220-1 - HOST_DOWN returned to normal, but Alert #24 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-14 10:24:55 [INFO] [RuleEngine]: [RuleEngine] Metrics for FW-PA220-1 - HIGH_LATENCY returned to normal, but Alert #28 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-14 10:24:55 [INFO] [RuleEngine]: [RuleEngine] Metrics for FW-PA220-1 - PACKET_LOSS returned to normal, but Alert #27 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-14 10:24:58 [INFO] [DataCollector]: === END POLLING CYCLE (Durasi: 24.41s) ===
+2026-12-14 10:24:58 [INFO] [DataCollector]: [*] Awal Polling : 2026-12-14 10:24:34
+2026-12-14 10:24:58 [INFO] [DataCollector]: [*] Next Polling : 2026-12-14 10:26:34
+2026-12-14 10:26:34 [INFO] [DataCollector]: === START POLLING CYCLE ===
+2026-12-14 10:26:34 [INFO] [DataCollector]: [*] Awal Polling : 2026-12-14 10:26:34
+2026-12-14 10:26:34 [INFO] [DataCollector]: [*] Next Polling : 2026-12-14 10:28:34 (Interval: 2 menit)
+2026-12-14 10:26:34 [INFO] [DataCollector]: Polling SW-2930F-HO (Aruba)...
+2026-12-14 10:26:34 [INFO] [DataCollector]: [SW-2930F-HO] Berhasil polling telemetri via SNMP v2c (192.168.1.10)
+2026-12-14 10:26:38 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-2930F-HO - HOST_DOWN returned to normal, but Alert #23 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-14 10:26:38 [INFO] [DataCollector]: Polling SW-S5735-CORNER (Huawei)...
+2026-12-14 10:26:38 [INFO] [DataCollector]: [SW-S5735-CORNER] Berhasil polling telemetri via SNMP v2c (192.168.1.155)
+2026-12-14 10:26:42 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-S5735-CORNER - HOST_DOWN returned to normal, but Alert #25 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-14 10:26:42 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-S5735-CORNER - HIGH_LATENCY returned to normal, but Alert #21 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-14 10:26:42 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-S5735-CORNER - PACKET_LOSS returned to normal, but Alert #26 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-14 10:26:42 [INFO] [DataCollector]: Polling FW-PA220-1 (Palo Alto)...
+2026-12-14 10:26:42 [INFO] [DataCollector]: [FW-PA220-1] Berhasil polling telemetri via SNMP v2c (192.168.1.11)
+2026-12-14 10:26:55 [INFO] [RuleEngine]: [RuleEngine] Metrics for FW-PA220-1 - HOST_DOWN returned to normal, but Alert #24 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-14 10:26:55 [INFO] [RuleEngine]: [RuleEngine] Metrics for FW-PA220-1 - HIGH_LATENCY returned to normal, but Alert #28 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-14 10:26:55 [INFO] [RuleEngine]: [RuleEngine] Metrics for FW-PA220-1 - PACKET_LOSS returned to normal, but Alert #27 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-14 10:26:58 [INFO] [DataCollector]: === END POLLING CYCLE (Durasi: 24.69s) ===
+2026-12-14 10:26:58 [INFO] [DataCollector]: [*] Awal Polling : 2026-12-14 10:26:34
+2026-12-14 10:26:58 [INFO] [DataCollector]: [*] Next Polling : 2026-12-14 10:28:34
+2026-12-14 10:28:34 [INFO] [DataCollector]: === START POLLING CYCLE ===
+2026-12-14 10:28:34 [INFO] [DataCollector]: [*] Awal Polling : 2026-12-14 10:28:34
+2026-12-14 10:28:34 [INFO] [DataCollector]: [*] Next Polling : 2026-12-14 10:30:34 (Interval: 2 menit)
+2026-12-14 10:28:34 [INFO] [DataCollector]: Polling SW-2930F-HO (Aruba)...
+2026-12-14 10:28:34 [INFO] [DataCollector]: [SW-2930F-HO] Berhasil polling telemetri via SNMP v2c (192.168.1.10)
+2026-12-14 10:28:38 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-2930F-HO - HOST_DOWN returned to normal, but Alert #23 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-14 10:28:38 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-2930F-HO - HIGH_LATENCY returned to normal, but Alert #22 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-14 10:28:38 [INFO] [DataCollector]: Polling SW-S5735-CORNER (Huawei)...
+2026-12-14 10:28:38 [INFO] [DataCollector]: [SW-S5735-CORNER] Berhasil polling telemetri via SNMP v2c (192.168.1.155)
+2026-12-14 10:28:42 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-S5735-CORNER - HOST_DOWN returned to normal, but Alert #25 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-14 10:28:42 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-S5735-CORNER - HIGH_LATENCY returned to normal, but Alert #21 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-14 10:28:42 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-S5735-CORNER - PACKET_LOSS returned to normal, but Alert #26 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-14 10:28:42 [INFO] [DataCollector]: Polling FW-PA220-1 (Palo Alto)...
+2026-12-14 10:28:42 [INFO] [DataCollector]: [FW-PA220-1] Berhasil polling telemetri via SNMP v2c (192.168.1.11)
+2026-12-14 10:28:55 [INFO] [RuleEngine]: [RuleEngine] Metrics for FW-PA220-1 - HOST_DOWN returned to normal, but Alert #24 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-14 10:28:55 [INFO] [RuleEngine]: [RuleEngine] Metrics for FW-PA220-1 - HIGH_LATENCY returned to normal, but Alert #28 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-14 10:28:55 [INFO] [RuleEngine]: [RuleEngine] Metrics for FW-PA220-1 - PACKET_LOSS returned to normal, but Alert #27 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-14 10:28:59 [INFO] [DataCollector]: === END POLLING CYCLE (Durasi: 25.14s) ===
+2026-12-14 10:28:59 [INFO] [DataCollector]: [*] Awal Polling : 2026-12-14 10:28:34
+2026-12-14 10:28:59 [INFO] [DataCollector]: [*] Next Polling : 2026-12-14 10:30:34
+2026-12-14 10:30:34 [INFO] [DataCollector]: === START POLLING CYCLE ===
+2026-12-14 10:30:34 [INFO] [DataCollector]: [*] Awal Polling : 2026-12-14 10:30:34
+2026-12-14 10:30:34 [INFO] [DataCollector]: [*] Next Polling : 2026-12-14 10:32:34 (Interval: 2 menit)
+2026-12-14 10:30:34 [INFO] [DataCollector]: Polling SW-2930F-HO (Aruba)...
+2026-12-14 10:30:34 [INFO] [DataCollector]: [SW-2930F-HO] Berhasil polling telemetri via SNMP v2c (192.168.1.10)
+2026-12-14 10:30:38 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-2930F-HO - HOST_DOWN returned to normal, but Alert #23 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-14 10:30:38 [INFO] [DataCollector]: Polling SW-S5735-CORNER (Huawei)...
+2026-12-14 10:30:38 [INFO] [DataCollector]: [SW-S5735-CORNER] Berhasil polling telemetri via SNMP v2c (192.168.1.155)
+2026-12-14 10:30:42 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-S5735-CORNER - HOST_DOWN returned to normal, but Alert #25 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-14 10:30:42 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-S5735-CORNER - HIGH_LATENCY returned to normal, but Alert #21 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-14 10:30:42 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-S5735-CORNER - PACKET_LOSS returned to normal, but Alert #26 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-14 10:30:42 [INFO] [DataCollector]: Polling FW-PA220-1 (Palo Alto)...
+2026-12-14 10:30:42 [INFO] [DataCollector]: [FW-PA220-1] Berhasil polling telemetri via SNMP v2c (192.168.1.11)
+2026-12-14 10:30:57 [INFO] [RuleEngine]: [RuleEngine] Metrics for FW-PA220-1 - HOST_DOWN returned to normal, but Alert #24 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-14 10:30:57 [INFO] [RuleEngine]: [RuleEngine] Metrics for FW-PA220-1 - HIGH_LATENCY returned to normal, but Alert #28 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-14 10:30:57 [INFO] [RuleEngine]: [RuleEngine] Metrics for FW-PA220-1 - PACKET_LOSS returned to normal, but Alert #27 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-14 10:31:00 [INFO] [DataCollector]: === END POLLING CYCLE (Durasi: 26.35s) ===
+2026-12-14 10:31:00 [INFO] [DataCollector]: [*] Awal Polling : 2026-12-14 10:30:34
+2026-12-14 10:31:00 [INFO] [DataCollector]: [*] Next Polling : 2026-12-14 10:32:34
+2026-12-14 10:32:34 [INFO] [DataCollector]: === START POLLING CYCLE ===
+2026-12-14 10:32:34 [INFO] [DataCollector]: [*] Awal Polling : 2026-12-14 10:32:34
+2026-12-14 10:32:34 [INFO] [DataCollector]: [*] Next Polling : 2026-12-14 10:34:34 (Interval: 2 menit)
+2026-12-14 10:32:34 [INFO] [DataCollector]: Polling SW-2930F-HO (Aruba)...
+2026-12-14 10:32:34 [INFO] [DataCollector]: [SW-2930F-HO] Berhasil polling telemetri via SNMP v2c (192.168.1.10)
+2026-12-14 10:32:38 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-2930F-HO - HOST_DOWN returned to normal, but Alert #23 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-14 10:32:38 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-2930F-HO - HIGH_LATENCY returned to normal, but Alert #22 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-14 10:32:38 [INFO] [DataCollector]: Polling SW-S5735-CORNER (Huawei)...
+2026-12-14 10:32:38 [INFO] [DataCollector]: [SW-S5735-CORNER] Berhasil polling telemetri via SNMP v2c (192.168.1.155)
+2026-12-14 10:32:42 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-S5735-CORNER - HOST_DOWN returned to normal, but Alert #25 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-14 10:32:42 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-S5735-CORNER - HIGH_LATENCY returned to normal, but Alert #21 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-14 10:32:42 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-S5735-CORNER - PACKET_LOSS returned to normal, but Alert #26 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-14 10:32:42 [INFO] [DataCollector]: Polling FW-PA220-1 (Palo Alto)...
+2026-12-14 10:32:42 [INFO] [DataCollector]: [FW-PA220-1] Berhasil polling telemetri via SNMP v2c (192.168.1.11)
+2026-12-14 10:32:58 [INFO] [RuleEngine]: [RuleEngine] Metrics for FW-PA220-1 - HOST_DOWN returned to normal, but Alert #24 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-14 10:32:58 [INFO] [RuleEngine]: [RuleEngine] Metrics for FW-PA220-1 - HIGH_LATENCY returned to normal, but Alert #28 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-14 10:32:58 [INFO] [RuleEngine]: [RuleEngine] Metrics for FW-PA220-1 - PACKET_LOSS returned to normal, but Alert #27 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-14 10:33:02 [INFO] [DataCollector]: === END POLLING CYCLE (Durasi: 28.36s) ===
+2026-12-14 10:33:02 [INFO] [DataCollector]: [*] Awal Polling : 2026-12-14 10:32:34
+2026-12-14 10:33:02 [INFO] [DataCollector]: [*] Next Polling : 2026-12-14 10:34:34
+2026-12-14 10:34:34 [INFO] [DataCollector]: === START POLLING CYCLE ===
+2026-12-14 10:34:34 [INFO] [DataCollector]: [*] Awal Polling : 2026-12-14 10:34:34
+2026-12-14 10:34:34 [INFO] [DataCollector]: [*] Next Polling : 2026-12-14 10:36:34 (Interval: 2 menit)
+2026-12-14 10:34:34 [INFO] [DataCollector]: Polling SW-2930F-HO (Aruba)...
+2026-12-14 10:34:34 [INFO] [DataCollector]: [SW-2930F-HO] Berhasil polling telemetri via SNMP v2c (192.168.1.10)
+2026-12-14 10:34:38 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-2930F-HO - HOST_DOWN returned to normal, but Alert #23 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-14 10:34:38 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-2930F-HO - HIGH_LATENCY returned to normal, but Alert #22 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-14 10:34:38 [INFO] [DataCollector]: Polling SW-S5735-CORNER (Huawei)...
+2026-12-14 10:34:38 [INFO] [DataCollector]: [SW-S5735-CORNER] Berhasil polling telemetri via SNMP v2c (192.168.1.155)
+2026-12-14 10:34:42 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-S5735-CORNER - HOST_DOWN returned to normal, but Alert #25 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-14 10:34:42 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-S5735-CORNER - PACKET_LOSS returned to normal, but Alert #26 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-14 10:34:42 [INFO] [DataCollector]: Polling FW-PA220-1 (Palo Alto)...
+2026-12-14 10:34:42 [INFO] [DataCollector]: [FW-PA220-1] Berhasil polling telemetri via SNMP v2c (192.168.1.11)
+2026-12-14 10:34:56 [INFO] [RuleEngine]: [RuleEngine] Metrics for FW-PA220-1 - HOST_DOWN returned to normal, but Alert #24 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-14 10:34:56 [INFO] [RuleEngine]: [RuleEngine] Metrics for FW-PA220-1 - HIGH_LATENCY returned to normal, but Alert #28 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-14 10:34:56 [INFO] [RuleEngine]: [RuleEngine] Metrics for FW-PA220-1 - PACKET_LOSS returned to normal, but Alert #27 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-14 10:35:01 [INFO] [DataCollector]: === END POLLING CYCLE (Durasi: 27.27s) ===
+2026-12-14 10:35:01 [INFO] [DataCollector]: [*] Awal Polling : 2026-12-14 10:34:34
+2026-12-14 10:35:01 [INFO] [DataCollector]: [*] Next Polling : 2026-12-14 10:36:34
+2026-12-14 10:36:34 [INFO] [DataCollector]: === START POLLING CYCLE ===
+2026-12-14 10:36:34 [INFO] [DataCollector]: [*] Awal Polling : 2026-12-14 10:36:34
+2026-12-14 10:36:34 [INFO] [DataCollector]: [*] Next Polling : 2026-12-14 10:38:34 (Interval: 2 menit)
+2026-12-14 10:36:34 [INFO] [DataCollector]: Polling SW-2930F-HO (Aruba)...
+2026-12-14 10:36:34 [INFO] [DataCollector]: [SW-2930F-HO] Berhasil polling telemetri via SNMP v2c (192.168.1.10)
+2026-12-14 10:36:38 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-2930F-HO - HOST_DOWN returned to normal, but Alert #23 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-14 10:36:38 [INFO] [DataCollector]: Polling SW-S5735-CORNER (Huawei)...
+2026-12-14 10:36:38 [INFO] [DataCollector]: [SW-S5735-CORNER] Berhasil polling telemetri via SNMP v2c (192.168.1.155)
+2026-12-14 10:36:42 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-S5735-CORNER - HOST_DOWN returned to normal, but Alert #25 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-14 10:36:42 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-S5735-CORNER - HIGH_LATENCY returned to normal, but Alert #21 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-14 10:36:42 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-S5735-CORNER - PACKET_LOSS returned to normal, but Alert #26 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-14 10:36:42 [INFO] [DataCollector]: Polling FW-PA220-1 (Palo Alto)...
+2026-12-14 10:36:43 [INFO] [DataCollector]: [FW-PA220-1] Berhasil polling telemetri via SNMP v2c (192.168.1.11)
+2026-12-14 10:36:55 [INFO] [RuleEngine]: [RuleEngine] Metrics for FW-PA220-1 - HOST_DOWN returned to normal, but Alert #24 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-14 10:36:55 [INFO] [RuleEngine]: [RuleEngine] Metrics for FW-PA220-1 - HIGH_LATENCY returned to normal, but Alert #28 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-14 10:36:55 [INFO] [RuleEngine]: [RuleEngine] Metrics for FW-PA220-1 - PACKET_LOSS returned to normal, but Alert #27 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-14 10:36:59 [INFO] [DataCollector]: === END POLLING CYCLE (Durasi: 25.50s) ===
+2026-12-14 10:36:59 [INFO] [DataCollector]: [*] Awal Polling : 2026-12-14 10:36:34
+2026-12-14 10:36:59 [INFO] [DataCollector]: [*] Next Polling : 2026-12-14 10:38:34
+2026-12-14 10:38:34 [INFO] [DataCollector]: === START POLLING CYCLE ===
+2026-12-14 10:38:34 [INFO] [DataCollector]: [*] Awal Polling : 2026-12-14 10:38:34
+2026-12-14 10:38:34 [INFO] [DataCollector]: [*] Next Polling : 2026-12-14 10:40:34 (Interval: 2 menit)
+2026-12-14 10:38:34 [INFO] [DataCollector]: Polling SW-2930F-HO (Aruba)...
+2026-12-14 10:38:34 [INFO] [DataCollector]: [SW-2930F-HO] Berhasil polling telemetri via SNMP v2c (192.168.1.10)
+2026-12-14 10:38:38 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-2930F-HO - HOST_DOWN returned to normal, but Alert #23 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-14 10:38:38 [INFO] [DataCollector]: Polling SW-S5735-CORNER (Huawei)...
+2026-12-14 10:38:38 [INFO] [DataCollector]: [SW-S5735-CORNER] Berhasil polling telemetri via SNMP v2c (192.168.1.155)
+2026-12-14 10:38:42 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-S5735-CORNER - HOST_DOWN returned to normal, but Alert #25 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-14 10:38:42 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-S5735-CORNER - PACKET_LOSS returned to normal, but Alert #26 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-14 10:38:42 [INFO] [DataCollector]: Polling FW-PA220-1 (Palo Alto)...
+2026-12-14 10:38:43 [INFO] [DataCollector]: [FW-PA220-1] Berhasil polling telemetri via SNMP v2c (192.168.1.11)
+2026-12-14 10:38:56 [INFO] [RuleEngine]: [RuleEngine] Metrics for FW-PA220-1 - HOST_DOWN returned to normal, but Alert #24 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-14 10:38:56 [INFO] [RuleEngine]: [RuleEngine] Metrics for FW-PA220-1 - HIGH_LATENCY returned to normal, but Alert #28 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-14 10:38:56 [INFO] [RuleEngine]: [RuleEngine] Metrics for FW-PA220-1 - PACKET_LOSS returned to normal, but Alert #27 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-14 10:38:59 [INFO] [DataCollector]: === END POLLING CYCLE (Durasi: 25.67s) ===
+2026-12-14 10:38:59 [INFO] [DataCollector]: [*] Awal Polling : 2026-12-14 10:38:34
+2026-12-14 10:38:59 [INFO] [DataCollector]: [*] Next Polling : 2026-12-14 10:40:34
+2026-12-14 10:40:34 [INFO] [DataCollector]: === START POLLING CYCLE ===
+2026-12-14 10:40:34 [INFO] [DataCollector]: [*] Awal Polling : 2026-12-14 10:40:34
+2026-12-14 10:40:34 [INFO] [DataCollector]: [*] Next Polling : 2026-12-14 10:42:34 (Interval: 2 menit)
+2026-12-14 10:40:34 [INFO] [DataCollector]: Polling SW-2930F-HO (Aruba)...
+2026-12-14 10:40:34 [INFO] [DataCollector]: [SW-2930F-HO] Berhasil polling telemetri via SNMP v2c (192.168.1.10)
+2026-12-14 10:40:38 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-2930F-HO - HOST_DOWN returned to normal, but Alert #23 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-14 10:40:38 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-2930F-HO - HIGH_LATENCY returned to normal, but Alert #22 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-14 10:40:38 [INFO] [DataCollector]: Polling SW-S5735-CORNER (Huawei)...
+2026-12-14 10:40:38 [INFO] [DataCollector]: [SW-S5735-CORNER] Berhasil polling telemetri via SNMP v2c (192.168.1.155)
+2026-12-14 10:40:42 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-S5735-CORNER - HOST_DOWN returned to normal, but Alert #25 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-14 10:40:42 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-S5735-CORNER - HIGH_LATENCY returned to normal, but Alert #21 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-14 10:40:42 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-S5735-CORNER - PACKET_LOSS returned to normal, but Alert #26 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-14 10:40:42 [INFO] [DataCollector]: Polling FW-PA220-1 (Palo Alto)...
+2026-12-14 10:40:43 [INFO] [DataCollector]: [FW-PA220-1] Berhasil polling telemetri via SNMP v2c (192.168.1.11)
+2026-12-14 10:40:55 [INFO] [RuleEngine]: [RuleEngine] Metrics for FW-PA220-1 - HOST_DOWN returned to normal, but Alert #24 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-14 10:40:55 [INFO] [RuleEngine]: [RuleEngine] Metrics for FW-PA220-1 - HIGH_LATENCY returned to normal, but Alert #28 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-14 10:40:55 [INFO] [RuleEngine]: [RuleEngine] Metrics for FW-PA220-1 - PACKET_LOSS returned to normal, but Alert #27 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-14 10:41:00 [INFO] [DataCollector]: === END POLLING CYCLE (Durasi: 26.49s) ===
+2026-12-14 10:41:00 [INFO] [DataCollector]: [*] Awal Polling : 2026-12-14 10:40:34
+2026-12-14 10:41:00 [INFO] [DataCollector]: [*] Next Polling : 2026-12-14 10:42:34
+2026-12-14 10:42:34 [INFO] [DataCollector]: === START POLLING CYCLE ===
+2026-12-14 10:42:34 [INFO] [DataCollector]: [*] Awal Polling : 2026-12-14 10:42:34
+2026-12-14 10:42:34 [INFO] [DataCollector]: [*] Next Polling : 2026-12-14 10:44:34 (Interval: 2 menit)
+2026-12-14 10:42:34 [INFO] [DataCollector]: Polling SW-2930F-HO (Aruba)...
+2026-12-14 10:42:34 [INFO] [DataCollector]: [SW-2930F-HO] Berhasil polling telemetri via SNMP v2c (192.168.1.10)
+2026-12-14 10:42:38 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-2930F-HO - HOST_DOWN returned to normal, but Alert #23 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-14 10:42:38 [INFO] [DataCollector]: Polling SW-S5735-CORNER (Huawei)...
+2026-12-14 10:42:38 [INFO] [DataCollector]: [SW-S5735-CORNER] Berhasil polling telemetri via SNMP v2c (192.168.1.155)
+2026-12-14 10:42:42 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-S5735-CORNER - HOST_DOWN returned to normal, but Alert #25 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-14 10:42:42 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-S5735-CORNER - PACKET_LOSS returned to normal, but Alert #26 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-14 10:42:42 [INFO] [DataCollector]: Polling FW-PA220-1 (Palo Alto)...
+2026-12-14 10:42:42 [INFO] [DataCollector]: [FW-PA220-1] Berhasil polling telemetri via SNMP v2c (192.168.1.11)
+2026-12-14 10:42:56 [INFO] [RuleEngine]: [RuleEngine] Metrics for FW-PA220-1 - HOST_DOWN returned to normal, but Alert #24 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-14 10:42:56 [INFO] [RuleEngine]: [RuleEngine] Metrics for FW-PA220-1 - HIGH_LATENCY returned to normal, but Alert #28 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-14 10:42:56 [INFO] [RuleEngine]: [RuleEngine] Metrics for FW-PA220-1 - PACKET_LOSS returned to normal, but Alert #27 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-14 10:43:00 [INFO] [DataCollector]: === END POLLING CYCLE (Durasi: 26.85s) ===
+2026-12-14 10:43:00 [INFO] [DataCollector]: [*] Awal Polling : 2026-12-14 10:42:34
+2026-12-14 10:43:00 [INFO] [DataCollector]: [*] Next Polling : 2026-12-14 10:44:34
+2026-12-14 10:44:34 [INFO] [DataCollector]: === START POLLING CYCLE ===
+2026-12-14 10:44:34 [INFO] [DataCollector]: [*] Awal Polling : 2026-12-14 10:44:34
+2026-12-14 10:44:34 [INFO] [DataCollector]: [*] Next Polling : 2026-12-14 10:46:34 (Interval: 2 menit)
+2026-12-14 10:44:34 [INFO] [DataCollector]: Polling SW-2930F-HO (Aruba)...
+2026-12-14 10:44:34 [INFO] [DataCollector]: [SW-2930F-HO] Berhasil polling telemetri via SNMP v2c (192.168.1.10)
+2026-12-14 10:44:38 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-2930F-HO - HOST_DOWN returned to normal, but Alert #23 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-14 10:44:38 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-2930F-HO - HIGH_LATENCY returned to normal, but Alert #22 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-14 10:44:38 [INFO] [DataCollector]: Polling SW-S5735-CORNER (Huawei)...
+2026-12-14 10:44:38 [INFO] [DataCollector]: [SW-S5735-CORNER] Berhasil polling telemetri via SNMP v2c (192.168.1.155)
+2026-12-14 10:44:42 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-S5735-CORNER - HOST_DOWN returned to normal, but Alert #25 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-14 10:44:42 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-S5735-CORNER - HIGH_LATENCY returned to normal, but Alert #21 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-14 10:44:42 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-S5735-CORNER - PACKET_LOSS returned to normal, but Alert #26 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-14 10:44:42 [INFO] [DataCollector]: Polling FW-PA220-1 (Palo Alto)...
+2026-12-14 10:44:42 [INFO] [DataCollector]: [FW-PA220-1] Berhasil polling telemetri via SNMP v2c (192.168.1.11)
+2026-12-14 10:44:55 [INFO] [RuleEngine]: [RuleEngine] Metrics for FW-PA220-1 - HOST_DOWN returned to normal, but Alert #24 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-14 10:44:55 [INFO] [RuleEngine]: [RuleEngine] Metrics for FW-PA220-1 - HIGH_LATENCY returned to normal, but Alert #28 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-14 10:44:55 [INFO] [RuleEngine]: [RuleEngine] Metrics for FW-PA220-1 - PACKET_LOSS returned to normal, but Alert #27 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-14 10:45:00 [INFO] [DataCollector]: === END POLLING CYCLE (Durasi: 26.68s) ===
+2026-12-14 10:45:00 [INFO] [DataCollector]: [*] Awal Polling : 2026-12-14 10:44:34
+2026-12-14 10:45:00 [INFO] [DataCollector]: [*] Next Polling : 2026-12-14 10:46:34
+2026-12-14 10:46:34 [INFO] [DataCollector]: === START POLLING CYCLE ===
+2026-12-14 10:46:34 [INFO] [DataCollector]: [*] Awal Polling : 2026-12-14 10:46:34
+2026-12-14 10:46:34 [INFO] [DataCollector]: [*] Next Polling : 2026-12-14 10:48:34 (Interval: 2 menit)
+2026-12-14 10:46:34 [INFO] [DataCollector]: Polling SW-2930F-HO (Aruba)...
+2026-12-14 10:46:34 [INFO] [DataCollector]: [SW-2930F-HO] Berhasil polling telemetri via SNMP v2c (192.168.1.10)
+2026-12-14 10:46:38 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-2930F-HO - HOST_DOWN returned to normal, but Alert #23 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-14 10:46:38 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-2930F-HO - HIGH_LATENCY returned to normal, but Alert #22 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-14 10:46:38 [INFO] [DataCollector]: Polling SW-S5735-CORNER (Huawei)...
+2026-12-14 10:46:38 [INFO] [DataCollector]: [SW-S5735-CORNER] Berhasil polling telemetri via SNMP v2c (192.168.1.155)
+2026-12-14 10:46:42 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-S5735-CORNER - HOST_DOWN returned to normal, but Alert #25 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-14 10:46:42 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-S5735-CORNER - HIGH_LATENCY returned to normal, but Alert #21 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-14 10:46:42 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-S5735-CORNER - PACKET_LOSS returned to normal, but Alert #26 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-14 10:46:42 [INFO] [DataCollector]: Polling FW-PA220-1 (Palo Alto)...
+2026-12-14 10:46:42 [INFO] [DataCollector]: [FW-PA220-1] Berhasil polling telemetri via SNMP v2c (192.168.1.11)
+2026-12-14 10:47:02 [INFO] [RuleEngine]: [RuleEngine] Metrics for FW-PA220-1 - HOST_DOWN returned to normal, but Alert #24 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-14 10:47:02 [INFO] [RuleEngine]: [RuleEngine] Metrics for FW-PA220-1 - HIGH_LATENCY returned to normal, but Alert #28 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-14 10:47:02 [INFO] [RuleEngine]: [RuleEngine] Metrics for FW-PA220-1 - PACKET_LOSS returned to normal, but Alert #27 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-14 10:47:06 [INFO] [DataCollector]: === END POLLING CYCLE (Durasi: 32.11s) ===
+2026-12-14 10:47:06 [INFO] [DataCollector]: [*] Awal Polling : 2026-12-14 10:46:34
+2026-12-14 10:47:06 [INFO] [DataCollector]: [*] Next Polling : 2026-12-14 10:48:34
+2026-12-14 10:48:34 [INFO] [DataCollector]: === START POLLING CYCLE ===
+2026-12-14 10:48:34 [INFO] [DataCollector]: [*] Awal Polling : 2026-12-14 10:48:34
+2026-12-14 10:48:34 [INFO] [DataCollector]: [*] Next Polling : 2026-12-14 10:50:34 (Interval: 2 menit)
+2026-12-14 10:48:34 [INFO] [DataCollector]: Polling SW-2930F-HO (Aruba)...
+2026-12-14 10:48:34 [INFO] [DataCollector]: [SW-2930F-HO] Berhasil polling telemetri via SNMP v2c (192.168.1.10)
+2026-12-14 10:48:38 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-2930F-HO - HOST_DOWN returned to normal, but Alert #23 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-14 10:48:38 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-2930F-HO - HIGH_LATENCY returned to normal, but Alert #22 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-14 10:48:38 [INFO] [DataCollector]: Polling SW-S5735-CORNER (Huawei)...
+2026-12-14 10:48:38 [INFO] [DataCollector]: [SW-S5735-CORNER] Berhasil polling telemetri via SNMP v2c (192.168.1.155)
+2026-12-14 10:48:42 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-S5735-CORNER - HOST_DOWN returned to normal, but Alert #25 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-14 10:48:42 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-S5735-CORNER - HIGH_LATENCY returned to normal, but Alert #21 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-14 10:48:42 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-S5735-CORNER - PACKET_LOSS returned to normal, but Alert #26 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-14 10:48:42 [INFO] [DataCollector]: Polling FW-PA220-1 (Palo Alto)...
+2026-12-14 10:48:42 [INFO] [DataCollector]: [FW-PA220-1] Berhasil polling telemetri via SNMP v2c (192.168.1.11)
+2026-12-14 10:48:54 [INFO] [RuleEngine]: [RuleEngine] Metrics for FW-PA220-1 - HOST_DOWN returned to normal, but Alert #24 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-14 10:48:54 [INFO] [RuleEngine]: [RuleEngine] Metrics for FW-PA220-1 - HIGH_LATENCY returned to normal, but Alert #28 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-14 10:48:54 [INFO] [RuleEngine]: [RuleEngine] Metrics for FW-PA220-1 - PACKET_LOSS returned to normal, but Alert #27 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-14 10:48:57 [INFO] [DataCollector]: === END POLLING CYCLE (Durasi: 23.87s) ===
+2026-12-14 10:48:57 [INFO] [DataCollector]: [*] Awal Polling : 2026-12-14 10:48:34
+2026-12-14 10:48:57 [INFO] [DataCollector]: [*] Next Polling : 2026-12-14 10:50:34
+2026-12-14 14:53:45 [INFO] [DataCollector]: Job pencadangan harian terdaftar: setiap pukul 02:00 WIB.
+2026-12-14 14:53:45 [INFO] [DataCollector]: [Housekeeping] Retensi data bersih. Tidak ada data device/WAN logs yang berumur lebih dari 30 hari.
+2026-12-14 14:53:45 [INFO] [DataCollector]: [Housekeeping] Retensi data bersih. Tidak ada data incident_logs yang berumur lebih dari 30 hari.
+2026-12-14 14:53:45 [INFO] [BackupService]: [Housekeeping] Safety Net Aktif: Melewati penghapusan backup Config ID 29 (FW-PA220-1) karena merupakan salinan konfigurasi terakhir untuk Disaster Recovery.
+2026-12-14 14:53:45 [INFO] [BackupService]: [Housekeeping] Safety Net Aktif: Melewati penghapusan backup Config ID 46 (SW-S5735-CORNER) karena merupakan salinan konfigurasi terakhir untuk Disaster Recovery.
+2026-12-14 14:53:45 [INFO] [BackupService]: [Housekeeping] Retensi Backup & Log Audit berhasil dieksekusi: 0 record database & 0 berkas fisik dihapus (> 30 hari). 2 konfigurasi dilindungi Safety Net.
+2026-12-14 14:53:45 [INFO] [DataCollector]: === START POLLING CYCLE ===
+2026-12-14 14:53:45 [INFO] [DataCollector]: [*] Awal Polling : 2026-12-14 14:53:45
+2026-12-14 14:53:45 [INFO] [DataCollector]: [*] Next Polling : 2026-12-14 14:55:43 (Interval: 2 menit)
+2026-12-14 14:53:45 [INFO] [DataCollector]: Polling SW-2930F-HO (Aruba)...
+2026-12-14 14:53:45 [INFO] [DataCollector]: [SW-2930F-HO] Berhasil polling telemetri via SNMP v2c (192.168.1.10)
+2026-12-14 14:53:49 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-2930F-HO - HOST_DOWN returned to normal, but Alert #23 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-14 14:53:49 [INFO] [DataCollector]: Polling SW-S5735-CORNER (Huawei)...
+2026-12-14 14:53:50 [INFO] [DataCollector]: [SW-S5735-CORNER] Berhasil polling telemetri via SNMP v2c (192.168.1.155)
+2026-12-14 14:53:54 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-S5735-CORNER - HOST_DOWN returned to normal, but Alert #25 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-14 14:53:54 [INFO] [RuleEngine]: [RuleEngine] Metrics for SW-S5735-CORNER - PACKET_LOSS returned to normal, but Alert #26 remains OPEN in Active Alerts awaiting manual /resolve via Telegram or Web.
+2026-12-14 14:53:54 [INFO] [DataCollector]: Polling FW-PA220-1 (Palo Alto)...
+2026-12-14 14:53:54 [INFO] [DataCollector]: [FW-PA220-1] Berhasil polling telemetri via SNMP v2c (192.168.1.11)
+2026-12-14 14:53:57 [INFO] [FlaskApp]: Super Admin login successful: Agiva
