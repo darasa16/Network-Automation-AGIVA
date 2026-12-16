@@ -1,3 +1,5 @@
+import base64
+import json
 import time
 from datetime import datetime
 import re
@@ -9,7 +11,8 @@ import threading
 from types import SimpleNamespace
 from typing import Dict, Any, List, Optional, Tuple
 from database import db_session
-from models import ApClientTelemetry
+from sqlalchemy import func
+from models import ApClientTelemetry, Device, ArubaCentralSnapshot
 
 import requests
 import urllib3
@@ -1197,6 +1200,16 @@ OID_AI_CLIENT_RX_BYTES = "1.3.6.1.4.1.14823.2.3.3.1.2.4.1.13"
 OID_AI_CLIENT_RX_RATE = "1.3.6.1.4.1.14823.2.3.3.1.2.4.1.14"
 OID_AI_CLIENT_SPEED = "1.3.6.1.4.1.14823.2.3.3.1.2.4.1.15"
 OID_AI_CLIENT_UPTIME = "1.3.6.1.4.1.14823.2.3.3.1.2.4.1.16"
+OID_AI_WLAN_SSID = "1.3.6.1.4.1.14823.2.3.3.1.2.3.1.3"
+OID_AI_WLAN_BSSID = "1.3.6.1.4.1.14823.2.3.3.1.2.3.1.4"
+
+OID_AI_AP_NAME = "1.3.6.1.4.1.14823.2.3.3.1.2.1.1.2"
+OID_AI_AP_IP = "1.3.6.1.4.1.14823.2.3.3.1.2.1.1.3"
+OID_AI_AP_CPU = "1.3.6.1.4.1.14823.2.3.3.1.2.1.1.7"
+OID_AI_AP_MEM_FREE = "1.3.6.1.4.1.14823.2.3.3.1.2.1.1.8"
+OID_AI_AP_UPTIME = "1.3.6.1.4.1.14823.2.3.3.1.2.1.1.9"
+OID_AI_AP_MEM_TOTAL = "1.3.6.1.4.1.14823.2.3.3.1.2.1.1.10"
+OID_AI_AP_STATUS = "1.3.6.1.4.1.14823.2.3.3.1.2.1.1.11"
 
 OID_HUAWEI_STA_IP = "1.3.6.1.4.1.2011.6.139.16.1.2.1.6"
 OID_HUAWEI_STA_SSID = "1.3.6.1.4.1.2011.6.139.16.1.2.1.10"
@@ -1329,6 +1342,38 @@ def poll_ap_hardware_snmp(ip: str, community: str) -> Tuple[bool, Optional[str],
         logger.debug(f"SNMP test ke {ip} gagal: {e}")
     return False, None, None
 
+def _normalize_mac_str(raw_val: Any) -> str:
+    """Menormalisasi nilai MAC/BSSID SNMP (bytes, 6-char string, atau hex) menjadi aa:bb:cc:dd:ee:ff."""
+    if raw_val is None:
+        return ""
+    if isinstance(raw_val, bytes):
+        if len(raw_val) == 6:
+            return ":".join(f"{b:02x}" for b in raw_val)
+        raw_val = raw_val.decode("utf-8", errors="ignore")
+    s = str(raw_val).strip()
+    if len(s) == 6 and ":" not in s and "-" not in s:
+        return ":".join(f"{ord(ch):02x}" for ch in s)
+    s_norm = s.lower().replace("-", ":")
+    if re.match(r'^([0-9a-f]{2}:){5}[0-9a-f]{2}$', s_norm):
+        return s_norm
+    return ""
+
+
+def _fetch_aruba_bssid_ssid_map(ip: str, community: str) -> Dict[str, str]:
+    """Mengambil pemetaan BSSID -> nama SSID dari tabel WLAN Aruba Instant (aiWlanTable)."""
+    wlan_ssids = snmp_walk(ip, OID_AI_WLAN_SSID, community=community, timeout=0.4, max_repetitions=120)
+    wlan_bssids = snmp_walk(ip, OID_AI_WLAN_BSSID, community=community, timeout=0.4, max_repetitions=120)
+    bssid_to_ssid: Dict[str, str] = {}
+    for full_oid, ssid_raw in wlan_ssids.items():
+        sub_idx = full_oid[len(OID_AI_WLAN_SSID):].lstrip('.')
+        bssid_raw = wlan_bssids.get(f"{OID_AI_WLAN_BSSID}.{sub_idx}")
+        bssid_str = _normalize_mac_str(bssid_raw)
+        ssid_str = str(ssid_raw).strip() if ssid_raw is not None else ""
+        if bssid_str and ssid_str:
+            bssid_to_ssid[bssid_str] = ssid_str
+    return bssid_to_ssid
+
+
 def poll_wireless_clients_snmp(ip: str, community: str, vendor: str) -> List[Dict[str, Any]]:
     """
     Query ke tabel sesi nirkabel AP jika AP mandiri (Autonomous / IAP Virtual Controller).
@@ -1341,6 +1386,8 @@ def poll_wireless_clients_snmp(ip: str, community: str, vendor: str) -> List[Dic
         if "aruba" in vendor_lower:
             ai_client_macs = snmp_walk(ip, OID_AI_CLIENT_MAC, community=community, timeout=0.4, max_repetitions=120)
             if ai_client_macs:
+                ai_client_bssids = snmp_walk(ip, OID_AI_CLIENT_BSSID, community=community, timeout=0.4, max_repetitions=120)
+                bssid_to_ssid = _fetch_aruba_bssid_ssid_map(ip, community)
                 ai_client_ips = snmp_walk(ip, OID_AI_CLIENT_IP, community=community, timeout=0.4, max_repetitions=120)
                 ai_names = snmp_walk(ip, OID_AI_CLIENT_NAME, community=community, timeout=0.4, max_repetitions=120)
                 ai_os = snmp_walk(ip, OID_AI_CLIENT_OS, community=community, timeout=0.4, max_repetitions=120)
@@ -1356,13 +1403,14 @@ def poll_wireless_clients_snmp(ip: str, community: str, vendor: str) -> List[Dic
 
                     if len(sub_parts) >= 6:
                         mac_str = ':'.join(f"{b:02x}" for b in sub_parts[:6]).lower()
-                    elif isinstance(raw_val, bytes):
-                        mac_str = ':'.join(f"{b:02x}" for b in raw_val).lower()
                     else:
-                        mac_str = str(raw_val).lower().replace('-', ':')
+                        mac_str = _normalize_mac_str(raw_val)
 
                     if not mac_str or len(mac_str) < 11 or not re.match(r'^([0-9a-fA-F]{2}[:-]){5}[0-9a-fA-F]{2}$', mac_str):
                         continue
+
+                    client_bssid = _normalize_mac_str(ai_client_bssids.get(f"{OID_AI_CLIENT_BSSID}.{sub_index}"))
+                    client_ssid = bssid_to_ssid.get(client_bssid, "-") if client_bssid else "-"
 
                     ip_val = ai_client_ips.get(f"{OID_AI_CLIENT_IP}.{sub_index}")
                     client_ip = "-"
@@ -1395,6 +1443,7 @@ def poll_wireless_clients_snmp(ip: str, community: str, vendor: str) -> List[Dic
                         "hostname": c_name,
                         "ip": client_ip,
                         "mac": mac_str,
+                        "ssid": client_ssid,
                         "os": dev_label,
                         "os_type": os_type,
                         "rx_mbps": c_rx_m,
@@ -1407,16 +1456,20 @@ def poll_wireless_clients_snmp(ip: str, community: str, vendor: str) -> List[Dic
         elif "huawei" in vendor_lower:
             sta_ips = snmp_walk(ip, OID_HUAWEI_STA_IP, community=community, timeout=0.4, max_repetitions=120)
             if sta_ips:
+                sta_ssids = snmp_walk(ip, OID_HUAWEI_STA_SSID, community=community, timeout=0.4, max_repetitions=120)
                 sta_tx_bytes = snmp_walk(ip, OID_HUAWEI_STA_TX_BYTES, community=community, timeout=0.4, max_repetitions=120)
                 sta_rx_bytes = snmp_walk(ip, OID_HUAWEI_STA_RX_BYTES, community=community, timeout=0.4, max_repetitions=120)
                 for full_oid, client_ip in sta_ips.items():
-                    idx = full_oid.split('.')[-1]
-                    mac_parts = full_oid.replace(OID_HUAWEI_STA_IP, '').strip('.').split('.')
-                    mac_str = ':'.join(f"{int(b):02x}" for b in mac_parts[-6:]) if len(mac_parts) >= 6 else idx
+                    sub_oid = full_oid[len(OID_HUAWEI_STA_IP):].lstrip('.')
+                    mac_parts = [p for p in sub_oid.split('.') if p.isdigit()]
+                    mac_str = ':'.join(f"{int(b):02x}" for b in mac_parts[-6:]) if len(mac_parts) >= 6 else sub_oid
                     v_name, dev_label, os_type = _identify_vendor_and_os(mac_str)
 
-                    rx_raw = sta_rx_bytes.get(f"{OID_HUAWEI_STA_RX_BYTES}.{idx}")
-                    tx_raw = sta_tx_bytes.get(f"{OID_HUAWEI_STA_TX_BYTES}.{idx}")
+                    ssid_raw = sta_ssids.get(f"{OID_HUAWEI_STA_SSID}.{sub_oid}")
+                    client_ssid = str(ssid_raw).strip() if ssid_raw is not None and str(ssid_raw).strip() else "-"
+
+                    rx_raw = sta_rx_bytes.get(f"{OID_HUAWEI_STA_RX_BYTES}.{sub_oid}")
+                    tx_raw = sta_tx_bytes.get(f"{OID_HUAWEI_STA_TX_BYTES}.{sub_oid}")
                     rx_b = int(rx_raw) if rx_raw is not None and str(rx_raw).isdigit() else 0
                     tx_b = int(tx_raw) if tx_raw is not None and str(tx_raw).isdigit() else 0
                     c_rx_m, c_tx_m = _calc_client_mbps(f"ap_client_{mac_str}", rx_b, tx_b)
@@ -1425,6 +1478,7 @@ def poll_wireless_clients_snmp(ip: str, community: str, vendor: str) -> List[Dic
                         "hostname": _resolve_hostname(str(client_ip), f"{v_name} ({mac_str[-5:].replace(':', '')})"),
                         "ip": str(client_ip),
                         "mac": mac_str,
+                        "ssid": client_ssid,
                         "os": dev_label,
                         "os_type": os_type,
                         "rx_mbps": c_rx_m,
@@ -1438,6 +1492,326 @@ def poll_wireless_clients_snmp(ip: str, community: str, vendor: str) -> List[Dic
         logger.debug(f"Wireless client probe ke {ip} diabaikan: {e}")
 
     return clients
+
+
+def _decode_b64_mac(raw_b64: str) -> str:
+    """Mendekode nilai terminal-mac base64 (6 byte) dari MDCLI Huawei menjadi aa:bb:cc:dd:ee:ff."""
+    if not raw_b64:
+        return ""
+    try:
+        raw = base64.b64decode(raw_b64)
+        if len(raw) == 6:
+            return ":".join(f"{b:02x}" for b in raw)
+    except Exception:
+        pass
+    return ""
+
+
+def _decode_b64_ip(raw_b64: str) -> str:
+    """Mendekode nilai terminal-ip base64 (4 byte) dari MDCLI Huawei menjadi alamat IPv4."""
+    if not raw_b64:
+        return "-"
+    try:
+        raw = base64.b64decode(raw_b64)
+        if len(raw) == 4:
+            return ".".join(str(b) for b in raw)
+    except Exception:
+        pass
+    return "-"
+
+
+_HUAWEI_AP_HW_CACHE: Dict[str, Tuple[float, Dict[str, Any]]] = {}
+_HUAWEI_AP_LOCK = threading.Lock()
+_HUAWEI_AP_LAST_TS = 0.0
+_HUAWEI_AP_INFLIGHT = False
+_HUAWEI_AP_TTL_SEC = 120.0
+
+
+def _exec_huawei_mdcli_command(shell, cmd: str, timeout_sec: float = 8.0) -> Tuple[bool, Optional[Dict[str, Any]]]:
+    """Menjalankan satu perintah MDCLI pada shell SSH AP Huawei dan memparsing payload JSON."""
+    shell.send(f"{cmd}\n")
+    buf = ""
+    deadline = time.time() + timeout_sec
+    while time.time() < deadline:
+        if shell.recv_ready():
+            chunk = shell.recv(65535).decode("utf-8", errors="ignore")
+            buf += chunk
+            if "---- More ----" in chunk or "--More--" in chunk:
+                shell.send(" ")
+                time.sleep(0.12)
+                continue
+            if buf.rstrip().endswith("MDCLI>"):
+                break
+        else:
+            time.sleep(0.1)
+
+    clean = re.sub(r"\x1b\[[0-9;]*[a-zA-Z]", "", buf)
+    clean = re.sub(r"\s*---- More ----\s*", "", clean)
+    clean = re.sub(r"\s*--More--\s*", "", clean)
+    s_idx = clean.find("{")
+    e_idx = clean.rfind("}")
+    if s_idx == -1 or e_idx <= s_idx:
+        return ("MDCLI>" in clean), None
+    try:
+        return True, json.loads(clean[s_idx:e_idx + 1])
+    except Exception as exc:
+        logger.debug(f"Gagal parsing JSON MDCLI '{cmd}': {exc}")
+        return ("MDCLI>" in clean), None
+
+
+def _read_huawei_hw_from_mdcli_shell(shell) -> Optional[Dict[str, Any]]:
+    """Membaca CPU, Memory, dan Uptime AP Huawei YunShan OS dari sesi shell MDCLI aktif."""
+    ok_cpu, cpu_json = _exec_huawei_mdcli_command(shell, "display cpu-memory/board-cpu-infos/", timeout_sec=5.0)
+    ok_mem, mem_json = _exec_huawei_mdcli_command(shell, "display cpu-memory/board-memory-infos/", timeout_sec=5.0)
+    ok_mpu, mpu_json = _exec_huawei_mdcli_command(shell, "display devm/mpu-boards/", timeout_sec=5.0)
+    if not (ok_cpu or ok_mem or ok_mpu):
+        return None
+
+    cpu_val: Optional[float] = None
+    cpu_list = (cpu_json or {}).get("board-cpu-info") or []
+    if cpu_list:
+        raw_cpu = cpu_list[0].get("system-cpu-usage")
+        if raw_cpu is not None:
+            try:
+                cpu_val = round(max(0.0, min(100.0, float(raw_cpu))), 1)
+            except (TypeError, ValueError):
+                pass
+
+    mem_val: Optional[float] = None
+    mem_list = (mem_json or {}).get("board-memory-info") or []
+    if mem_list:
+        m0 = mem_list[0]
+        m_tot = m0.get("os-memory-total")
+        m_use = m0.get("os-memory-use")
+        m_pct = m0.get("os-memory-usage")
+        try:
+            if m_tot and float(m_tot) > 0 and m_use is not None:
+                mem_val = round(max(0.0, min(100.0, (float(m_use) / float(m_tot)) * 100.0)), 1)
+            elif m_pct is not None:
+                mem_val = round(max(0.0, min(100.0, float(m_pct))), 1)
+        except (TypeError, ValueError):
+            pass
+
+    uptime_str = "-"
+    mpu_list = (mpu_json or {}).get("mpu-board") or []
+    if mpu_list:
+        up_ticks = _parse_snmp_int(mpu_list[0].get("up-time"))
+        if up_ticks is not None and up_ticks > 0:
+            uptime_str = format_timeticks(up_ticks)
+
+    return {
+        "status": "UP",
+        "cpu": cpu_val,
+        "mem": mem_val,
+        "uptime": uptime_str,
+        "source": "ssh_mdcli",
+    }
+
+
+def _poll_huawei_ap_hardware_snmp_fallback(ip: str, community: Optional[str] = None) -> Optional[Dict[str, Any]]:
+    """Fallback SNMP untuk mengambil CPU, Memory, dan Uptime AP Huawei jika SSH tidak tersedia."""
+    comm = (community or os.getenv("HUAWEI_AP_COMMUNITY") or "CornerDevice").strip()
+    sys_res = snmp_get(ip, [OID_SYS_UPTIME, OID_HUAWEI_CPU_UTIL, OID_HUAWEI_MEM_UTIL], community=comm, timeout=0.6, retries=0)
+
+    cpu_val: Optional[float] = None
+    mem_val: Optional[float] = None
+    uptime_str = "-"
+    got_any = False
+
+    if sys_res:
+        got_any = True
+        if sys_res.get(OID_SYS_UPTIME):
+            uptime_str = format_timeticks(_parse_snmp_int(sys_res.get(OID_SYS_UPTIME)) or 0)
+        c_raw = _parse_snmp_int(sys_res.get(OID_HUAWEI_CPU_UTIL))
+        m_raw = _parse_snmp_int(sys_res.get(OID_HUAWEI_MEM_UTIL))
+        if c_raw is not None:
+            cpu_val = round(max(0.0, min(100.0, float(c_raw))), 1)
+        if m_raw is not None:
+            mem_val = round(max(0.0, min(100.0, float(m_raw))), 1)
+
+    if cpu_val is None:
+        cpu_tbl = snmp_walk(ip, "1.3.6.1.4.1.2011.5.25.31.1.1.1.1.5", community=comm, timeout=0.6, max_repetitions=20)
+        if not cpu_tbl:
+            cpu_tbl = snmp_walk(ip, "1.3.6.1.4.1.2011.6.3.4.1.2", community=comm, timeout=0.6, max_repetitions=20)
+        for v in cpu_tbl.values():
+            iv = _parse_snmp_int(v)
+            if iv is not None and 0 <= iv <= 100:
+                cpu_val = round(float(iv), 1)
+                got_any = True
+                break
+
+    if mem_val is None:
+        mem_tbl = snmp_walk(ip, "1.3.6.1.4.1.2011.5.25.31.1.1.1.1.7", community=comm, timeout=0.6, max_repetitions=20)
+        for v in mem_tbl.values():
+            iv = _parse_snmp_int(v)
+            if iv is not None and 0 <= iv <= 100:
+                mem_val = round(float(iv), 1)
+                got_any = True
+                break
+
+    if not got_any:
+        return None
+
+    return {
+        "status": "UP",
+        "cpu": cpu_val,
+        "mem": mem_val,
+        "uptime": uptime_str,
+        "source": "snmp_fallback",
+    }
+
+
+def poll_huawei_ap_hardware(ip: str, community: Optional[str] = None, use_cache: bool = True) -> Optional[Dict[str, Any]]:
+    """
+    Mengambil CPU (%), RAM (%), Uptime, dan Status AP Huawei YunShan OS
+    melalui SSH MDCLI sebagai metode utama, dengan fallback ke SNMP jika SSH gagal.
+    """
+    now_ts = time.time()
+    if use_cache:
+        with _CACHE_LOCK:
+            cached = _HUAWEI_AP_HW_CACHE.get(ip)
+            if cached and (now_ts - cached[0]) < 60.0:
+                return dict(cached[1])
+
+    user = (os.getenv("HUAWEI_AP_USER") or "").strip()
+    pwd = (os.getenv("HUAWEI_AP_PASS") or "").strip()
+    if user and pwd:
+        ssh_client = None
+        try:
+            import paramiko
+
+            ssh_client = paramiko.SSHClient()
+            ssh_client.set_missing_host_key_policy(paramiko.AutoAddPolicy())
+            ssh_client.connect(
+                ip,
+                port=22,
+                username=user,
+                password=pwd,
+                timeout=5,
+                allow_agent=False,
+                look_for_keys=False,
+            )
+            shell = ssh_client.invoke_shell(width=220, height=100)
+            time.sleep(0.35)
+            while shell.recv_ready():
+                shell.recv(65535)
+            hw = _read_huawei_hw_from_mdcli_shell(shell)
+            if hw:
+                with _CACHE_LOCK:
+                    _HUAWEI_AP_HW_CACHE[ip] = (time.time(), hw)
+                return hw
+        except Exception as e:
+            logger.debug(f"SSH MDCLI hardware polling ke AP Huawei {ip} gagal: {e}")
+        finally:
+            if ssh_client is not None:
+                try:
+                    ssh_client.close()
+                except Exception:
+                    pass
+
+    return _poll_huawei_ap_hardware_snmp_fallback(ip, community=community)
+
+
+def poll_huawei_ap_clients_ssh(ip: str) -> Tuple[bool, List[Dict[str, Any]]]:
+    """
+    Mengambil daftar klien nirkabel aktif beserta SSID asli serta metrik hardware AP Huawei YunShan OS
+    melalui perintah read-only MDCLI (`display wifi-sta/` + `cpu-memory`/`devm`) via SSH (port 22).
+    Return: (ssh_ok, clients)
+    """
+    user = (os.getenv("HUAWEI_AP_USER") or "").strip()
+    pwd = (os.getenv("HUAWEI_AP_PASS") or "").strip()
+    if not user or not pwd:
+        return False, []
+
+    clients: List[Dict[str, Any]] = []
+    ssh_client = None
+    try:
+        import paramiko
+
+        ssh_client = paramiko.SSHClient()
+        ssh_client.set_missing_host_key_policy(paramiko.AutoAddPolicy())
+        ssh_client.connect(
+            ip,
+            port=22,
+            username=user,
+            password=pwd,
+            timeout=5,
+            allow_agent=False,
+            look_for_keys=False,
+        )
+        shell = ssh_client.invoke_shell(width=220, height=100)
+        time.sleep(0.35)
+        while shell.recv_ready():
+            shell.recv(65535)
+
+        ok_sta, parsed = _exec_huawei_mdcli_command(shell, "display wifi-sta/", timeout_sec=8.0)
+
+        try:
+            hw = _read_huawei_hw_from_mdcli_shell(shell)
+            if hw:
+                with _CACHE_LOCK:
+                    _HUAWEI_AP_HW_CACHE[ip] = (time.time(), hw)
+        except Exception:
+            pass
+    except Exception as e:
+        logger.debug(f"SSH MDCLI ke AP Huawei {ip} gagal: {e}")
+        return False, []
+    finally:
+        if ssh_client is not None:
+            try:
+                ssh_client.close()
+            except Exception:
+                pass
+
+    if not parsed:
+        return ok_sta, []
+
+    sta_list = (parsed.get("wifi-sta-statistics") or {}).get("wifi-sta-statistic") or []
+    seen_macs = set()
+    for item in sta_list:
+        # access-type == 1 menandakan station wireless aktif (entri 0 adalah MAC non-wireless/bridge)
+        if item.get("access-type") != 1:
+            continue
+        mac_str = _decode_b64_mac(item.get("terminal-mac") or "")
+        if not mac_str or mac_str in seen_macs:
+            continue
+        seen_macs.add(mac_str)
+
+        ssid_name = str(item.get("ssid") or "").strip() or "-"
+        client_ip = _decode_b64_ip(item.get("terminal-ip") or "")
+        if not client_ip or client_ip == "-" or not re.match(r'^\d+\.\d+\.\d+\.\d+$', client_ip):
+            client_ip = _resolve_ip_from_arp(mac_str)
+
+        v_name, dev_label, os_type = _identify_vendor_and_os(mac_str)
+        raw_os = str(item.get("os") or "").strip()
+        raw_model = str(item.get("model-name") or "").strip()
+        if raw_model and raw_os:
+            dev_label = f"{raw_model} ({raw_os})"
+        elif raw_os:
+            dev_label = raw_os
+        elif raw_model:
+            dev_label = raw_model
+
+        hostname = _resolve_hostname(client_ip, f"{v_name} ({mac_str[-5:].replace(':', '')})", mac_str=mac_str)
+        up_b = int(item.get("up-bytes") or 0)
+        down_b = int(item.get("down-bytes") or 0)
+        c_rx_m, c_tx_m = _calc_client_mbps(f"ap_client_{mac_str}", down_b, up_b)
+
+        clients.append({
+            "hostname": hostname,
+            "ip": client_ip,
+            "mac": mac_str,
+            "ssid": ssid_name,
+            "os": dev_label,
+            "os_type": os_type,
+            "rx_mbps": c_rx_m,
+            "tx_mbps": c_tx_m,
+            "cumulative_bytes": down_b + up_b,
+            "from_ap_ssh": True,
+            "status": "Connected",
+        })
+
+    return True, clients
 
 def init_cumulative_bytes_from_db():
     """
@@ -1929,6 +2303,7 @@ def poll_port_fdb_clients_snmp(switch_ip: str, port_name: str, community: str, e
                 "hostname": hostname,
                 "ip": client_ip,
                 "mac": mac_str,
+                "ssid": "-",
                 "os": dev_label,
                 "os_type": os_type,
                 "port": port_name,
@@ -1973,6 +2348,7 @@ def save_ap_clients_to_db(ap_name: str, clients: List[Dict[str, Any]], ap_info: 
                 row.os_type = c.get("os_type", "generic")
                 row.connected_port = c.get("port", ap_info.get("connected_port", "PoE Port"))
                 row.connected_switch = ap_info.get("connected_switch", "Switch")
+                row.ssid = c.get("ssid") or "-"
                 row.rx_mbps = rx_val
                 row.tx_mbps = tx_val
                 row.total_mbps = tot_val
@@ -2006,6 +2382,7 @@ def save_ap_clients_to_db(ap_name: str, clients: List[Dict[str, Any]], ap_info: 
                     os_type=c.get("os_type", "generic"),
                     connected_port=c.get("port", ap_info.get("connected_port", "PoE Port")),
                     connected_switch=ap_info.get("connected_switch", "Switch"),
+                    ssid=c.get("ssid") or "-",
                     rx_mbps=rx_val,
                     tx_mbps=tx_val,
                     total_mbps=tot_val,
@@ -2072,20 +2449,565 @@ def _refresh_ap_telemetry_async(ap_name: str) -> None:
 
     threading.Thread(target=_worker, daemon=True).start()
 
+AP_INVENTORY: Dict[str, Dict[str, Any]] = {
+    "AP-505-L1": {
+        "name": "AP-505-L1",
+        "model": "Aruba AP-505 Campus Access Point",
+        "vendor": "Aruba",
+        "site": "HO",
+        "location": "Head Office - Lantai 1",
+        "ip_address": "192.168.1.193",
+        "ac_ip": "192.168.1.193",
+        "switch_ip": "192.168.1.10",
+        "snmp_community": "HODevice",
+        "connected_switch": "SW-2930F-HO",
+        "connected_port": "Port 2 (PoE+)",
+        "speed": "1 Gbps",
+        "poe_power": "12.8 W"
+    },
+    "AP-505-L2": {
+        "name": "AP-505-L2",
+        "model": "Aruba AP-505 Campus Access Point",
+        "vendor": "Aruba",
+        "site": "HO",
+        "location": "Head Office - Lantai 2",
+        "ip_address": "192.168.1.183",
+        "ac_ip": "192.168.1.193",
+        "switch_ip": "192.168.1.10",
+        "snmp_community": "HODevice",
+        "connected_switch": "SW-2930F-HO",
+        "connected_port": "Port 3 (PoE+)",
+        "speed": "1 Gbps",
+        "poe_power": "13.4 W"
+    },
+    "AP-505-L3": {
+        "name": "AP-505-L3",
+        "model": "Aruba AP-505 Campus Access Point",
+        "vendor": "Aruba",
+        "site": "HO",
+        "location": "Head Office - Lantai 3",
+        "ip_address": "192.168.1.177",
+        "ac_ip": "192.168.1.193",
+        "switch_ip": "192.168.1.10",
+        "snmp_community": "HODevice",
+        "connected_switch": "SW-2930F-HO",
+        "connected_port": "Port 6 (PoE+)",
+        "speed": "1 Gbps",
+        "poe_power": "12.6 W"
+    },
+    "AP-AE5776-CORNER-1": {
+        "name": "AP-AE5776-CORNER-1",
+        "model": "Huawei AirEngine 5776",
+        "vendor": "Huawei",
+        "site": "Corner",
+        "location": "Agiva-Corner - Lantai 1",
+        "ip_address": "192.168.1.154",
+        "ac_ip": "192.168.1.155",
+        "switch_ip": "192.168.1.155",
+        "esn": "AG2567587781",
+        "snmp_community": "CornerDevice",
+        "connected_switch": "SW-S5735-CORNER",
+        "connected_port": "GE1/0/1 (PoE+)",
+        "speed": "1 Gbps",
+        "poe_power": "11.5 W"
+    },
+    "AP-AE5776-CORNER-2": {
+        "name": "AP-AE5776-CORNER-2",
+        "model": "Huawei AirEngine 5776",
+        "vendor": "Huawei",
+        "site": "Corner",
+        "location": "Agiva-Corner - Lantai 2",
+        "ip_address": "192.168.1.173",
+        "ac_ip": "192.168.1.155",
+        "switch_ip": "192.168.1.155",
+        "esn": "AG2567587788",
+        "snmp_community": "CornerDevice",
+        "connected_switch": "SW-S5735-CORNER",
+        "connected_port": "GE1/0/2 (PoE+)",
+        "speed": "1 Gbps",
+        "poe_power": "10.9 W"
+    },
+    "AP-AE5776-CORNER-3": {
+        "name": "AP-AE5776-CORNER-3",
+        "model": "Huawei AirEngine 5776",
+        "vendor": "Huawei",
+        "site": "Corner",
+        "location": "Agiva-Corner - Lantai 3",
+        "ip_address": "192.168.1.156",
+        "ac_ip": "192.168.1.155",
+        "switch_ip": "192.168.1.155",
+        "esn": "AG2567587783",
+        "snmp_community": "CornerDevice",
+        "connected_switch": "SW-S5735-CORNER",
+        "connected_port": "GE1/0/3 (PoE+)",
+        "speed": "1 Gbps",
+        "poe_power": "11.2 W"
+    }
+}
+
+AP_NAME_ALIASES: Dict[str, str] = {
+    "AP-Aruba-HO-1": "AP-505-L1",
+    "AP-Aruba-HO-2": "AP-505-L2",
+    "AP-Aruba-HO-3": "AP-505-L3",
+}
+
+MONITORED_AP_KEYS: List[str] = list(AP_INVENTORY.keys())
+
+
+_ARUBA_SNMP_LOCK = threading.Lock()
+_ARUBA_SNMP_LAST_TS = 0.0
+_ARUBA_SNMP_INFLIGHT = False
+_ARUBA_SNMP_TTL_SEC = 120.0
+
+
+def _parse_snmp_ip_str(raw_val: Any) -> str:
+    """Mengonversi nilai IpAddress SNMP (bytes 4-byte atau string IPv4) menjadi string IP."""
+    if raw_val is None:
+        return ""
+    if isinstance(raw_val, bytes):
+        if len(raw_val) == 4:
+            return ".".join(str(b) for b in raw_val)
+        raw_val = raw_val.decode("utf-8", errors="ignore")
+    s = str(raw_val).strip()
+    if re.match(r"^\d{1,3}(?:\.\d{1,3}){3}$", s):
+        return s
+    return ""
+
+
+def _parse_snmp_int(raw_val: Any) -> Optional[int]:
+    """Mengambil nilai integer secara aman dari hasil SNMP."""
+    if raw_val is None:
+        return None
+    try:
+        return int(float(str(raw_val).strip()))
+    except (TypeError, ValueError):
+        return None
+
+
+def poll_aruba_ap_hardware_snmp(community: Optional[str] = None) -> List[Dict[str, Any]]:
+    """
+    Mengambil status, CPU (%), RAM (%), dan Uptime seluruh AP Aruba Instant
+    langsung melalui SNMP MIB AI-AP-MIB (aiAccessPointTable).
+    """
+    aruba_entries = [
+        info for key, info in AP_INVENTORY.items()
+        if "aruba" in (info.get("vendor") or "").lower()
+    ]
+    if not aruba_entries:
+        return []
+
+    comm = (community or os.getenv("ARUBA_AP_COMMUNITY") or "HODevice").strip()
+    found_by_ip: Dict[str, Dict[str, Any]] = {}
+    found_by_name: Dict[str, Dict[str, Any]] = {}
+
+    probe_ips: List[str] = []
+    for info in aruba_entries:
+        for cand in (info.get("ac_ip"), info.get("ip_address")):
+            if cand and cand not in probe_ips:
+                probe_ips.append(cand)
+
+    target_ips = {info["ip_address"] for info in aruba_entries}
+    for probe_ip in probe_ips:
+        if target_ips.issubset(found_by_ip.keys()):
+            break
+        # Jika IP sudah ditemukan dari walk Virtual Controller sebelumnya, skip probe ulang.
+        if probe_ip in found_by_ip and probe_ip != aruba_entries[0].get("ac_ip"):
+            continue
+
+        ip_map = snmp_walk(probe_ip, OID_AI_AP_IP, community=comm, timeout=0.6, max_repetitions=60)
+        name_map = snmp_walk(probe_ip, OID_AI_AP_NAME, community=comm, timeout=0.6, max_repetitions=60)
+        cpu_map = snmp_walk(probe_ip, OID_AI_AP_CPU, community=comm, timeout=0.6, max_repetitions=60)
+        mem_free_map = snmp_walk(probe_ip, OID_AI_AP_MEM_FREE, community=comm, timeout=0.6, max_repetitions=60)
+        mem_tot_map = snmp_walk(probe_ip, OID_AI_AP_MEM_TOTAL, community=comm, timeout=0.6, max_repetitions=60)
+        uptime_map = snmp_walk(probe_ip, OID_AI_AP_UPTIME, community=comm, timeout=0.6, max_repetitions=60)
+        status_map = snmp_walk(probe_ip, OID_AI_AP_STATUS, community=comm, timeout=0.6, max_repetitions=60)
+
+        all_sub_indices = set()
+        for prefix, tbl in (
+            (OID_AI_AP_IP, ip_map),
+            (OID_AI_AP_NAME, name_map),
+            (OID_AI_AP_CPU, cpu_map),
+            (OID_AI_AP_MEM_FREE, mem_free_map),
+            (OID_AI_AP_MEM_TOTAL, mem_tot_map),
+            (OID_AI_AP_UPTIME, uptime_map),
+            (OID_AI_AP_STATUS, status_map),
+        ):
+            for oid in tbl.keys():
+                sub = oid[len(prefix):].lstrip(".")
+                if sub:
+                    all_sub_indices.add(sub)
+
+        for sub in all_sub_indices:
+            ap_ip = _parse_snmp_ip_str(ip_map.get(f"{OID_AI_AP_IP}.{sub}"))
+            ap_name = str(name_map.get(f"{OID_AI_AP_NAME}.{sub}") or "").strip()
+            cpu_raw = _parse_snmp_int(cpu_map.get(f"{OID_AI_AP_CPU}.{sub}"))
+            mem_free = _parse_snmp_int(mem_free_map.get(f"{OID_AI_AP_MEM_FREE}.{sub}"))
+            mem_tot = _parse_snmp_int(mem_tot_map.get(f"{OID_AI_AP_MEM_TOTAL}.{sub}"))
+            uptime_ticks = _parse_snmp_int(uptime_map.get(f"{OID_AI_AP_UPTIME}.{sub}"))
+            status_raw = status_map.get(f"{OID_AI_AP_STATUS}.{sub}")
+
+            cpu_pct = round(max(0.0, min(100.0, float(cpu_raw))), 1) if cpu_raw is not None else None
+            mem_pct = None
+            if mem_tot and mem_tot > 0 and mem_free is not None:
+                mem_pct = round(max(0.0, min(100.0, ((mem_tot - mem_free) / float(mem_tot)) * 100.0)), 1)
+
+            uptime_str = format_timeticks(uptime_ticks) if (uptime_ticks is not None and uptime_ticks > 0) else "-"
+            status_int = _parse_snmp_int(status_raw)
+            if status_int is not None:
+                status_str = "UP" if status_int == 1 else "DOWN"
+            elif status_raw is not None:
+                status_str = "UP" if "up" in str(status_raw).lower() else "DOWN"
+            elif cpu_pct is not None or uptime_str != "-":
+                status_str = "UP"
+            else:
+                continue
+
+            entry = {
+                "name": ap_name,
+                "ip_address": ap_ip or "-",
+                "status": status_str,
+                "cpu": cpu_pct,
+                "mem": mem_pct,
+                "uptime": uptime_str,
+                "source": "snmp",
+            }
+            if ap_ip:
+                found_by_ip[ap_ip] = entry
+            if ap_name:
+                found_by_name[ap_name.lower()] = entry
+
+    results: List[Dict[str, Any]] = []
+    for info in aruba_entries:
+        ip_addr = info["ip_address"]
+        matched = found_by_ip.get(ip_addr) or found_by_name.get(info["name"].lower())
+        if matched:
+            rec = dict(matched)
+            rec["name"] = info["name"]
+            rec["ip_address"] = ip_addr
+            results.append(rec)
+        else:
+            alive, upt_str, _ = poll_ap_hardware_snmp(ip_addr, info.get("snmp_community", comm))
+            if alive:
+                results.append({
+                    "name": info["name"],
+                    "ip_address": ip_addr,
+                    "status": "UP",
+                    "cpu": None,
+                    "mem": None,
+                    "uptime": upt_str or "Online",
+                    "source": "snmp_basic",
+                })
+
+    return results
+
+
+def _upsert_internal_ap_snapshot(category: str, aps: List[Dict[str, Any]]) -> int:
+    """Menyimpan snapshot metrik hardware AP internal ke tabel aruba_central_snapshots."""
+    if not aps:
+        return 0
+
+    session = db_session()
+    try:
+        payload_str = json.dumps({"aps": aps}, ensure_ascii=False)
+        row = session.query(ArubaCentralSnapshot).filter_by(category=category).first()
+        if row is None:
+            row = ArubaCentralSnapshot(
+                category=category,
+                payload_json=payload_str,
+                record_count=len(aps),
+                status_code=200,
+                error_message=None,
+                fetched_at=datetime.now(),
+            )
+            session.add(row)
+        else:
+            row.payload_json = payload_str
+            row.record_count = len(aps)
+            row.status_code = 200
+            row.error_message = None
+            row.fetched_at = datetime.now()
+        session.commit()
+        return len(aps)
+    except Exception as exc:
+        session.rollback()
+        logger.debug(f"Gagal menyimpan snapshot AP '{category}' ke DB: {exc}")
+        return 0
+    finally:
+        session.close()
+
+
+def _load_internal_ap_snapshot(session, category: str, ttl_sec: float) -> Tuple[List[Dict[str, Any]], bool]:
+    """Membaca snapshot AP internal dari DB beserta flag apakah cache sudah melewati TTL."""
+    try:
+        snap = session.query(ArubaCentralSnapshot).filter_by(category=category).first()
+        if snap and snap.payload_json:
+            aps = (json.loads(snap.payload_json) or {}).get("aps") or []
+            stale = bool(snap.fetched_at and (datetime.now() - snap.fetched_at).total_seconds() > ttl_sec)
+            return aps, stale
+    except Exception as exc:
+        logger.debug(f"Gagal membaca snapshot AP '{category}' dari DB: {exc}")
+    return [], True
+
+
+def sync_aruba_ap_snmp_to_db() -> int:
+    """Menyinkronkan metrik SNMP Aruba AP (CPU, RAM, Uptime, Status) ke tabel snapshot DB."""
+    global _ARUBA_SNMP_LAST_TS
+    aps = poll_aruba_ap_hardware_snmp()
+    with _ARUBA_SNMP_LOCK:
+        _ARUBA_SNMP_LAST_TS = time.time()
+    return _upsert_internal_ap_snapshot("__snmp_aps", aps)
+
+
+def sync_huawei_ap_metrics_to_db() -> int:
+    """Menyinkronkan metrik SSH MDCLI (+ fallback SNMP) AP Huawei ke tabel snapshot DB."""
+    global _HUAWEI_AP_LAST_TS
+    huawei_entries = [
+        info for info in AP_INVENTORY.values()
+        if "huawei" in (info.get("vendor") or "").lower()
+    ]
+    aps: List[Dict[str, Any]] = []
+    for info in huawei_entries:
+        ip_addr = info["ip_address"]
+        hw = poll_huawei_ap_hardware(ip_addr, community=info.get("snmp_community"), use_cache=True)
+        if hw:
+            aps.append({
+                "name": info["name"],
+                "ip_address": ip_addr,
+                "status": hw.get("status", "UP"),
+                "cpu": hw.get("cpu"),
+                "mem": hw.get("mem"),
+                "uptime": hw.get("uptime", "-"),
+                "source": hw.get("source", "ssh_mdcli"),
+            })
+    with _HUAWEI_AP_LOCK:
+        _HUAWEI_AP_LAST_TS = time.time()
+    return _upsert_internal_ap_snapshot("__huawei_aps", aps)
+
+
+def _refresh_aruba_snmp_aps_async() -> None:
+    """Memicu polling SNMP Aruba AP di thread background secara non-blocking."""
+    global _ARUBA_SNMP_LAST_TS, _ARUBA_SNMP_INFLIGHT
+    now_ts = time.time()
+    with _ARUBA_SNMP_LOCK:
+        if _ARUBA_SNMP_INFLIGHT or (now_ts - _ARUBA_SNMP_LAST_TS) < _ARUBA_SNMP_TTL_SEC:
+            return
+        _ARUBA_SNMP_INFLIGHT = True
+        _ARUBA_SNMP_LAST_TS = now_ts
+
+    def _worker():
+        global _ARUBA_SNMP_INFLIGHT
+        try:
+            sync_aruba_ap_snmp_to_db()
+        except Exception as exc:
+            logger.debug(f"Background SNMP refresh Aruba AP gagal: {exc}")
+        finally:
+            with _ARUBA_SNMP_LOCK:
+                _ARUBA_SNMP_INFLIGHT = False
+
+    threading.Thread(target=_worker, daemon=True).start()
+
+
+def _refresh_huawei_aps_async() -> None:
+    """Memicu polling SSH MDCLI (+ fallback SNMP) AP Huawei di thread background."""
+    global _HUAWEI_AP_LAST_TS, _HUAWEI_AP_INFLIGHT
+    now_ts = time.time()
+    with _HUAWEI_AP_LOCK:
+        if _HUAWEI_AP_INFLIGHT or (now_ts - _HUAWEI_AP_LAST_TS) < _HUAWEI_AP_TTL_SEC:
+            return
+        _HUAWEI_AP_INFLIGHT = True
+        _HUAWEI_AP_LAST_TS = now_ts
+
+    def _worker():
+        global _HUAWEI_AP_INFLIGHT
+        try:
+            sync_huawei_ap_metrics_to_db()
+        except Exception as exc:
+            logger.debug(f"Background refresh Huawei AP gagal: {exc}")
+        finally:
+            with _HUAWEI_AP_LOCK:
+                _HUAWEI_AP_INFLIGHT = False
+
+    threading.Thread(target=_worker, daemon=True).start()
+
+
+def get_monitored_aps_summary(
+    session=None,
+    devices_by_name: Optional[Dict[str, Any]] = None,
+    aruba_aps: Optional[List[Dict[str, Any]]] = None,
+) -> List[Dict[str, Any]]:
+    """
+    Mengembalikan daftar ringkas seluruh Access Point (Aruba & Huawei) untuk tabel Monitored Devices.
+    Menggabungkan metadata inventaris AP, jumlah klien dari PostgreSQL, status switch induk,
+    telemetri SNMP lokal Aruba (AI-AP-MIB), SSH MDCLI (+ fallback SNMP) Huawei, serta fallback Aruba Central.
+    """
+    close_sess = False
+    if session is None:
+        session = db_session()
+        close_sess = True
+
+    client_counts: Dict[str, int] = {}
+    last_seen_map: Dict[str, datetime] = {}
+    switch_map: Dict[str, Any] = dict(devices_by_name or {})
+    snmp_aps: List[Dict[str, Any]] = []
+    huawei_aps: List[Dict[str, Any]] = []
+    need_snmp_refresh = False
+    need_huawei_refresh = False
+
+    try:
+        agg_rows = (
+            session.query(
+                ApClientTelemetry.ap_name,
+                func.count(ApClientTelemetry.id),
+                func.max(ApClientTelemetry.last_seen),
+            )
+            .group_by(ApClientTelemetry.ap_name)
+            .all()
+        )
+        for ap_name_val, cnt_val, max_seen in agg_rows:
+            if not ap_name_val:
+                continue
+            canon = AP_NAME_ALIASES.get(ap_name_val, ap_name_val)
+            client_counts[canon] = client_counts.get(canon, 0) + int(cnt_val or 0)
+            if max_seen and (canon not in last_seen_map or max_seen > last_seen_map[canon]):
+                last_seen_map[canon] = max_seen
+
+        if not switch_map:
+            for d in session.query(Device).all():
+                switch_map[d.name] = d
+
+        snmp_aps, need_snmp_refresh = _load_internal_ap_snapshot(session, "__snmp_aps", _ARUBA_SNMP_TTL_SEC)
+        huawei_aps, need_huawei_refresh = _load_internal_ap_snapshot(session, "__huawei_aps", _HUAWEI_AP_TTL_SEC)
+
+        if aruba_aps is None:
+            aruba_aps = []
+            try:
+                snap = session.query(ArubaCentralSnapshot).filter_by(category="aps").first()
+                if snap and snap.payload_json:
+                    raw_aps = (json.loads(snap.payload_json) or {}).get("aps") or []
+                    from aruba_central_service import compute_mem_pct, format_uptime_seconds, _safe_float
+                    for ap in raw_aps:
+                        status_raw = str(ap.get("status") or "Down")
+                        aruba_aps.append({
+                            "name": ap.get("name") or ap.get("serial") or "",
+                            "ip_address": ap.get("ip_address") or "-",
+                            "status": "UP" if status_raw.lower() == "up" else "DOWN",
+                            "cpu": round(_safe_float(ap.get("cpu_utilization")), 1),
+                            "mem": compute_mem_pct(ap.get("mem_free"), ap.get("mem_total")),
+                            "uptime": format_uptime_seconds(ap.get("uptime")),
+                            "client_count": int(ap.get("client_count") or 0),
+                        })
+            except Exception as exc_snap:
+                logger.debug(f"Gagal membaca snapshot Aruba AP dari DB: {exc_snap}")
+                aruba_aps = []
+    except Exception as exc:
+        logger.debug(f"Gagal membaca ringkasan AP dari database: {exc}")
+    finally:
+        if close_sess:
+            session.close()
+
+    if need_snmp_refresh:
+        _refresh_aruba_snmp_aps_async()
+    if need_huawei_refresh:
+        _refresh_huawei_aps_async()
+
+    local_by_ip: Dict[str, Dict[str, Any]] = {}
+    local_by_name: Dict[str, Dict[str, Any]] = {}
+    for s_ap in snmp_aps + huawei_aps:
+        s_ip = str(s_ap.get("ip_address") or "").strip()
+        s_nm = str(s_ap.get("name") or "").strip().lower()
+        if s_ip and s_ip != "-":
+            local_by_ip[s_ip] = s_ap
+        if s_nm:
+            local_by_name[s_nm] = s_ap
+
+    central_by_ip: Dict[str, Dict[str, Any]] = {}
+    central_by_name: Dict[str, Dict[str, Any]] = {}
+    for c_ap in aruba_aps:
+        c_ip = str(c_ap.get("ip_address") or "").strip()
+        c_nm = str(c_ap.get("name") or "").strip().lower()
+        if c_ip and c_ip != "-":
+            central_by_ip[c_ip] = c_ap
+        if c_nm:
+            central_by_name[c_nm] = c_ap
+
+    results: List[Dict[str, Any]] = []
+    for key in MONITORED_AP_KEYS:
+        info = AP_INVENTORY[key]
+        ip_addr = info["ip_address"]
+        s_ap = local_by_ip.get(ip_addr) or local_by_name.get(info["name"].lower())
+        c_ap = central_by_ip.get(ip_addr) or central_by_name.get(info["name"].lower())
+        parent_sw = switch_map.get(info.get("connected_switch", ""))
+        parent_status = (getattr(parent_sw, "status", None) or "UP").upper() if parent_sw else "UP"
+
+        db_cnt = client_counts.get(key, 0)
+        central_cnt = int(c_ap.get("client_count") or 0) if c_ap else 0
+        client_cnt = db_cnt if db_cnt > 0 else central_cnt
+
+        if s_ap or c_ap:
+            primary = s_ap or c_ap
+            fallback = c_ap if s_ap else None
+            status = str(primary.get("status") or (fallback.get("status") if fallback else "UP") or "UP").upper()
+            cpu_val = primary.get("cpu") if primary.get("cpu") is not None else (fallback.get("cpu") if fallback else None)
+            mem_val = primary.get("mem") if primary.get("mem") is not None else (fallback.get("mem") if fallback else None)
+            uptime_val = primary.get("uptime")
+            if not uptime_val or uptime_val in ("-", "Unknown"):
+                uptime_val = (fallback.get("uptime") if fallback else None) or ("Online" if status == "UP" else "Offline")
+            if uptime_val == "-":
+                uptime_val = "Online" if status == "UP" else "Offline"
+        else:
+            status = "UP" if parent_status == "UP" else "DOWN"
+            cpu_val = None
+            mem_val = None
+            if status == "DOWN":
+                uptime_val = "Offline"
+            elif client_cnt > 0:
+                uptime_val = f"Online ({client_cnt} clients)"
+            else:
+                uptime_val = "Online (Standby)"
+
+        last_dt = last_seen_map.get(key)
+        results.append({
+            "id": f"ap-{key.lower()}",
+            "is_ap": True,
+            "ap_name": info["name"],
+            "name": info["name"],
+            "ip": ip_addr,
+            "vendor": info["vendor"],
+            "site": info.get("site", "-"),
+            "model": info.get("model", "Access Point"),
+            "location": info.get("location", "-"),
+            "connected_switch": info.get("connected_switch", "-"),
+            "connected_port": info.get("connected_port", "PoE Port"),
+            "speed": info.get("speed", "1 Gbps"),
+            "status": status,
+            "cpu": cpu_val,
+            "mem": mem_val,
+            "uptime": uptime_val,
+            "client_count": client_cnt,
+            "last_polled": last_dt.strftime("%H:%M:%S") if last_dt else "-",
+        })
+
+    return results
+
+
 def sync_all_ap_telemetry_to_db():
     """
     Menyinkronkan data telemetri seluruh AP (Aruba & Huawei) dan klien aktif
     langsung ke tabel PostgreSQL ap_client_telemetry setiap siklus polling background (2 menit).
     """
-    ap_names = [
-        "AP-505-L1", "AP-505-L2", "AP-505-L3",
-        "AP-AE5776-CORNER-1", "AP-AE5776-CORNER-2", "AP-AE5776-CORNER-3"
-    ]
-    for ap_name in ap_names:
+    try:
+        sync_aruba_ap_snmp_to_db()
+    except Exception as e_snmp:
+        logger.debug(f"Gagal sinkronisasi SNMP hardware Aruba AP: {e_snmp}")
+    for ap_name in MONITORED_AP_KEYS:
         try:
             get_ap_client_telemetry(ap_name, force=True)
         except Exception as e:
             logger.debug(f"Gagal sinkronisasi background AP {ap_name} ke DB: {e}")
+    try:
+        sync_huawei_ap_metrics_to_db()
+    except Exception as e_hw:
+        logger.debug(f"Gagal sinkronisasi hardware AP Huawei: {e_hw}")
 
 def get_ap_client_telemetry(ap_name: str, force: bool = False, allow_live_probe: bool = True) -> Dict[str, Any]:
     """
@@ -2100,7 +3022,7 @@ def get_ap_client_telemetry(ap_name: str, force: bool = False, allow_live_probe:
         return {
             "name": clean_name,
             "status": "unmanaged",
-            "message": "Perangkat Ruckus bukan Access Point terkelola",
+            "message": "Ruckus device is not a managed Access Point",
             "clients": [],
             "summary": {
                 "active_clients": 0,
@@ -2114,96 +3036,10 @@ def get_ap_client_telemetry(ap_name: str, force: bool = False, allow_live_probe:
         }
     now_ts = time.time()
 
-    ap_inventory = {
-        "AP-505-L1": {
-            "name": "AP-505-L1",
-            "model": "Aruba AP-505 Campus Access Point",
-            "vendor": "Aruba",
-            "location": "Head Office - Lantai 1",
-            "ip_address": "192.168.1.193",
-            "ac_ip": "192.168.1.193",
-            "switch_ip": "192.168.1.10",
-            "snmp_community": "HODevice",
-            "connected_switch": "SW-2930F-HO",
-            "connected_port": "Port 2 (PoE+)",
-            "poe_power": "12.8 W"
-        },
-        "AP-505-L2": {
-            "name": "AP-505-L2",
-            "model": "Aruba AP-505 Campus Access Point",
-            "vendor": "Aruba",
-            "location": "Head Office - Lantai 2",
-            "ip_address": "192.168.1.183",
-            "ac_ip": "192.168.1.193",
-            "switch_ip": "192.168.1.10",
-            "snmp_community": "HODevice",
-            "connected_switch": "SW-2930F-HO",
-            "connected_port": "Port 3 (PoE+)",
-            "poe_power": "13.4 W"
-        },
-        "AP-505-L3": {
-            "name": "AP-505-L3",
-            "model": "Aruba AP-505 Campus Access Point",
-            "vendor": "Aruba",
-            "location": "Head Office - Lantai 3",
-            "ip_address": "192.168.1.177",
-            "ac_ip": "192.168.1.193",
-            "switch_ip": "192.168.1.10",
-            "snmp_community": "HODevice",
-            "connected_switch": "SW-2930F-HO",
-            "connected_port": "Port 6 (PoE+)",
-            "poe_power": "12.6 W"
-        },
-        "AP-AE5776-CORNER-1": {
-            "name": "AP-AE5776-CORNER-1",
-            "model": "Huawei AirEngine 5776",
-            "vendor": "Huawei",
-            "location": "Agiva-Corner - Lantai 1",
-            "ip_address": "192.168.1.154",
-            "ac_ip": "192.168.1.155",
-            "switch_ip": "192.168.1.155",
-            "esn": "AG2567587781",
-            "site": "Agiva-Corner",
-            "snmp_community": "CornerDevice",
-            "connected_switch": "SW-S5735-CORNER",
-            "connected_port": "GE1/0/1 (PoE+)",
-            "poe_power": "11.5 W"
-        },
-        "AP-AE5776-CORNER-2": {
-            "name": "AP-AE5776-CORNER-2",
-            "model": "Huawei AirEngine 5776",
-            "vendor": "Huawei",
-            "location": "Agiva-Corner - Lantai 2",
-            "ip_address": "192.168.1.173",
-            "ac_ip": "192.168.1.155",
-            "switch_ip": "192.168.1.155",
-            "esn": "AG2567587788",
-            "site": "Agiva-Corner",
-            "snmp_community": "CornerDevice",
-            "connected_switch": "SW-S5735-CORNER",
-            "connected_port": "GE1/0/2 (PoE+)",
-            "poe_power": "10.9 W"
-        },
-        "AP-AE5776-CORNER-3": {
-            "name": "AP-AE5776-CORNER-3",
-            "model": "Huawei AirEngine 5776",
-            "vendor": "Huawei",
-            "location": "Agiva-Corner - Lantai 3",
-            "ip_address": "192.168.1.156",
-            "ac_ip": "192.168.1.155",
-            "switch_ip": "192.168.1.155",
-            "esn": "AG2567587783",
-            "site": "Agiva-Corner",
-            "snmp_community": "CornerDevice",
-            "connected_switch": "SW-S5735-CORNER",
-            "connected_port": "GE1/0/3 (PoE+)",
-            "poe_power": "11.2 W"
-        }
-    }
-
-    ap_inventory["AP-Aruba-HO-1"] = ap_inventory["AP-505-L1"]
-    ap_inventory["AP-Aruba-HO-2"] = ap_inventory["AP-505-L2"]
-    ap_inventory["AP-Aruba-HO-3"] = ap_inventory["AP-505-L3"]
+    ap_inventory = {k: dict(v) for k, v in AP_INVENTORY.items()}
+    for alias_name, target_key in AP_NAME_ALIASES.items():
+        if target_key in ap_inventory:
+            ap_inventory[alias_name] = ap_inventory[target_key]
 
     ap_info = None
     for k, v in ap_inventory.items():
@@ -2270,7 +3106,7 @@ def get_ap_client_telemetry(ap_name: str, force: bool = False, allow_live_probe:
 
             ap_info["status"] = "Online" if db_clients else "Standby"
             ap_info["health"] = "Good"
-            ap_info["uptime"] = "Active" if db_clients else "Standby / Belum Ada Klien"
+            ap_info["uptime"] = "Active" if db_clients else "Standby / No Clients"
             ap_info["system_description"] = f"Online via {ap_info.get('connected_switch')} ({ap_info.get('connected_port')})"
             ap_info["clients"] = db_clients
 
@@ -2295,6 +3131,7 @@ def get_ap_client_telemetry(ap_name: str, force: bool = False, allow_live_probe:
             return db_payload
 
     is_alive = False
+    ssh_ok = False
     sys_uptime = None
     sys_descr = None
     clients = []
@@ -2307,8 +3144,15 @@ def get_ap_client_telemetry(ap_name: str, force: bool = False, allow_live_probe:
         sys_uptime = ap_uptime
         sys_descr = ap_descr or "Enterprise AP OS"
         clients = poll_wireless_clients_snmp(target_ip, community, vendor)
+    elif "huawei" in vendor.lower():
+        ssh_ok, ssh_clients = poll_huawei_ap_clients_ssh(target_ip)
+        if ssh_ok:
+            is_alive = True
+            sys_uptime = "Active (SSH MDCLI)"
+            sys_descr = f"Huawei AirEngine 5776 ({ap_info.get('connected_switch')} {connected_port})"
+            clients = ssh_clients
 
-    if (not clients or not is_alive) and switch_ip and connected_port:
+    if (not ssh_ok and (not clients or not is_alive)) and switch_ip and connected_port:
         sw_comm = "agiva_mon" if "huawei" in vendor.lower() else "public"
         clean_target_port = connected_port.lower().replace(" ", "").replace("(poe+)", "").replace("port", "").strip()
         port_cache_key = f"{switch_ip}_{clean_target_port}"
@@ -2346,7 +3190,7 @@ def get_ap_client_telemetry(ap_name: str, force: bool = False, allow_live_probe:
     else:
         ap_info["status"] = "Standby"
         ap_info["health"] = "Good"
-        ap_info["uptime"] = "Standby / Belum Ada Klien"
+        ap_info["uptime"] = "Standby / No Clients"
         ap_info["system_description"] = f"Associated to {ap_info.get('connected_switch')} ({connected_port})"
         ap_info["snmp_status_msg"] = f"Port Standby on {ap_info.get('connected_switch')}"
         clients = []
@@ -2376,6 +3220,9 @@ def get_ap_client_telemetry(ap_name: str, force: bool = False, allow_live_probe:
         if c_copy.get("from_ap_snmp") and ap_rx is not None and ap_tx is not None:
             rx_m = float(ap_rx)
             tx_m = float(ap_tx)
+        elif c_copy.get("from_ap_ssh"):
+            rx_m = trf.get("rx_mbps", 0.0) or float(ap_rx or 0.0)
+            tx_m = trf.get("tx_mbps", 0.0) or float(ap_tx or 0.0)
         else:
             rx_m = trf.get("rx_mbps", 0.0)
             tx_m = trf.get("tx_mbps", 0.0)

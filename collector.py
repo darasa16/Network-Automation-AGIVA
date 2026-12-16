@@ -1078,6 +1078,16 @@ def run_polling_cycle():
     except Exception as e_ap:
         logger.debug(f"Sinkronisasi berkala AP client telemetry ke database dilewati: {e_ap}")
 
+    try:
+        from aruba_central_service import sync_aruba_central_data
+        aruba_res = sync_aruba_central_data(force_all=False)
+        if aruba_res.get("success"):
+            logger.info(f"Sinkronisasi Aruba Central selesai ({len(aruba_res.get('synced', []))} kategori).")
+        elif not aruba_res.get("skipped"):
+            logger.warning(f"Sinkronisasi Aruba Central gagal: {aruba_res.get('error')}")
+    except Exception as e_aruba:
+        logger.debug(f"Sinkronisasi Aruba Central dilewati: {e_aruba}")
+
     duration = (datetime.now() - awal_polling).total_seconds()
     next_str_end = get_next_polling_time(awal_polling)
     logger.info(f"=== END POLLING CYCLE (Durasi: {duration:.2f}s) ===")

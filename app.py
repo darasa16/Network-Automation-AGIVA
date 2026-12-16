@@ -522,6 +522,9 @@ def get_top_clients_summary(session=None, use_cache=True):
         if close_sess:
             session.close()
 
+from telemetry_helper import get_device_full_telemetry, get_ap_client_telemetry, get_monitored_aps_summary
+
+
 @app.route('/')
 @app.route('/index.html')
 def dashboard():
@@ -530,16 +533,29 @@ def dashboard():
     Menampilkan ringkasan status perangkat jaringan (UP/DOWN),
     KPI Cards, grafik Chart.js, tabel perangkat, dan panel alert aktif.
     """
+    try:
+        from aruba_central_service import get_aruba_dashboard_payload
+        aruba_central = get_aruba_dashboard_payload()
+    except Exception as e_aruba:
+        logger.warning(f"Gagal memuat snapshot Aruba Central awal: {e_aruba}")
+        aruba_central = {}
+
     session = db_session()
     devices = session.query(Device).order_by(Device.device_id.asc()).all()
     alerts = session.query(Alert).filter(Alert.resolved_at == None).order_by(Alert.triggered_at.desc()).limit(10).all()
 
-    total_devices = len(devices)
-    devices_online = sum(1 for d in devices if d.status == 'UP')
-    devices_offline = sum(1 for d in devices if d.status == 'DOWN')
+    ap_devices = get_monitored_aps_summary(
+        session=session,
+        devices_by_name={d.name: d for d in devices},
+        aruba_aps=aruba_central.get("aps") if isinstance(aruba_central, dict) else None,
+    )
+
+    device_list = [d.to_dict() for d in devices] + ap_devices
+    total_devices = len(device_list)
+    devices_online = sum(1 for d in device_list if d.get('status') == 'UP')
+    devices_offline = sum(1 for d in device_list if d.get('status') == 'DOWN')
     active_alerts_count = session.query(Alert).filter(Alert.resolved_at == None).count()
 
-    device_list = [d.to_dict() for d in devices]
     alert_list = [a.to_dict() for a in alerts]
     initial_chart_history = get_aggregated_chart_history(session=session)
     wan_summary = get_wan_metrics_summary(session=session)
@@ -552,16 +568,16 @@ def dashboard():
         total_devices=total_devices,
         devices_online=devices_online,
         devices_offline=devices_offline,
+        ap_count=len(ap_devices),
         active_alerts_count=active_alerts_count,
         devices=device_list,
         alerts=alert_list,
         initial_chart_history=initial_chart_history,
         wan=wan_summary,
         initial_wan_history=initial_wan_history,
-        top_clients=top_clients
+        top_clients=top_clients,
+        aruba_central=aruba_central
     )
-
-from telemetry_helper import get_device_full_telemetry, get_ap_client_telemetry
 
 @app.route('/device/<int:device_id>')
 @app.route('/device_detail.html')
@@ -1067,6 +1083,43 @@ def api_search():
                 if len(matched_devices) >= 10:
                     break
 
+        if len(matched_devices) < 10:
+            ap_devices = get_monitored_aps_summary(session=session, devices_by_name={d.name: d for d in all_devs})
+            for ap_dev in ap_devices:
+                ap_name = (ap_dev.get("name") or "").lower()
+                ap_ip = (ap_dev.get("ip") or "").lower()
+                ap_vendor = (ap_dev.get("vendor") or "").lower()
+                ap_site = (ap_dev.get("site") or "").lower()
+                ap_status = (ap_dev.get("status") or "").lower()
+                ap_model = (ap_dev.get("model") or "").lower()
+
+                is_ap_kw = ql in ["ap", "aps", "access point", "access points", "wifi", "wireless"]
+                is_ap_status = (
+                    (ql in ["up", "online", "status:up", "status up"] and ap_status == "up")
+                    or (ql in ["down", "offline", "status:down", "status down"] and ap_status == "down")
+                    or ql == ap_status
+                )
+                if (
+                    ql in ap_name
+                    or ql in ap_ip
+                    or ql in ap_vendor
+                    or ql in ap_site
+                    or ql in ap_model
+                    or is_ap_kw
+                    or is_ap_status
+                ):
+                    matched_devices.append({
+                        "id": ap_dev.get("id"),
+                        "name": ap_dev.get("name") or "Access Point",
+                        "ip": ap_dev.get("ip") or "-",
+                        "vendor": ap_dev.get("vendor") or "Generic",
+                        "site": ap_dev.get("site") or "-",
+                        "status": ap_dev.get("status") or "UP",
+                        "url": "/#monitored-devices",
+                    })
+                    if len(matched_devices) >= 10:
+                        break
+
         active_alerts = session.query(Alert).filter(
             Alert.resolved_at == None
         ).order_by(Alert.triggered_at.desc()).all()
@@ -1415,8 +1468,10 @@ def api_status():
     online_devs = [d for d in devices if d.status == 'UP']
     avg_cpu = round(sum(d.cpu_usage for d in online_devs) / len(online_devs), 1) if online_devs else 0
     avg_mem = round(sum(d.mem_usage for d in online_devs) / len(online_devs), 1) if online_devs else 0
-    devices_data = [d.to_dict() for d in devices]
+    core_devices_data = [d.to_dict() for d in devices]
     alerts_data = [a.to_dict() for a in active_alerts]
+    ap_devices = get_monitored_aps_summary(session=session, devices_by_name={d.name: d for d in devices})
+    devices_data = core_devices_data + ap_devices
     history_data = get_aggregated_chart_history(range_mode, session=session)
     wan_data = get_wan_metrics_summary(session=session)
     wan_history = get_wan_chart_history(range_mode, session=session)
@@ -1425,15 +1480,18 @@ def api_status():
     total_trf = round(history_data["ingress"][-1] + history_data["egress"][-1], 1) if history_data.get("ingress") and history_data.get("egress") else 0.0
     ingress_trf = round(history_data["ingress"][-1], 1) if history_data.get("ingress") else 0.0
     egress_trf = round(history_data["egress"][-1], 1) if history_data.get("egress") else 0.0
+    total_online_count = sum(1 for d in devices_data if d.get("status") == "UP")
+    total_offline_count = sum(1 for d in devices_data if d.get("status") == "DOWN")
 
     payload = {
         "timestamp": datetime.now().strftime("%H:%M:%S"),
         "date_str": datetime.now().strftime("%d/%m/%Y"),
         "range": range_mode,
         "summary": {
-            "total_devices": len(devices),
-            "devices_online": len(online_devs),
-            "devices_offline": len(devices) - len(online_devs),
+            "total_devices": len(devices_data),
+            "devices_online": total_online_count,
+            "devices_offline": total_offline_count,
+            "ap_count": len(ap_devices),
             "active_alerts": len(active_alerts)
         },
         "metrics": {
@@ -1834,6 +1892,31 @@ def api_top_clients():
         })
     except Exception as e:
         logger.error(f"Error fetching top clients API: {e}")
+        return jsonify({"success": False, "error": str(e)}), 500
+
+
+@app.route('/api/aruba/overview', methods=['GET'])
+def api_aruba_overview():
+    """Mengembalikan seluruh snapshot data Aruba Central (AP, Switch, Ports, Clients, Topology, RAPIDS, Licensing)."""
+    try:
+        from aruba_central_service import get_aruba_dashboard_payload
+        return jsonify({"success": True, "data": get_aruba_dashboard_payload()})
+    except Exception as e:
+        logger.error(f"Error fetching Aruba Central overview: {e}")
+        return jsonify({"success": False, "error": str(e)}), 500
+
+
+@app.route('/api/aruba/sync', methods=['POST'])
+def api_aruba_sync():
+    """Memicu sinkronisasi penuh on-demand dari REST API Classic Aruba Central."""
+    try:
+        from aruba_central_service import sync_aruba_central_data, get_aruba_dashboard_payload
+        sync_res = sync_aruba_central_data(force_all=True)
+        payload = get_aruba_dashboard_payload()
+        status_code = 200 if sync_res.get("success") else (400 if sync_res.get("skipped") else 500)
+        return jsonify({"success": bool(sync_res.get("success")), "sync": sync_res, "data": payload}), status_code
+    except Exception as e:
+        logger.error(f"Error syncing Aruba Central data: {e}")
         return jsonify({"success": False, "error": str(e)}), 500
 
 

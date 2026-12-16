@@ -106,7 +106,11 @@ db_session = scoped_session(sessionmaker(autocommit=False, autoflush=False, bind
 
 def init_db():
     """Create all tables and seed realistic sample data if empty in PostgreSQL."""
-    from models import Base, Device, DeviceStatusLog, WanStatusLog, Alert, IncidentLog, TelegramWhitelist, TelegramMessageLog, BackupHistory, ApClientTelemetry
+    from models import (
+        Base, Device, DeviceStatusLog, WanStatusLog, Alert, IncidentLog,
+        TelegramWhitelist, TelegramMessageLog, BackupHistory, ApClientTelemetry,
+        ArubaCentralToken, ArubaCentralSnapshot,
+    )
     
     try:
         for attempt in range(5):
@@ -132,6 +136,7 @@ def init_db():
             conn.execute(text("ALTER TABLE backup_history ADD COLUMN IF NOT EXISTS category VARCHAR(50) DEFAULT 'System';"))
             conn.execute(text("ALTER TABLE backup_history ADD COLUMN IF NOT EXISTS trigger_by VARCHAR(100) DEFAULT 'Scheduler (02:00 WIB)';"))
             conn.execute(text("ALTER TABLE backup_history ADD COLUMN IF NOT EXISTS data_range VARCHAR(100) DEFAULT 'Snapshot';"))
+            conn.execute(text("ALTER TABLE ap_client_telemetry ADD COLUMN IF NOT EXISTS ssid VARCHAR(128) DEFAULT '-';"))
             conn.execute(text("CREATE INDEX IF NOT EXISTS ix_ap_client_telemetry_last_seen ON ap_client_telemetry (last_seen);"))
             conn.execute(text("CREATE INDEX IF NOT EXISTS ix_ap_client_telemetry_ap_last_seen ON ap_client_telemetry (ap_name, last_seen);"))
             conn.execute(text("CREATE INDEX IF NOT EXISTS ix_ap_client_telemetry_cum_bytes_hostname ON ap_client_telemetry (cumulative_bytes, hostname);"))

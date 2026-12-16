@@ -162,6 +162,7 @@ document.addEventListener('DOMContentLoaded', () => {
     initTimeRangeSelector();
     setupTableFilters();
     setupWanActions();
+    initAlertsSidebarSync();
 
     restoreDashboardFromStorageIfEmpty();
 
@@ -771,6 +772,8 @@ function setupWanActions() {
         if (e.key === 'Escape') {
             if (modalSt && modalSt.style.display !== 'none') closeWanSpeedtestModal();
             if (modalLog && modalLog.style.display !== 'none') closeWanLogModal();
+            const modalAp = document.getElementById('apClientsModal');
+            if (modalAp && modalAp.style.display !== 'none') closeApModal();
         }
     });
 
@@ -847,8 +850,8 @@ async function handleWanSpeedtest() {
 
             if (stDl) stDl.textContent = dlVal;
             if (stUl) stUl.textContent = ulVal;
-            if (stDlUtil) stDlUtil.textContent = `${dlPct}% Utilisasi`;
-            if (stUlUtil) stUlUtil.textContent = `${ulPct}% Utilisasi`;
+            if (stDlUtil) stDlUtil.textContent = `${dlPct}% Utilization`;
+            if (stUlUtil) stUlUtil.textContent = `${ulPct}% Utilization`;
             if (stDlProg) stDlProg.style.width = `${Math.min(100, Math.max(0, dlPct))}%`;
             if (stUlProg) stUlProg.style.width = `${Math.min(100, Math.max(0, ulPct))}%`;
             if (stLat) stLat.textContent = `${w.latency_ms} ms`;
@@ -1046,22 +1049,30 @@ function exportWanLogsToCsv() {
     document.body.removeChild(link);
 }
 
-// Render monitored devices table rows sorted by device ID.
+// Render monitored devices table rows sorted with core devices first, then APs.
 function renderDeviceTable(devices) {
     const tbody = document.getElementById('deviceTableBody');
     if (!tbody) return;
 
-    devices.sort((a, b) => a.id - b.id);
+    devices.sort((a, b) => {
+        const aIsAp = Boolean(a.is_ap);
+        const bIsAp = Boolean(b.is_ap);
+        if (aIsAp !== bIsAp) return aIsAp ? 1 : -1;
+        if (!aIsAp && !bIsAp) return Number(a.id) - Number(b.id);
+        return String(a.name || '').localeCompare(String(b.name || ''));
+    });
 
     let html = '';
     devices.forEach(dev => {
+        const isAp = Boolean(dev.is_ap);
         const vendorClass = (dev.vendor || '').toLowerCase().replace(/\s+/g, '-');
         const isUp = dev.status === 'UP';
         const statusBadge = isUp
             ? `<span class="status-badge badge-up"><span class="badge-dot-green"></span> UP</span>`
             : `<span class="status-badge badge-down"><span class="badge-dot-red"></span> DOWN</span>`;
 
-        const metricContent = isUp
+        const hasMetrics = isUp && dev.cpu !== null && dev.cpu !== undefined && dev.mem !== null && dev.mem !== undefined;
+        const metricContent = hasMetrics
             ? `<div class="metric-bars">
                 <div class="mini-bar-row">
                     <span class="mini-lbl">C:</span>
@@ -1080,30 +1091,47 @@ function renderDeviceTable(devices) {
                </div>`
             : `<span class="text-muted">-</span>`;
 
+        const nameSubHtml = isAp
+            ? `<span class="device-sub-meta">AP &bull; ${escapeHtml(dev.connected_switch || '-')} (${escapeHtml(dev.connected_port || 'PoE Port')})</span>`
+            : '';
+
+        const actionHtml = isAp
+            ? `<button type="button" class="btn-action btn-detail btn-ap-clients"
+                    data-ap-name="${escapeHtml(dev.ap_name || dev.name)}"
+                    data-ap-port="${escapeHtml(dev.connected_port || 'PoE Port')}"
+                    data-ap-speed="${escapeHtml(dev.speed || '1 Gbps')}"
+                    onclick="openApModal(this.dataset.apName, this.dataset.apPort, this.dataset.apSpeed)">
+                    Details
+               </button>`
+            : `<a href="/device/${dev.id}" class="btn-action btn-detail">Details</a>`;
+
         html += `
-        <tr class="device-row filter-${dev.status}" id="row-dev-${dev.id}"
-            data-id="${dev.id}"
-            data-name="${dev.name}"
-            data-ip="${dev.ip}"
-            data-vendor="${dev.vendor}"
-            data-site="${dev.site}"
-            data-status="${dev.status}">
+        <tr class="device-row filter-${dev.status}" id="row-dev-${escapeHtml(String(dev.id))}"
+            data-id="${escapeHtml(String(dev.id))}"
+            data-name="${escapeHtml(dev.name)}"
+            data-ip="${escapeHtml(dev.ip)}"
+            data-vendor="${escapeHtml(dev.vendor)}"
+            data-site="${escapeHtml(dev.site)}"
+            data-status="${escapeHtml(dev.status)}"
+            data-is-ap="${isAp ? 'true' : 'false'}">
             <td class="col-name">
-                <strong>${dev.name}</strong>
+                <strong>${escapeHtml(dev.name)}</strong>
+                ${nameSubHtml}
             </td>
-            <td class="col-ip"><code>${dev.ip}</code></td>
-            <td class="col-vendor"><span class="vendor-badge badge-${vendorClass}">${dev.vendor}</span></td>
-            <td class="col-site">${dev.site}</td>
+            <td class="col-ip"><code>${escapeHtml(dev.ip)}</code></td>
+            <td class="col-vendor"><span class="vendor-badge badge-${vendorClass}">${escapeHtml(dev.vendor)}</span></td>
+            <td class="col-site">${escapeHtml(dev.site)}</td>
             <td class="col-status">${statusBadge}</td>
             <td class="col-metrics">${metricContent}</td>
-            <td class="col-uptime">${dev.uptime || 'Unknown'}</td>
-            <td class="col-action text-center">
-                <a href="/device/${dev.id}" class="btn-action btn-detail">Detail</a>
-            </td>
+            <td class="col-uptime">${escapeHtml(dev.uptime || 'Unknown')}</td>
+            <td class="col-action text-center">${actionHtml}</td>
         </tr>`;
     });
     tbody.innerHTML = html;
     applyTableFilters();
+    if (typeof window.__syncAlertsSidebarHeight === 'function') {
+        window.__syncAlertsSidebarHeight();
+    }
 }
 
 // Render active alerts sidebar cards or empty operational state.
@@ -1485,3 +1513,246 @@ window.refreshTopClients = () => fetchTopClients(false);
 // No-op placeholder for toast notifications.
 function showToast(message, type = 'success') {
 }
+
+let currentApClientsCache = [];
+let currentApDataObj = null;
+let currentApSummaryObj = null;
+
+// Open the wireless AP client telemetry modal from Monitored Devices and load client data.
+async function openApModal(apName, portName, speed) {
+    const modal = document.getElementById('apClientsModal');
+    if (!modal) return;
+
+    modal.style.display = 'flex';
+    document.body.style.overflow = 'hidden';
+
+    const titleEl = document.getElementById('modalApTitle');
+    const subEl = document.getElementById('modalApSubtitle');
+    if (titleEl) titleEl.textContent = apName;
+    if (subEl) subEl.textContent = `Associated with ${portName || 'Port'} (${speed || '1 Gbps'})`;
+
+    const tbody = document.getElementById('apClientsTableBody');
+    if (tbody) {
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="6" style="text-align:center; padding:45px 20px;">
+                    <div class="speedtest-gauge-wrap" style="display:flex; flex-direction:column; align-items:center; justify-content:center;">
+                        <div class="speedtest-spinner"></div>
+                        <div class="speedtest-testing-txt" style="margin-top:14px; font-size:14px; font-weight:600; color:#f8fafc;">Loading AP Wireless Telemetry</div>
+                        <div class="speedtest-step-sub" style="font-size:12px; color:#94a3b8; margin-top:4px;">Connecting to Palo Alto PA-220 &amp; Switch FDB Table</div>
+                    </div>
+                </td>
+            </tr>
+        `;
+    }
+
+    await loadApData(apName);
+}
+
+// Close the wireless AP client telemetry modal.
+function closeApModal() {
+    const modal = document.getElementById('apClientsModal');
+    if (modal) modal.style.display = 'none';
+    document.body.style.overflow = '';
+}
+
+// Fetch wireless AP client telemetry from /api/ap/<ap_name>/clients.
+async function loadApData(apName, force = false) {
+    try {
+        const url = `/api/ap/${encodeURIComponent(apName)}/clients` + (force ? `?force=1&_t=${Date.now()}` : '');
+        const resp = await fetch(url);
+        const json = await resp.json();
+        if (!json.success || !json.data) {
+            throw new Error(json.error || 'Failed to fetch AP data');
+        }
+        const data = json.data;
+        const ap = data.ap;
+        const summary = data.summary;
+        currentApDataObj = ap;
+        currentApSummaryObj = summary;
+        currentApClientsCache = ap.clients || data.clients || [];
+
+        const titleEl = document.getElementById('modalApTitle');
+        const subEl = document.getElementById('modalApSubtitle');
+        if (titleEl) titleEl.textContent = ap.name;
+        if (subEl) subEl.textContent = `${ap.vendor} • ${ap.model}`;
+
+        const badge = document.getElementById('modalApVendorBadge');
+        if (badge) {
+            if (summary.is_reachable) {
+                badge.className = 'ap-live-badge';
+                badge.style.background = 'rgba(16, 185, 129, 0.15)';
+                badge.style.borderColor = 'rgba(16, 185, 129, 0.3)';
+                badge.style.color = '#34d399';
+                badge.innerHTML = `<span class="ap-live-dot" style="background:#10b981; box-shadow:0 0 8px #10b981;"></span>Online`;
+            } else {
+                badge.className = 'ap-live-badge';
+                badge.style.background = 'rgba(239, 68, 68, 0.15)';
+                badge.style.borderColor = 'rgba(239, 68, 68, 0.3)';
+                badge.style.color = '#f87171';
+                badge.innerHTML = `<span class="ap-live-dot" style="background:#ef4444; box-shadow:0 0 8px #ef4444;"></span>Offline`;
+            }
+        }
+
+        const lastEl = document.getElementById('apLastUpdatedText');
+        if (lastEl) lastEl.textContent = `Last Polled: ${summary.timestamp}`;
+
+        renderApClientRows(currentApClientsCache);
+    } catch (err) {
+        console.error('AP client telemetry error:', err);
+        const badge = document.getElementById('modalApVendorBadge');
+        if (badge) {
+            badge.className = 'ap-live-badge';
+            badge.style.background = 'rgba(239, 68, 68, 0.15)';
+            badge.style.borderColor = 'rgba(239, 68, 68, 0.3)';
+            badge.style.color = '#f87171';
+            badge.innerHTML = `<span class="ap-live-dot" style="background:#ef4444; box-shadow:0 0 8px #ef4444;"></span>Offline`;
+        }
+        const tbody = document.getElementById('apClientsTableBody');
+        if (tbody) {
+            tbody.innerHTML = `
+                <tr>
+                    <td colspan="6" style="text-align:center; padding:30px; color:#94a3b8;">
+                        Unable to load AP telemetry data: ${escapeHtml(err.message)}
+                    </td>
+                </tr>
+            `;
+        }
+    }
+}
+
+// Render wireless client rows inside the AP modal table.
+function renderApClientRows(clients) {
+    const tbody = document.getElementById('apClientsTableBody');
+    if (!tbody) return;
+
+    if (!clients || !clients.length) {
+        if (currentApSummaryObj && !currentApSummaryObj.is_reachable) {
+            const ap = currentApDataObj;
+            tbody.innerHTML = `
+                <tr>
+                    <td colspan="6" style="text-align:center; padding:35px 20px; background:rgba(255, 255, 255, 0.015); border-radius:8px;">
+                        <div style="display:flex; flex-direction:column; align-items:center; gap:8px;">
+                            <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" style="color:#94a3b8;">
+                                <path d="M5 12.55a11 11 0 0 1 14.08 0"></path>
+                                <path d="M1.42 9a16 16 0 0 1 21.16 0"></path>
+                                <path d="M8.53 16.11a6 6 0 0 1 6.95 0"></path>
+                                <line x1="12" y1="20" x2="12.01" y2="20"></line>
+                            </svg>
+                            <div style="font-size:13px; font-weight:600; color:#e2e8f0;">No Clients Detected</div>
+                            <div style="font-size:12px; color:#94a3b8; max-width:550px; line-height:1.5;">
+                                There are currently no active client MAC addresses or devices associated with this Access Point port (IP: <strong>${escapeHtml(ap ? ap.ip_address : '')}</strong>).
+                            </div>
+                        </div>
+                    </td>
+                </tr>
+            `;
+        } else {
+            const descr = (currentApDataObj && currentApDataObj.system_description) ? currentApDataObj.system_description : 'AP Online via Switch Port';
+            tbody.innerHTML = `
+                <tr>
+                    <td colspan="6" style="text-align:center; padding:35px 20px; color:#94a3b8;">
+                        <div style="display:flex; flex-direction:column; align-items:center; gap:8px;">
+                            <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" style="color:#10b981;">
+                                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                                <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                            </svg>
+                            <div style="font-size:13px; font-weight:600; color:#f8fafc;">${escapeHtml(descr)} &bull; 0 Clients Detected</div>
+                            <div style="font-size:12px; color:#64748b;">
+                                No client devices are currently active in this switch port forwarding table.
+                            </div>
+                        </div>
+                    </td>
+                </tr>
+            `;
+        }
+        return;
+    }
+
+    const ap = currentApDataObj || {};
+    tbody.innerHTML = clients.map(c => {
+        let osSvg = '';
+        if (c.os_type === 'apple') {
+            osSvg = '<svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" style="color:#10b981; flex-shrink:0;"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.97 6.37c.62-.75 1.04-1.8 0.93-2.85-.9.04-1.99.6-2.63 1.35-.57.65-1.07 1.72-.94 2.74 1 .08 2.02-.49 2.64-1.24z"/></svg>';
+        } else if (c.os_type === 'windows') {
+            osSvg = '<svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" style="color:#10b981; flex-shrink:0;"><path d="M3 5.55 10.36 4.5v6.95H3V5.55zm0 12.9 7.36 1.05v-6.95H3v5.9zm8.54 1.22L21 21v-8.45h-9.46v7.12zm0-15.34V11.45H21V3l-9.46 1.33z"/></svg>';
+        } else if (c.os_type === 'linux') {
+            osSvg = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" style="color:#10b981; flex-shrink:0;"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M9 9h6v6H9z"/></svg>';
+        } else {
+            osSvg = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" style="color:#10b981; flex-shrink:0;"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>';
+        }
+
+        const portDisplay = c.port || ap.connected_port || 'PoE Port';
+        const switchDisplay = ap.connected_switch || 'Switch';
+        const rxDisplay = c.throughput_rx || '0 Kbps';
+        const txDisplay = c.throughput_tx || '0 Kbps';
+        const rawSsid = (c.ssid || '').trim();
+        const ssidHtml = (rawSsid && rawSsid !== '-')
+            ? `<span style="display:inline-flex; align-items:center; gap:4px; padding:2px 8px; border-radius:6px; background:rgba(56,189,248,0.14); border:1px solid rgba(56,189,248,0.32); color:#7dd3fc; font-size:11px; font-weight:600;">${escapeHtml(rawSsid)}</span>`
+            : `<span style="color:#64748b; font-size:12px;">-</span>`;
+
+        return `
+            <tr>
+                <td>
+                    <div class="client-host">
+                        ${osSvg}
+                        <div>
+                            <div style="font-weight:600; color:#ffffff;">${escapeHtml(c.hostname)}</div>
+                            <div style="font-size:11px; color:#ffffff;">${escapeHtml(c.os)}</div>
+                        </div>
+                    </div>
+                </td>
+                <td>
+                    <div style="font-size:12px; color:#ffffff; font-weight:600;">${escapeHtml(c.ip || '-')}</div>
+                    <div style="font-size:11px; color:#ffffff;">${escapeHtml(c.mac)}</div>
+                </td>
+                <td>${ssidHtml}</td>
+                <td>
+                    <div style="font-weight:600; color:#ffffff; font-size:12px;">${escapeHtml(portDisplay)}</div>
+                    <div style="font-size:11px; color:#ffffff;">${escapeHtml(switchDisplay)}</div>
+                </td>
+                <td>
+                    <div style="font-size:12px; font-weight:600; color:#ffffff;">
+                        ${escapeHtml(rxDisplay)}/${escapeHtml(txDisplay)}
+                    </div>
+                </td>
+                <td>
+                    <div style="font-size:12px; font-weight:600; color:#ffffff;">
+                        ${escapeHtml(c.cumulative_usage || '< 1 MB')}
+                    </div>
+                </td>
+            </tr>
+        `;
+    }).join('');
+}
+
+// Keep Active & Recent Alerts sidebar height aligned dynamically with main column (charts + Monitored Devices).
+function initAlertsSidebarSync() {
+    const mainCol = document.querySelector('.content-layout > .main-column');
+    const sidebar = document.querySelector('.content-layout > .alerts-sidebar');
+    if (!mainCol || !sidebar) return;
+
+    const syncHeight = () => {
+        if (window.innerWidth <= 1024) {
+            sidebar.style.height = '';
+            sidebar.style.maxHeight = '';
+            return;
+        }
+        const h = mainCol.offsetHeight;
+        if (h > 0) {
+            sidebar.style.height = `${h}px`;
+            sidebar.style.maxHeight = `${h}px`;
+        }
+    };
+
+    window.__syncAlertsSidebarHeight = syncHeight;
+    syncHeight();
+    if (typeof ResizeObserver !== 'undefined') {
+        const ro = new ResizeObserver(syncHeight);
+        ro.observe(mainCol);
+    }
+    window.addEventListener('resize', syncHeight);
+}
+
+window.openApModal = openApModal;
+window.closeApModal = closeApModal;

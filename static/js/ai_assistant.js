@@ -222,7 +222,12 @@
                         <option value="deepseek-flash">Flash (Basic)</option>
                         <option value="deepseek-v4-pro">V4 Pro</option>
                     </select>
-                    <button type="button" id="clearAiChatBtn" class="ai-icon-btn" title="Reset Percakapan">Reset</button>
+                    <button type="button" id="clearAiChatBtn" class="ai-icon-btn" title="Reset Conversation" aria-label="Reset Conversation">
+                        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
+                            <polyline points="3 3 3 8 8 8"></polyline>
+                        </svg>
+                    </button>
                 </div>
             </div>
         </div>
@@ -247,7 +252,7 @@
                         <button type="button" class="ai-func-item" role="menuitem" data-prompt="Jalankan Self-Diagnosis Sistem AGIVA (Backend &amp; Frontend): periksa kesehatan collector, bot Telegram, log error aplikasi, status API/database, serta error/performa frontend browser, lalu jelaskan penyebabnya dan saran perbaikan yang adaptif.">Self-Diagnosis AGIVA (Backend &amp; Frontend)</button>
                     </div>
                 </div>
-                <button type="submit" id="aiSendBtn" class="ai-send-btn">Kirim</button>
+                <button type="submit" id="aiSendBtn" class="ai-send-btn">Send</button>
             </div>
         </form>
     `;
@@ -278,7 +283,7 @@
         }
         if (sendBtn) {
             sendBtn.disabled = false;
-            sendBtn.textContent = isSubmitting ? 'Stop' : 'Kirim';
+            sendBtn.textContent = isSubmitting ? 'Stop' : 'Send';
             if (isSubmitting) {
                 sendBtn.title = 'Hentikan respons AI';
             } else {

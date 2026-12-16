@@ -4116,7 +4116,7 @@ def start_ai_background_job(
     job_record: Dict[str, Any] = {
         "job_id": job_id,
         "status": "running",
-        "phase": "Mengumpulkan telemetri jaringan...",
+        "phase": "",
         "prompt": clean_prompt,
         "model": resolved_model,
         "reply": "",

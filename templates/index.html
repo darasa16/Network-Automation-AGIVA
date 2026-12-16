@@ -11,7 +11,7 @@
         href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap"
         rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
-    <link rel="stylesheet" href="/static/css/style.css?v=17.3">
+    <link rel="stylesheet" href="/static/css/style.css?v=17.8">
 </head>
 
 <body>
@@ -349,9 +349,13 @@
                                     <tr class="device-row filter-{{ dev.status }}" id="row-dev-{{ dev.id }}"
                                         data-id="{{ dev.id }}" data-name="{{ dev.name }}" data-ip="{{ dev.ip }}"
                                         data-vendor="{{ dev.vendor }}" data-site="{{ dev.site }}"
-                                        data-status="{{ dev.status }}">
+                                        data-status="{{ dev.status }}"
+                                        data-is-ap="{{ 'true' if dev.is_ap else 'false' }}">
                                         <td class="col-name">
                                             <strong>{{ dev.name }}</strong>
+                                            {% if dev.is_ap %}
+                                            <span class="device-sub-meta">AP &bull; {{ dev.connected_switch }} ({{ dev.connected_port }})</span>
+                                            {% endif %}
                                         </td>
                                         <td class="col-ip"><code>{{ dev.ip }}</code></td>
                                         <td class="col-vendor"><span
@@ -368,7 +372,7 @@
                                             {% endif %}
                                         </td>
                                         <td class="col-metrics">
-                                            {% if dev.status == 'UP' %}
+                                            {% if dev.status == 'UP' and dev.cpu is not none and dev.mem is not none %}
                                             <div class="metric-bars">
                                                 <div class="mini-bar-row">
                                                     <span class="mini-lbl">C:</span>
@@ -393,7 +397,17 @@
                                         </td>
                                         <td class="col-uptime">{{ dev.uptime }}</td>
                                         <td class="col-action text-center">
+                                            {% if dev.is_ap %}
+                                            <button type="button" class="btn-action btn-detail btn-ap-clients"
+                                                data-ap-name="{{ dev.ap_name or dev.name }}"
+                                                data-ap-port="{{ dev.connected_port or 'PoE Port' }}"
+                                                data-ap-speed="{{ dev.speed or '1 Gbps' }}"
+                                                onclick="openApModal(this.dataset.apName, this.dataset.apPort, this.dataset.apSpeed)">
+                                                Details
+                                            </button>
+                                            {% else %}
                                             <a href="/device/{{ dev.id }}" class="btn-action btn-detail">Details</a>
+                                            {% endif %}
                                         </td>
                                     </tr>
                                     {% else %}
@@ -594,6 +608,69 @@
                                 </table>
                             </div>
                         </div>
+
+                        <section class="table-panel aruba-panel" id="aruba-central-panel">
+                            <div class="panel-header table-header-flex" style="flex-wrap: wrap; gap: 12px;">
+                                <div>
+                                    <h3 class="panel-title">Aruba Central &mdash; Unified Infrastructure &amp; Security</h3>
+                                    <span class="panel-sub">Sites, Access Points, Switches &amp; 28 Ports, Clients, Topology, RAPIDS/WIDS &amp; Licensing</span>
+                                </div>
+                                <div class="aruba-header-meta">
+                                    <span class="aruba-pill" id="arubaTokenBadge">Checking...</span>
+                                    <span class="aruba-sync-pill" id="arubaLastSyncLabel">Not synced yet</span>
+                                    <button type="button" class="aruba-sync-btn" id="btnArubaSyncNow" onclick="window.syncArubaCentralNow()">
+                                        Sync Now
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div id="arubaStatusBanner" class="aruba-banner" style="display: none;"></div>
+
+                            <div class="aruba-kpi-strip">
+                                <div class="aruba-kpi-box">
+                                    <span class="aruba-kpi-label">Sites &amp; Topology</span>
+                                    <span class="aruba-kpi-val" id="arubaKpiSites">0</span>
+                                    <span class="aruba-kpi-sub" id="arubaKpiSitesSub">0 nodes &bull; 0 links</span>
+                                </div>
+                                <div class="aruba-kpi-box">
+                                    <span class="aruba-kpi-label">Access Points</span>
+                                    <span class="aruba-kpi-val" id="arubaKpiAps">0 / 0</span>
+                                    <span class="aruba-kpi-sub" id="arubaKpiApsSub">0 offline &bull; 0 SSID</span>
+                                </div>
+                                <div class="aruba-kpi-box">
+                                    <span class="aruba-kpi-label">Switches &amp; Ports</span>
+                                    <span class="aruba-kpi-val" id="arubaKpiSwitches">0 / 0</span>
+                                    <span class="aruba-kpi-sub" id="arubaKpiSwitchesSub">0/0 ports up &bull; 0 W PoE</span>
+                                </div>
+                                <div class="aruba-kpi-box">
+                                    <span class="aruba-kpi-label">Connected Clients</span>
+                                    <span class="aruba-kpi-val" id="arubaKpiClients">0</span>
+                                    <span class="aruba-kpi-sub" id="arubaKpiClientsSub">0 wireless &bull; 0 wired</span>
+                                </div>
+                                <div class="aruba-kpi-box">
+                                    <span class="aruba-kpi-label">Wi-Fi Security (RAPIDS)</span>
+                                    <span class="aruba-kpi-val" id="arubaKpiSecurity">0 Rogue / 0 WIDS</span>
+                                    <span class="aruba-kpi-sub" id="arubaKpiSecuritySub">0 interfering &bull; 0 suspect</span>
+                                </div>
+                                <div class="aruba-kpi-box">
+                                    <span class="aruba-kpi-label">Licensing &amp; Firmware</span>
+                                    <span class="aruba-kpi-val" id="arubaKpiSubs">0 / 0</span>
+                                    <span class="aruba-kpi-sub" id="arubaKpiSubsSub">0 expiring &bull; 0 FW refs</span>
+                                </div>
+                            </div>
+
+                            <div class="aruba-tabs-bar">
+                                <button type="button" class="client-tab-btn aruba-tab-btn active" data-aruba-tab="overview" onclick="window.switchArubaTab('overview')">Overview &amp; Topology</button>
+                                <button type="button" class="client-tab-btn aruba-tab-btn" data-aruba-tab="aps" onclick="window.switchArubaTab('aps')">Access Points <span class="client-tab-count" id="arubaCount-aps">0</span></button>
+                                <button type="button" class="client-tab-btn aruba-tab-btn" data-aruba-tab="switches" onclick="window.switchArubaTab('switches')">Switches &amp; Ports <span class="client-tab-count" id="arubaCount-switches">0/0</span></button>
+                                <button type="button" class="client-tab-btn aruba-tab-btn" data-aruba-tab="clients" onclick="window.switchArubaTab('clients')">Clients <span class="client-tab-count" id="arubaCount-clients">0</span></button>
+                                <button type="button" class="client-tab-btn aruba-tab-btn" data-aruba-tab="security" onclick="window.switchArubaTab('security')">RAPIDS &amp; WIDS <span class="client-tab-count" id="arubaCount-security">0</span></button>
+                                <button type="button" class="client-tab-btn aruba-tab-btn" data-aruba-tab="licensing" onclick="window.switchArubaTab('licensing')">Licensing &amp; Firmware <span class="client-tab-count" id="arubaCount-licensing">0</span></button>
+                                <button type="button" class="client-tab-btn aruba-tab-btn" data-aruba-tab="apprf" onclick="window.switchArubaTab('apprf')">AppRF</button>
+                            </div>
+
+                            <div id="arubaTabContent"></div>
+                        </section>
     </main>
 
     <div id="wanLogModal" class="modal-overlay" style="display: none;">
@@ -766,8 +843,84 @@
                         <path d="M1 20v-6h6"></path>
                         <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
                     </svg>
-                    <span>Uji Ulang Sekarang</span>
+                    <span>Retest Now</span>
                 </button>
+            </div>
+        </div>
+    </div>
+
+    <div id="arubaDeviceModal" class="modal-overlay" style="display: none;" onclick="if (event.target === this) window.closeArubaDeviceModal();">
+        <div class="modal-card wan-log-modal-card" style="max-width: 720px;">
+            <div class="modal-header">
+                <h3 id="arubaDeviceModalTitle" style="margin: 0; font-size: 16px; font-weight: 700; color: #f8fafc;">AP Details</h3>
+                <button type="button" class="modal-close-btn" onclick="window.closeArubaDeviceModal()" title="Close Modal">&times;</button>
+            </div>
+            <div class="modal-body" id="arubaDeviceModalBody" style="padding: 16px 20px; max-height: 75vh; overflow-y: auto;"></div>
+        </div>
+    </div>
+
+    <div id="apClientsModal" class="modal-overlay" style="display: none;"
+        onclick="if (event.target === this) closeApModal();">
+        <div class="modal-card-ap">
+            <div class="modal-header-ap">
+                <div style="display:flex; align-items:center; gap:12px;">
+                    <div
+                        style="width:38px; height:38px; border-radius:8px; background:var(--gradient-agiva); display:flex; align-items:center; justify-content:center; color:#ffffff; box-shadow:var(--shadow-agiva);">
+                        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <path d="M5 12.55a11 11 0 0 1 14.08 0"></path>
+                            <path d="M1.42 9a16 16 0 0 1 21.16 0"></path>
+                            <path d="M8.53 16.11a6 6 0 0 1 6.95 0"></path>
+                            <line x1="12" y1="20" x2="12.01" y2="20"></line>
+                        </svg>
+                    </div>
+                    <div>
+                        <div style="display:flex; align-items:center; gap:8px;">
+                            <h3 id="modalApTitle" style="margin:0; font-size:17px; font-weight:700; color:#ffffff;">
+                                AP-505-L1</h3>
+                            <span id="modalApVendorBadge" class="ap-live-badge"><span
+                                    class="ap-live-dot"></span>Online</span>
+                        </div>
+                        <p id="modalApSubtitle" style="margin:3px 0 0 0; font-size:12px; color:#ffffff;">Aruba AP-505
+                            Campus Access Point</p>
+                    </div>
+                </div>
+                <div style="display:flex; align-items:center; gap:10px;">
+                    <button type="button" class="modal-close-btn" onclick="closeApModal()"
+                        title="Close">&times;</button>
+                </div>
+            </div>
+
+            <div class="modal-body-ap">
+                <div class="table-responsive"
+                    style="max-height: 420px; overflow-y:auto; border:1px solid rgba(255,255,255,0.08); border-radius:8px;">
+                    <table class="client-table">
+                        <thead>
+                            <tr>
+                                <th>Client Device</th>
+                                <th>IP &amp; MAC Address</th>
+                                <th>SSID</th>
+                                <th>Associated Port &amp; AP</th>
+                                <th style="min-width: 175px;">Live Throughput (Rx / Tx)</th>
+                                <th style="min-width: 130px;">Daily Usage</th>
+                            </tr>
+                        </thead>
+                        <tbody id="apClientsTableBody">
+                            <tr>
+                                <td colspan="6" style="text-align:center; padding:30px; color:#ffffff;">
+                                    Loading client telemetry via Palo Alto &amp; SNMP...
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div
+                style="padding:12px 24px; background:rgba(15,23,42,0.9); border-top:1px solid rgba(255,255,255,0.06); display:flex; align-items:center;">
+                <span id="apLastUpdatedText"
+                    style="font-size:12px; color:#ffffff; font-family:inherit;">Last Polled:
+                    -</span>
             </div>
         </div>
     </div>
@@ -791,6 +944,8 @@
         type="application/json">{% if wan %}{{ wan | tojson }}{% else %}{}{% endif %}</script>
     <script id="initial-top-clients"
         type="application/json">{% if top_clients %}{{ top_clients | tojson }}{% else %}{}{% endif %}</script>
+    <script id="initial-aruba-central"
+        type="application/json">{% if aruba_central %}{{ aruba_central | tojson }}{% else %}{}{% endif %}</script>
     <script>
         try {
             const rawInit = document.getElementById('initial-chart-data').textContent || '{}';
@@ -810,9 +965,16 @@
         } catch (e) {
             window.INITIAL_TOP_CLIENTS = {};
         }
+        try {
+            const rawArubaCentral = document.getElementById('initial-aruba-central').textContent || '{}';
+            window.INITIAL_ARUBA_CENTRAL = JSON.parse(rawArubaCentral);
+        } catch (e) {
+            window.INITIAL_ARUBA_CENTRAL = {};
+        }
     </script>
     <script src="/static/js/timeline_navigator.js?v=1.1"></script>
-    <script src="/static/js/dashboard.js?v=7.2"></script>
+    <script src="/static/js/dashboard.js?v=7.8"></script>
+    <script src="/static/js/aruba_central.js?v=1.2"></script>
     <script src="/static/js/global_nav.js?v=5.7"></script>
 </body>
 

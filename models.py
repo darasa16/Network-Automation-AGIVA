@@ -266,6 +266,7 @@ class ApClientTelemetry(Base):
     os_type = Column(String(32), default="generic")
     connected_port = Column(String(64), default="PoE Port")
     connected_switch = Column(String(64), default="Switch")
+    ssid = Column(String(128), default="-")
     rx_mbps = Column(Float, default=0.0)
     tx_mbps = Column(Float, default=0.0)
     total_mbps = Column(Float, default=0.0)
@@ -291,6 +292,7 @@ class ApClientTelemetry(Base):
             "os_type": self.os_type,
             "port": self.connected_port,
             "switch": self.connected_switch,
+            "ssid": self.ssid or "-",
             "rx_mbps": self.rx_mbps or 0.0,
             "tx_mbps": self.tx_mbps or 0.0,
             "total_mbps": self.total_mbps or 0.0,
@@ -304,3 +306,30 @@ class ApClientTelemetry(Base):
             "status": self.status or "Active",
             "last_seen": self.last_seen.strftime("%Y-%m-%d %H:%M:%S") if self.last_seen else "-"
         }
+
+
+class ArubaCentralToken(Base):
+    """Tabel: aruba_central_tokens (Penyimpanan Persisten OAuth2 Token Aruba Central Classic)"""
+    __tablename__ = 'aruba_central_tokens'
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    base_url = Column(String(255), nullable=False)
+    client_id = Column(String(255), nullable=True)
+    client_secret = Column(String(255), nullable=True)
+    access_token = Column(Text, nullable=False)
+    refresh_token = Column(Text, nullable=True)
+    expires_at = Column(Float, nullable=False, default=0.0)
+    updated_at = Column(DateTime, default=datetime.now, onupdate=datetime.now, nullable=False)
+
+
+class ArubaCentralSnapshot(Base):
+    """Tabel: aruba_central_snapshots (Cache Snapshot Terstruktur Data Aruba Central per Kategori)"""
+    __tablename__ = 'aruba_central_snapshots'
+
+    category = Column(String(64), primary_key=True)
+    payload_json = Column(Text, nullable=False, default='{}')
+    record_count = Column(Integer, default=0)
+    status_code = Column(Integer, default=200)
+    error_message = Column(Text, nullable=True)
+    fetched_at = Column(DateTime, default=datetime.now, nullable=False)
+
